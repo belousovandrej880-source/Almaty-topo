@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ADVENTURE CLUB KZ — Telegram Mini App</title>
+    <title>ADVENTURE CLUB KZ — Расписание и запись</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Montserrat (600/700) и Inter (400/500/600) -->
+    <!-- Фирменная типографика по Brandbook 2026: Montserrat и Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -20,10 +20,10 @@
                     },
                     colors: {
                         brand: {
-                            mountains: '#17201D', // Горы (основной тёмный фон)
-                            nature: '#45483A',    // Природа (оливковый акцент, карточки)
-                            earth: '#77736D',     // Земля (нейтральный серый, границы, вторичный текст)
-                            freedom: '#D8CDBE',   // Свобода (светлый песочный текст и акценты)
+                            mountains: '#17201D', // Горы — основной тёмный фон
+                            nature: '#45483A',    // Природа — оливковый акцент
+                            earth: '#77736D',     // Земля — нейтральный серый
+                            freedom: '#D8CDBE',   // Свобода — светлый песочный
                         }
                     }
                 }
@@ -45,12 +45,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        .font-brand-title {
-            font-family: 'Montserrat', sans-serif;
-            letter-spacing: 0.14em;
-        }
-
-        /* Скрытие полос прокрутки для чистого нативного интерфейса */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -59,7 +53,6 @@
             scrollbar-width: none;
         }
 
-        /* Ползунки в фирменной палитре бренда */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -82,8 +75,8 @@
             margin-top: -5.5px;
         }
 
-        /* Стилизация нативного input[type="date"] */
-        input[type="date"]::-webkit-calendar-picker-indicator {
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
             filter: invert(87%) sepia(11%) saturate(356%) hue-rotate(355deg) brightness(92%) contrast(88%);
             cursor: pointer;
         }
@@ -95,7 +88,7 @@
     <div id="tma-shell" class="w-full sm:max-w-[460px] h-screen sm:h-[860px] bg-brand-mountains text-brand-freedom sm:rounded-[32px] sm:border-[5px] sm:border-brand-nature/80 shadow-2xl flex flex-col overflow-hidden relative">
 
         <!-- =========================================================
-             ШАПКА С ФИРМЕННЫМ ЛОГОТИПОМ И ПЕРЕКЛЮЧАТЕЛЕМ ВКЛАДОК
+             ШАПКА ПРИЛОЖЕНИЯ (ЕДИНАЯ ДЛЯ УЧАСТНИКОВ И АДМИНОВ)
              ========================================================= -->
         <header class="shrink-0 px-4 pt-3 pb-3 bg-brand-mountains border-b border-brand-earth/30 z-20 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -107,12 +100,10 @@
                     <span>Закрыть</span>
                 </button>
 
-                <!-- Фирменный SVG-логотип ADVENTURE CLUB KZ (свободное поле вокруг знака, без теней/градиентов/контуров) -->
-                <div class="flex items-center gap-2.5 py-1 px-2" aria-label="ADVENTURE CLUB KZ">
+                <!-- Фирменный SVG-логотип ADVENTURE CLUB KZ (свободное поле вокруг, без теней/обводок; долгое нажатие открывает вход для команды) -->
+                <div id="brand-logo-trigger" class="flex items-center gap-2.5 py-1 px-2.5 select-none cursor-pointer" title="ADVENTURE CLUB KZ">
                     <svg class="w-8 h-7 shrink-0" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-                        <!-- Левый склон горного силуэта А -->
                         <path d="M60 6L12 94H39C43 79 49 71 42 63C34 55 46 44 61 36L60 6Z" fill="#D8CDBE"/>
-                        <!-- Правый склон горного силуэта А с извилистым маршрутом внутри -->
                         <path d="M68 25C58 34 45 43 53 51C62 59 54 72 49 94H108L68 25Z" fill="#D8CDBE"/>
                     </svg>
                     <div class="leading-none">
@@ -121,32 +112,59 @@
                     </div>
                 </div>
 
-                <!-- Статус пользователя Telegram -->
-                <div class="text-right min-w-[64px]">
-                    <span id="tg-user-badge" class="inline-block text-[10px] font-medium px-2 py-1 rounded-md bg-brand-nature/60 text-brand-freedom/90 truncate max-w-[88px]">
-                        2026 // KZ
+                <!-- Правый блок: бейдж пользователя + неприметная иконка замка для команды -->
+                <div class="flex items-center gap-1.5">
+                    <span id="tg-user-badge" class="hidden xs:inline-block text-[10px] font-medium px-2 py-1 rounded-md bg-brand-nature/55 text-brand-freedom/90 truncate max-w-[76px]">
+                        ALMATY
                     </span>
+                    <button id="admin-lock-btn" type="button" title="Доступ для организаторов" aria-label="Вход для команды" class="p-2 rounded-xl bg-brand-nature/35 border border-brand-earth/25 text-brand-earth hover:text-brand-freedom transition relative">
+                        <svg id="lock-icon-closed" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="4" y="11" width="16" height="10" rx="2"/>
+                            <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/>
+                        </svg>
+                        <svg id="lock-icon-open" class="w-3.5 h-3.5 hidden text-brand-freedom" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="4" y="11" width="16" height="10" rx="2"/>
+                            <path stroke-linecap="round" d="M8 11V7a4 4 0 017.5-2"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <!-- Переключатель 2 главных вкладок: Шаблоны и Заявки -->
-            <nav aria-label="Навигация Mini App" class="grid grid-cols-2 gap-1.5 p-1 bg-brand-nature/45 border border-brand-earth/30 rounded-xl">
-                <button type="button" data-tab="templates" class="main-tab-btn py-2 px-3 rounded-lg text-xs font-heading font-semibold tracking-[0.1em] uppercase transition flex items-center justify-center gap-2 bg-brand-freedom text-brand-mountains">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="18" height="18" rx="2.5"/>
-                        <path d="M3 15l5-5 4 4 3-3 6 6"/>
-                    </svg>
-                    <span>Шаблоны</span>
+            <!-- ПУБЛИЧНАЯ НАВИГАЦИЯ (только для участников: Расписание и Мои записи) -->
+            <nav id="public-nav" aria-label="Навигация участника" class="grid grid-cols-2 gap-1.5 p-1 bg-brand-nature/45 border border-brand-earth/30 rounded-xl">
+                <button type="button" data-public-tab="schedule" class="public-tab-btn py-2 px-3 rounded-lg text-xs font-heading font-semibold tracking-[0.1em] uppercase transition flex items-center justify-center gap-2 bg-brand-freedom text-brand-mountains">
+                    <span>Расписание</span>
                 </button>
-
-                <button type="button" data-tab="requests" class="main-tab-btn py-2 px-3 rounded-lg text-xs font-heading font-semibold tracking-[0.1em] uppercase transition flex items-center justify-center gap-2 text-brand-freedom/80 hover:text-brand-freedom">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
-                    <span>Заявки</span>
-                    <span id="active-requests-badge" class="px-1.5 py-0.5 text-[10px] font-sans font-bold tracking-normal rounded-full bg-brand-nature text-brand-freedom border border-brand-earth/40">2</span>
+                <button type="button" data-public-tab="my_bookings" class="public-tab-btn py-2 px-3 rounded-lg text-xs font-heading font-semibold tracking-[0.1em] uppercase transition flex items-center justify-center gap-2 text-brand-freedom/80 hover:text-brand-freedom">
+                    <span>Мои записи</span>
+                    <span id="my-bookings-badge" class="px-1.5 py-0.5 text-[10px] font-sans font-bold tracking-normal rounded-full bg-brand-nature text-brand-freedom border border-brand-earth/40">0</span>
                 </button>
             </nav>
+
+            <!-- ЗАКРЫТАЯ АДМИН-НАВИГАЦИЯ (показывается ТОЛЬКО после ввода PIN-кода) -->
+            <div id="admin-nav-wrapper" class="hidden space-y-2">
+                <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-brand-nature/60 border border-brand-freedom/25">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-brand-freedom"></span>
+                        <span class="text-[10px] font-heading font-bold uppercase tracking-[0.14em] text-brand-freedom">Режим организатора</span>
+                    </div>
+                    <button id="admin-logout-btn" type="button" class="text-[10px] font-semibold text-brand-freedom/80 hover:text-brand-freedom underline underline-offset-2">
+                        Выйти в расписание
+                    </button>
+                </div>
+
+                <nav aria-label="Панель организатора" class="grid grid-cols-3 gap-1 p-1 bg-brand-nature/45 border border-brand-earth/30 rounded-xl">
+                    <button type="button" data-admin-tab="publish_route" class="admin-tab-btn py-2 px-1.5 rounded-lg text-[10px] font-heading font-bold tracking-[0.07em] uppercase transition text-center bg-brand-freedom text-brand-mountains">
+                        Выставить
+                    </button>
+                    <button type="button" data-admin-tab="admin_requests" class="admin-tab-btn py-2 px-1.5 rounded-lg text-[10px] font-heading font-bold tracking-[0.07em] uppercase transition text-center text-brand-freedom/80 hover:text-brand-freedom">
+                        Заявки (<span id="admin-req-count-tab">0</span>)
+                    </button>
+                    <button type="button" data-admin-tab="social_post" class="admin-tab-btn py-2 px-1.5 rounded-lg text-[10px] font-heading font-bold tracking-[0.07em] uppercase transition text-center text-brand-freedom/80 hover:text-brand-freedom">
+                        Пост IG/TG
+                    </button>
+                </nav>
+            </div>
         </header>
 
         <!-- =========================================================
@@ -155,206 +173,16 @@
         <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-24">
 
             <!-- =====================================================
-                 ВКЛАДКА 1: ШАБЛОНЫ (actionHandler.js + Brandbook 2026)
+                 ПУБЛИЧНЫЙ ЭКРАН 1: РАСПИСАНИЕ И ЗАПИСЬ УЧАСТНИКОВ
                  ===================================================== -->
-            <div id="tab-templates" class="tab-panel space-y-4">
+            <div id="view-schedule" class="app-view space-y-4">
 
-                <!-- Переключатель 3 режимов из actionHandler.js -->
-                <section class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">Формат шаблона</span>
-                        <span id="stage-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-nature/60 text-brand-freedom border border-brand-earth/30">creating_post_template</span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-brand-nature/40 border border-brand-earth/30 rounded-xl">
-                        <button type="button" data-mode="post" class="mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center leading-tight bg-brand-freedom text-brand-mountains">
-                            Пост 1:1<br><span class="text-[10px] font-normal opacity-80">1080×1080</span>
-                        </button>
-                        <button type="button" data-mode="story_bottom" class="mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center leading-tight text-brand-freedom/80 hover:text-brand-freedom">
-                            Сторис снизу<br><span class="text-[10px] font-normal text-brand-earth">1080×1920</span>
-                        </button>
-                        <button type="button" data-mode="story_top" class="mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center leading-tight text-brand-freedom/80 hover:text-brand-freedom">
-                            Сторис сверху<br><span class="text-[10px] font-normal text-brand-earth">1080×1920</span>
-                        </button>
-                    </div>
-                </section>
-
-                <!-- HTML5 Canvas Предпросмотр высокого качества -->
-                <section class="bg-brand-nature/35 border border-brand-earth/35 rounded-2xl p-3 flex flex-col items-center">
-                    <div class="w-full flex items-center justify-center">
-                        <canvas id="preview-canvas" class="rounded-xl shadow-xl max-w-full h-auto block border border-brand-earth/25"></canvas>
-                    </div>
-
-                    <div class="w-full flex items-center justify-between mt-3 pt-2 border-t border-brand-earth/25 text-[11px]">
-                        <span id="canvas-dimensions" class="text-brand-earth">1080 × 1080 px • Пост</span>
-                        <div class="flex items-center gap-3">
-                            <button id="send-to-request-btn" type="button" class="text-brand-freedom/90 hover:text-brand-freedom font-medium underline underline-offset-2 transition">
-                                В заявку →
-                            </button>
-                            <button id="download-png-direct" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-nature text-brand-freedom font-semibold hover:bg-brand-nature/80 transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-                                </svg>
-                                <span>Скачать PNG</span>
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Блок 1: Фон, природные градиенты и затемнение -->
-                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">01 / Фон и градиент</h2>
-                        <label for="image-upload" class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-brand-freedom text-brand-mountains px-3 py-1.5 rounded-xl active:scale-95 transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                            </svg>
-                            <span>Загрузить фото</span>
-                        </label>
-                        <input id="image-upload" type="file" accept="image/*" class="hidden">
-                    </div>
-
-                    <!-- Фирменные природные градиенты палитры Adventure Club KZ -->
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" data-preset="ridge" class="preset-btn h-12 rounded-xl border-2 border-brand-freedom overflow-hidden flex flex-col justify-end p-1.5 text-left transition" style="background: linear-gradient(145deg, #17201D 0%, #45483A 55%, #77736D 100%);">
-                            <span class="text-[10px] font-semibold text-brand-freedom leading-tight">Хребет</span>
-                        </button>
-                        <button type="button" data-preset="rock" class="preset-btn h-12 rounded-xl border-2 border-transparent overflow-hidden flex flex-col justify-end p-1.5 text-left transition" style="background: linear-gradient(155deg, #45483A 0%, #77736D 65%, #17201D 100%);">
-                            <span class="text-[10px] font-semibold text-brand-freedom leading-tight">Скалы</span>
-                        </button>
-                        <button type="button" data-preset="night" class="preset-btn h-12 rounded-xl border-2 border-transparent overflow-hidden flex flex-col justify-end p-1.5 text-left transition" style="background: linear-gradient(160deg, #17201D 15%, #26332E 60%, #45483A 100%);">
-                            <span class="text-[10px] font-semibold text-brand-freedom leading-tight">Ночь</span>
-                        </button>
-                        <button type="button" data-preset="steppe" class="preset-btn h-12 rounded-xl border-2 border-transparent overflow-hidden flex flex-col justify-end p-1.5 text-left transition" style="background: linear-gradient(145deg, #77736D 0%, #D8CDBE 100%);">
-                            <span class="text-[10px] font-semibold text-brand-mountains leading-tight">Песок</span>
-                        </button>
-                    </div>
-
-                    <!-- Регулировка градиента затемнения под текстом и масштаба фото -->
-                    <div class="grid grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="text-brand-earth">Градиент #17201D</span>
-                                <span id="dim-val" class="text-brand-freedom font-medium">65%</span>
-                            </div>
-                            <input id="dim-range" type="range" min="0" max="95" value="65" class="w-full">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="text-brand-earth">Масштаб фото</span>
-                                <span id="zoom-val" class="text-brand-freedom font-medium">100%</span>
-                            </div>
-                            <input id="zoom-range" type="range" min="100" max="200" value="100" class="w-full">
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Блок 2: Фирменный знак на холсте (Контрастный / Водяной знак / Без знака) -->
-                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">02 / Знак на макете</h2>
-                        <span class="text-[10px] text-brand-earth">Без теней и обводок</span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-brand-mountains/80 border border-brand-earth/30 rounded-xl">
-                        <button type="button" data-logo-mode="standard" class="logo-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition bg-brand-freedom text-brand-mountains">
-                            Контрастный
-                        </button>
-                        <button type="button" data-logo-mode="watermark" class="logo-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-brand-freedom/80 hover:text-brand-freedom">
-                            Водяной знак
-                        </button>
-                        <button type="button" data-logo-mode="none" class="logo-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-brand-freedom/80 hover:text-brand-freedom">
-                            Без знака
-                        </button>
-                    </div>
-
-                    <!-- Настройки контрастного знака -->
-                    <div id="logo-standard-controls" class="flex items-center justify-between gap-2 pt-0.5">
-                        <span class="text-[11px] text-brand-earth">Тон знака:</span>
-                        <div class="flex gap-1.5">
-                            <button type="button" data-logo-tone="light" class="logo-tone-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border border-brand-freedom bg-brand-mountains text-brand-freedom transition">
-                                Песочный #D8CDBE
-                            </button>
-                            <button type="button" data-logo-tone="dark" class="logo-tone-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border border-brand-earth/40 bg-brand-freedom text-brand-mountains transition">
-                                Тёмный #17201D
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Настройки полупрозрачного водяного знака -->
-                    <div id="logo-watermark-controls" class="hidden space-y-2.5 pt-0.5">
-                        <div>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="text-brand-earth">Прозрачность водяного знака</span>
-                                <span id="wm-opacity-val" class="text-brand-freedom font-medium">30%</span>
-                            </div>
-                            <input id="wm-opacity-range" type="range" min="15" max="60" value="30" class="w-full">
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] text-brand-earth">Позиция знака:</span>
-                            <div class="flex gap-1.5">
-                                <button type="button" data-wm-pos="corner" class="wm-pos-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-brand-freedom text-brand-mountains transition">
-                                    В углу
-                                </button>
-                                <button type="button" data-wm-pos="center" class="wm-pos-btn px-3 py-1 rounded-lg text-[11px] font-semibold bg-brand-mountains text-brand-freedom/80 border border-brand-earth/30 transition">
-                                    По центру
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Блок 3: Типографика и тексты -->
-                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">03 / Типографика и текст</h2>
-                        <span id="fontsize-val" class="text-[11px] text-brand-earth">Размер: 100%</span>
-                    </div>
-
-                    <!-- Выбор фирменного шрифта -->
-                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-brand-mountains/80 border border-brand-earth/30 rounded-xl">
-                        <button type="button" data-font="Montserrat" class="font-family-btn py-1.5 px-2 rounded-lg text-[11px] font-heading font-semibold tracking-[0.08em] transition bg-brand-freedom text-brand-mountains">
-                            Montserrat (Гротеск)
-                        </button>
-                        <button type="button" data-font="Inter" class="font-family-btn py-1.5 px-2 rounded-lg text-[11px] font-sans font-semibold transition text-brand-freedom/80 hover:text-brand-freedom">
-                            Inter (Чистый)
-                        </button>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between text-[11px] text-brand-earth mb-1">
-                            <span>Масштаб типографики</span>
-                            <span>75% — 130%</span>
-                        </div>
-                        <input id="fontsize-range" type="range" min="75" max="130" value="100" class="w-full">
-                    </div>
-
-                    <div class="space-y-2.5 pt-0.5">
-                        <div>
-                            <label for="headline-input" class="block text-[11px] text-brand-earth mb-1">Короткий заголовок (прописные, трекинг 0.14em)</label>
-                            <input id="headline-input" type="text" maxlength="52" value="ТУЮКСУ. ВЫСОТА 3400 М" placeholder="ТУЮКСУ. ВЫСОТА 3400 М" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm font-heading font-semibold tracking-[0.08em] text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
-                        </div>
-
-                        <div>
-                            <label for="subtitle-input" class="block text-[11px] text-brand-earth mb-1">Подзаголовок (обычный регистр)</label>
-                            <textarea id="subtitle-input" rows="2" maxlength="110" placeholder="Больше, чем путешествия. Выход в субботу в 07:00" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom resize-none">Больше, чем путешествия. Выход в субботу в 07:00</textarea>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- =====================================================
-                 ВКЛАДКА 2: ЗАЯВКИ (ЗАМЕНА БОТА НА ЗАПИСИ + CRM)
-                 ===================================================== -->
-            <div id="tab-requests" class="tab-panel hidden space-y-4">
-
-                <!-- Вводный баннер по брендбуку -->
+                <!-- Вводная карточка клуба по брендбуку -->
                 <div class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                     <div>
                         <div class="text-[10px] font-heading font-semibold uppercase tracking-[0.16em] text-brand-earth">Природа • Люди • Маршруты</div>
-                        <h2 class="text-sm font-heading font-bold tracking-[0.08em] uppercase text-brand-freedom mt-0.5">Запись на маршрут</h2>
-                        <p class="text-xs text-brand-freedom/80 mt-0.5">Выберите выход в горы и оставьте контакт для координатора клуба.</p>
+                        <h1 class="text-sm font-heading font-bold tracking-[0.08em] uppercase text-brand-freedom mt-0.5">Ближайшие выезды</h1>
+                        <p class="text-xs text-brand-freedom/80 mt-0.5 leading-relaxed">Выберите маршрут в горах Алматы и забронируйте место в группе.</p>
                     </div>
                     <svg class="w-10 h-9 shrink-0 opacity-85" viewBox="0 0 120 100" fill="none">
                         <path d="M60 6L12 94H39C43 79 49 71 42 63C34 55 46 44 61 36L60 6Z" fill="#D8CDBE"/>
@@ -362,142 +190,310 @@
                     </svg>
                 </div>
 
-                <!-- Форма подачи заявки на маршрут/мероприятие -->
-                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3.5">
-                    <h3 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">01 / Выбор направления</h3>
-
-                    <div class="grid grid-cols-1 gap-2" id="route-options-list">
-                        <button type="button" data-route="Восхождение на пик / Туюксу" class="route-btn p-3 rounded-xl border-2 border-brand-freedom bg-brand-mountains text-left flex items-center justify-between transition">
-                            <div>
-                                <div class="text-xs font-heading font-bold tracking-[0.05em] text-brand-freedom">Восхождение на пик / Туюксу</div>
-                                <div class="text-[11px] text-brand-earth mt-0.5">Высота до 3400–4100 м • Снежно-ледовый рельеф</div>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-nature text-brand-freedom">Альпинизм</span>
-                        </button>
-
-                        <button type="button" data-route="Скальные занятия: Лесничество" class="route-btn p-3 rounded-xl border-2 border-brand-earth/30 bg-brand-mountains/80 text-left flex items-center justify-between transition">
-                            <div>
-                                <div class="text-xs font-heading font-bold tracking-[0.05em] text-brand-freedom">Скальные занятия: Лесничество</div>
-                                <div class="text-[11px] text-brand-earth mt-0.5">Работа со снаряжением, страховка, техника лазания</div>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-nature text-brand-freedom">Скалы</span>
-                        </button>
-
-                        <button type="button" data-route="Поход выходного дня (Медеу — Шымбулак)" class="route-btn p-3 rounded-xl border-2 border-brand-earth/30 bg-brand-mountains/80 text-left flex items-center justify-between transition">
-                            <div>
-                                <div class="text-xs font-heading font-bold tracking-[0.05em] text-brand-freedom">Поход выходного дня (Медеу — Шымбулак)</div>
-                                <div class="text-[11px] text-brand-earth mt-0.5">Акклиматизационный выход • Для всех уровней</div>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-nature text-brand-freedom">ПВД</span>
-                        </button>
-
-                        <button type="button" data-route="Многодневный треккинг" class="route-btn p-3 rounded-xl border-2 border-brand-earth/30 bg-brand-mountains/80 text-left flex items-center justify-between transition">
-                            <div>
-                                <div class="text-xs font-heading font-bold tracking-[0.05em] text-brand-freedom">Многодневный треккинг</div>
-                                <div class="text-[11px] text-brand-earth mt-0.5">Автономный маршрут с ночёвками в палатках</div>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-nature text-brand-freedom">Экспедиция</span>
-                        </button>
-                    </div>
-
-                    <!-- Выбор удобной даты (чипсы ближайших выходных + выбор любой даты) -->
-                    <div class="space-y-2 pt-1">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">02 / Дата выхода</span>
-                            <span id="selected-date-label" class="text-[11px] text-brand-freedom font-medium">Ближайшая суббота</span>
-                        </div>
-
-                        <div id="weekend-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-
-                        <div class="flex items-center gap-2">
-                            <label for="custom-date-input" class="text-[11px] text-brand-earth shrink-0">Или любая дата:</label>
-                            <input id="custom-date-input" type="date" class="flex-1 px-3 py-1.5 rounded-xl bg-brand-mountains border border-brand-earth/45 text-xs text-brand-freedom focus:outline-none focus:border-brand-freedom">
-                        </div>
-                    </div>
-
-                    <!-- Количество участников (1–10) и уровень подготовки -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <span class="block text-[11px] text-brand-earth mb-1.5">Количество участников (1–10)</span>
-                            <div class="flex items-center justify-between bg-brand-mountains border border-brand-earth/45 rounded-xl p-1">
-                                <button id="participants-minus" type="button" class="w-8 h-8 rounded-lg bg-brand-nature text-brand-freedom font-bold text-base flex items-center justify-center active:scale-95 transition">−</button>
-                                <span id="participants-count" class="text-sm font-heading font-bold text-brand-freedom">1 чел.</span>
-                                <button id="participants-plus" type="button" class="w-8 h-8 rounded-lg bg-brand-nature text-brand-freedom font-bold text-base flex items-center justify-center active:scale-95 transition">+</button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="block text-[11px] text-brand-earth mb-1.5">Уровень подготовки</span>
-                            <div class="grid grid-cols-3 gap-1 p-1 bg-brand-mountains border border-brand-earth/45 rounded-xl">
-                                <button type="button" data-level="Новичок" class="level-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition bg-brand-freedom text-brand-mountains">
-                                    Новичок
-                                </button>
-                                <button type="button" data-level="Средний" class="level-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-brand-freedom/80">
-                                    Средний
-                                </button>
-                                <button type="button" data-level="Опытный" class="level-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition text-brand-freedom/80">
-                                    Опытный
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Имя и контакт -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                        <div>
-                            <label for="req-name-input" class="block text-[11px] text-brand-earth mb-1">Имя участника *</label>
-                            <input id="req-name-input" type="text" placeholder="Например: Тимур Касымов" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
-                        </div>
-
-                        <div>
-                            <label for="req-contact-input" class="block text-[11px] text-brand-earth mb-1">Telegram @username или телефон *</label>
-                            <input id="req-contact-input" type="text" placeholder="@username или +7 701 ..." class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
-                        </div>
-                    </div>
-
-                    <!-- Чекбокс прикрепления текущего шаблона с мини-превью -->
-                    <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-brand-mountains border border-brand-earth/45 cursor-pointer">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <img id="mini-template-thumb" alt="Мини-превью шаблона" class="w-11 h-11 rounded-lg object-cover border border-brand-earth/40 shrink-0 bg-brand-nature">
-                            <div class="min-w-0">
-                                <div class="text-xs font-semibold text-brand-freedom truncate">Прикрепить текущий шаблон</div>
-                                <div id="mini-template-caption" class="text-[11px] text-brand-earth truncate">Пост 1:1 • ТУЮКСУ. ВЫСОТА 3400 М</div>
-                            </div>
-                        </div>
-                        <input id="req-attach-template" type="checkbox" checked class="w-4 h-4 accent-[#D8CDBE] rounded shrink-0">
-                    </label>
-
-                    <!-- Кнопка отправки заявки внутри формы -->
-                    <button id="submit-request-form-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.14em] uppercase hover:opacity-95 active:scale-[0.99] transition">
-                        Отправить заявку
+                <!-- Фильтр маршрутов по сложности / датам -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button type="button" data-schedule-filter="all" class="schedule-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-freedom text-brand-mountains transition">
+                        Все выезды
                     </button>
+                    <button type="button" data-schedule-filter="available" class="schedule-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-nature/55 text-brand-freedom/85 hover:text-brand-freedom transition">
+                        Есть места
+                    </button>
+                    <button type="button" data-schedule-filter="Новичок" class="schedule-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-nature/55 text-brand-freedom/85 hover:text-brand-freedom transition">
+                        Новичок
+                    </button>
+                    <button type="button" data-schedule-filter="Средний" class="schedule-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-nature/55 text-brand-freedom/85 hover:text-brand-freedom transition">
+                        Средний
+                    </button>
+                    <button type="button" data-schedule-filter="Сложный" class="schedule-filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-nature/55 text-brand-freedom/85 hover:text-brand-freedom transition">
+                        Сложный
+                    </button>
+                </div>
+
+                <!-- Список карточек расписания -->
+                <div id="public-routes-list" class="space-y-3.5"></div>
+            </div>
+
+            <!-- =====================================================
+                 ПУБЛИЧНЫЙ ЭКРАН 2: МОИ ЗАПИСИ УЧАСТНИКА
+                 ===================================================== -->
+            <div id="view-my-bookings" class="app-view hidden space-y-3.5">
+                <div class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5">
+                    <div class="text-[10px] font-heading font-semibold uppercase tracking-[0.16em] text-brand-earth">Личный кабинет участника</div>
+                    <h2 class="text-sm font-heading font-bold tracking-[0.08em] uppercase text-brand-freedom mt-0.5">Мои записи на выезды</h2>
+                    <p class="text-xs text-brand-freedom/80 mt-0.5">Здесь отображаются ваши брони. При отмене места автоматически возвращаются в расписание.</p>
+                </div>
+
+                <div id="my-bookings-list" class="space-y-3"></div>
+            </div>
+
+            <!-- =====================================================
+                 СКРЫТЫЙ АДМИН-ЭКРАН 1: ВЫСТАВИТЬ ЗАПИСЬ (РАСПИСАНИЕ)
+                 ===================================================== -->
+            <div id="view-admin-publish" class="app-view hidden space-y-4">
+                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">Управление расписанием</span>
+                            <h2 id="route-form-heading" class="text-sm font-heading font-bold uppercase tracking-[0.08em] text-brand-freedom">Новый выезд в расписание</h2>
+                        </div>
+                        <button id="cancel-edit-route-btn" type="button" class="hidden text-xs font-semibold text-brand-freedom underline underline-offset-2">
+                            Отменить правку
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <label for="adm-route-title" class="block text-[11px] text-brand-earth mb-1">Название маршрута *</label>
+                            <input id="adm-route-title" type="text" placeholder="Например: Ледник Туюксу и ворота Туюксу" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="adm-route-location" class="block text-[11px] text-brand-earth mb-1">Локация / Сбор *</label>
+                                <input id="adm-route-location" type="text" placeholder="Медеу / Чимбулак" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                            </div>
+                            <div>
+                                <label for="adm-route-difficulty" class="block text-[11px] text-brand-earth mb-1">Сложность</label>
+                                <select id="adm-route-difficulty" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                                    <option value="Новичок">Новичок</option>
+                                    <option value="Средний">Средний</option>
+                                    <option value="Сложный">Сложный</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="adm-route-date" class="block text-[11px] text-brand-earth mb-1">Дата выезда *</label>
+                                <input id="adm-route-date" type="date" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                            </div>
+                            <div>
+                                <label for="adm-route-time" class="block text-[11px] text-brand-earth mb-1">Время старта *</label>
+                                <input id="adm-route-time" type="time" value="07:00" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="adm-route-seats" class="block text-[11px] text-brand-earth mb-1">Лимит мест *</label>
+                                <input id="adm-route-seats" type="number" min="1" max="50" value="12" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                            </div>
+                            <div>
+                                <label for="adm-route-price" class="block text-[11px] text-brand-earth mb-1">Стоимость участия</label>
+                                <input id="adm-route-price" type="text" value="15 000 ₸" placeholder="15 000 ₸ или Бесплатно" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="adm-route-desc" class="block text-[11px] text-brand-earth mb-1">Описание маршрута и снаряжение</label>
+                            <textarea id="adm-route-desc" rows="2" placeholder="Набор высоты, дистанция, что взять с собой..." class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom resize-none"></textarea>
+                        </div>
+
+                        <!-- Загрузка фото маршрута -->
+                        <div class="p-2.5 rounded-xl bg-brand-mountains border border-brand-earth/40 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="adm-route-photo-preview" class="w-11 h-11 rounded-lg bg-brand-nature/70 border border-brand-earth/30 bg-cover bg-center shrink-0 flex items-center justify-center text-[10px] text-brand-earth">
+                                    Фото
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-brand-freedom truncate">Фотография маршрута</div>
+                                    <div id="adm-route-photo-status" class="text-[11px] text-brand-earth truncate">Фирменный фон (не загружено)</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="adm-clear-photo-btn" type="button" class="hidden px-2 py-1.5 rounded-lg bg-brand-nature text-brand-freedom text-[11px]">Сброс</button>
+                                <label for="adm-route-photo-input" class="cursor-pointer px-3 py-1.5 rounded-lg bg-brand-freedom text-brand-mountains text-xs font-semibold">
+                                    Выбрать
+                                </label>
+                                <input id="adm-route-photo-input" type="file" accept="image/*" class="hidden">
+                            </div>
+                        </div>
+
+                        <button id="save-route-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+                            Опубликовать в расписании
+                        </button>
+                    </div>
                 </section>
 
-                <!-- CRM-блок ниже формы: Список заявок с фильтрацией и управлением -->
-                <section class="space-y-3 pt-1">
+                <!-- Список выставленных выездов (редактирование и удаление) -->
+                <section class="space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">Список заявок клуба</h3>
-                        <span id="crm-total-label" class="text-[11px] text-brand-earth">Всего: 2</span>
+                        <h3 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">Активные выезды в расписании</h3>
+                        <span id="adm-routes-count" class="text-[11px] text-brand-earth">0 выездов</span>
+                    </div>
+                    <div id="admin-routes-list" class="space-y-2.5"></div>
+                </section>
+
+                <!-- Настройки кода доступа (PIN) для команды -->
+                <section class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">Код доступа команды (PIN)</h3>
+                        <span class="text-[10px] text-brand-earth">По умолчанию: 2026</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="new-pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="Новый PIN (мин. 4 символа)" class="flex-1 px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                        <button id="save-pin-btn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-nature text-brand-freedom font-heading font-bold text-[11px] uppercase tracking-[0.1em] hover:bg-brand-nature/80 transition">
+                            Сменить PIN
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- =====================================================
+                 СКРЫТЫЙ АДМИН-ЭКРАН 2: ЗАЯВКИ УЧАСТНИКОВ
+                 ===================================================== -->
+            <div id="view-admin-requests" class="app-view hidden space-y-3.5">
+                <div class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">Списки групп</span>
+                            <h2 class="text-sm font-heading font-bold uppercase tracking-[0.08em] text-brand-freedom">Заявки участников</h2>
+                        </div>
+                        <button id="copy-group-list-btn" type="button" class="px-3 py-1.5 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[10px] uppercase tracking-[0.1em] active:scale-95 transition">
+                            Копировать список
+                        </button>
                     </div>
 
-                    <!-- Фильтр по статусу: Все, Новая, Подтверждена, Завершена -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        <button type="button" data-filter="all" class="req-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-freedom text-brand-mountains transition">
+                    <!-- Поиск и фильтр по маршруту -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="adm-req-search" type="text" placeholder="Поиск по имени, @username..." class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-xs text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                        <select id="adm-req-route-filter" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-xs text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                            <option value="all">Все маршруты</option>
+                        </select>
+                    </div>
+
+                    <!-- Фильтр по статусу -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <button type="button" data-req-status="all" class="adm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-freedom text-brand-mountains transition">
                             Все
                         </button>
-                        <button type="button" data-filter="new" class="req-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-nature/60 text-brand-freedom/80 hover:text-brand-freedom transition">
-                            Новая
+                        <button type="button" data-req-status="new" class="adm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-mountains text-brand-freedom/80 transition">
+                            Новые
                         </button>
-                        <button type="button" data-filter="confirmed" class="req-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-nature/60 text-brand-freedom/80 hover:text-brand-freedom transition">
-                            Подтверждена
+                        <button type="button" data-req-status="confirmed" class="adm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-mountains text-brand-freedom/80 transition">
+                            Подтверждены
                         </button>
-                        <button type="button" data-filter="completed" class="req-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-nature/60 text-brand-freedom/80 hover:text-brand-freedom transition">
-                            Завершена
+                        <button type="button" data-req-status="cancelled" class="adm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-mountains text-brand-freedom/80 transition">
+                            Отменены
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-requests-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- =====================================================
+                 СКРЫТЫЙ АДМИН-ЭКРАН 3: ПОСТ / СТОРИС (IG & TG)
+                 Только загрузка своего фото, логотип и подпись
+                 ===================================================== -->
+            <div id="view-admin-social" class="app-view hidden space-y-4">
+
+                <!-- Выбор формата публикации -->
+                <section class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">Формат публикации</span>
+                        <span id="social-dim-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-nature/60 text-brand-freedom border border-brand-earth/30">1080 × 1350 (IG 4:5)</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 p-1 bg-brand-nature/45 border border-brand-earth/30 rounded-xl">
+                        <button type="button" data-social-fmt="ig_portrait" class="social-fmt-btn py-2 px-1 rounded-lg text-[11px] font-semibold text-center leading-tight bg-brand-freedom text-brand-mountains transition">
+                            IG 4:5<br><span class="text-[9px] opacity-75">Пост</span>
+                        </button>
+                        <button type="button" data-social-fmt="ig_square" class="social-fmt-btn py-2 px-1 rounded-lg text-[11px] font-semibold text-center leading-tight text-brand-freedom/80 transition">
+                            IG 1:1<br><span class="text-[9px] text-brand-earth">Квадрат</span>
+                        </button>
+                        <button type="button" data-social-fmt="ig_story" class="social-fmt-btn py-2 px-1 rounded-lg text-[11px] font-semibold text-center leading-tight text-brand-freedom/80 transition">
+                            IG 9:16<br><span class="text-[9px] text-brand-earth">Сторис</span>
+                        </button>
+                        <button type="button" data-social-fmt="tg_post" class="social-fmt-btn py-2 px-1 rounded-lg text-[11px] font-semibold text-center leading-tight text-brand-freedom/80 transition">
+                            TG Пост<br><span class="text-[9px] text-brand-earth">16:10</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Предпросмотр готового фото с логотипом Adventure Club KZ -->
+                <section class="bg-brand-nature/35 border border-brand-earth/35 rounded-2xl p-3 flex flex-col items-center">
+                    <canvas id="social-canvas" class="rounded-xl shadow-xl max-w-full h-auto block border border-brand-earth/25"></canvas>
+
+                    <div class="w-full flex items-center justify-between mt-3 pt-2 border-t border-brand-earth/25">
+                        <label for="social-photo-upload" class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-brand-freedom text-brand-mountains px-3 py-1.5 rounded-xl active:scale-95 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Загрузить своё фото</span>
+                        </label>
+                        <input id="social-photo-upload" type="file" accept="image/*" class="hidden">
+
+                        <button id="social-download-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-nature text-brand-freedom text-xs font-semibold hover:bg-brand-nature/80 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                            </svg>
+                            <span>Скачать фото</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Настройки логотипа на фото (без искажений, с охранным полем) -->
+                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-freedom">Фирменный знак на фото</h3>
+                        <span class="text-[10px] text-brand-earth">Brandbook 2026</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-brand-mountains/80 border border-brand-earth/30 rounded-xl">
+                        <button type="button" data-slogo-style="light" class="slogo-style-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-brand-freedom text-brand-mountains transition">
+                            Светлый знак
+                        </button>
+                        <button type="button" data-slogo-style="dark" class="slogo-style-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-brand-freedom/80 transition">
+                            Тёмный знак
+                        </button>
+                        <button type="button" data-slogo-style="watermark" class="slogo-style-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold text-brand-freedom/80 transition">
+                            Водяной знак
                         </button>
                     </div>
 
-                    <!-- Контейнер карточек заявок -->
-                    <div id="requests-crm-list" class="space-y-2.5"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <span class="block text-[11px] text-brand-earth mb-1">Угол размещения</span>
+                            <select id="slogo-corner" class="w-full px-2.5 py-1.5 rounded-xl bg-brand-mountains border border-brand-earth/45 text-xs text-brand-freedom focus:outline-none">
+                                <option value="bottom-left">Снизу слева</option>
+                                <option value="bottom-right">Снизу справа</option>
+                                <option value="top-left">Сверху слева</option>
+                                <option value="top-right">Сверху справа</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-brand-earth">Масштаб фото</span>
+                                <span id="social-zoom-val" class="text-brand-freedom font-medium">100%</span>
+                            </div>
+                            <input id="social-zoom-range" type="range" min="100" max="180" value="100" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Текст поста для Instagram / Telegram с автоподстановкой из расписания -->
+                <section class="bg-brand-nature/45 border border-brand-earth/30 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="social-autofill-route" class="text-[11px] font-heading font-semibold uppercase tracking-[0.12em] text-brand-freedom">Подпись к посту</label>
+                        <select id="social-autofill-route" class="max-w-[205px] px-2.5 py-1 rounded-lg bg-brand-mountains border border-brand-earth/45 text-[11px] text-brand-freedom focus:outline-none">
+                            <option value="">Подставить из расписания...</option>
+                        </select>
+                    </div>
+
+                    <textarea id="social-caption-text" rows="5" class="w-full px-3 py-2 rounded-xl bg-brand-mountains border border-brand-earth/45 text-xs text-brand-freedom leading-relaxed focus:outline-none focus:border-brand-freedom resize-none">Больше, чем путешествия.
+Выходим на маршрут в эти выходные — природа, люди рядом и честный темп без лишнего шума.
+
+Запись открыта в Mini App Adventure Club KZ.</textarea>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="social-copy-caption-btn" type="button" class="py-2.5 px-3 rounded-xl bg-brand-mountains border border-brand-earth/45 text-brand-freedom font-heading font-semibold text-[11px] uppercase tracking-[0.08em] hover:border-brand-freedom transition">
+                            Копировать текст
+                        </button>
+                        <button id="social-send-tg-btn" type="button" class="py-2.5 px-3 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[11px] uppercase tracking-[0.08em] transition">
+                            Передать в Telegram
+                        </button>
+                    </div>
                 </section>
             </div>
 
@@ -505,11 +501,10 @@
 
         <!-- =========================================================
              НИЖНЯЯ СИСТЕМНАЯ КНОПКА TELEGRAM (MainButton)
-             Цвет Свобода (#D8CDBE) + тёмный текст Горы (#17201D)
              ========================================================= -->
-        <footer class="shrink-0 p-3 bg-brand-mountains border-t border-brand-earth/30 z-20">
+        <footer id="tg-main-footer" class="shrink-0 p-3 bg-brand-mountains border-t border-brand-earth/30 z-20">
             <button id="tg-main-button" type="button" class="w-full py-3.5 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.14em] uppercase shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
-                <span id="tg-main-button-text">Отправить шаблон в бот</span>
+                <span id="tg-main-button-text">Выбрать маршрут и записаться</span>
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
                 </svg>
@@ -517,46 +512,92 @@
         </footer>
 
         <!-- =========================================================
-             МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ TELEGRAM.WEBAPP.SENDDATA()
+             МОДАЛЬНОЕ ОКНО ЗАПИСИ УЧАСТНИКА НА ВЫБРАННЫЙ ВЫЕЗД
              ========================================================= -->
-        <div id="senddata-modal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3">
-            <div class="w-full bg-brand-mountains rounded-2xl border border-brand-earth/50 p-4 space-y-3.5 shadow-2xl max-h-[90%] overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-brand-freedom"></span>
-                        <h3 id="modal-title" class="font-heading font-bold text-xs uppercase tracking-[0.14em] text-brand-freedom">Передано в бот</h3>
+        <div id="booking-modal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-3">
+            <div class="w-full bg-brand-mountains rounded-2xl border border-brand-earth/50 p-4 space-y-3.5 shadow-2xl max-h-[92%] overflow-y-auto no-scrollbar">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">Бронирование места</span>
+                        <h3 id="bm-route-title" class="font-heading font-bold text-sm uppercase tracking-[0.06em] text-brand-freedom mt-0.5">Название маршрута</h3>
+                        <p id="bm-route-meta" class="text-xs text-brand-earth mt-0.5">Дата • Время • Свободно мест</p>
                     </div>
-                    <button id="close-modal-btn" type="button" class="p-1.5 rounded-lg bg-brand-nature/60 text-brand-freedom hover:bg-brand-nature">
+                    <button id="close-booking-modal-btn" type="button" class="p-1.5 rounded-lg bg-brand-nature/60 text-brand-freedom hover:bg-brand-nature">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <p class="text-xs text-brand-earth">
-                    Вызван метод <code class="px-1.5 py-0.5 rounded bg-brand-nature/70 text-brand-freedom font-mono">Telegram.WebApp.sendData()</code>. Данные готовы для обработки в боте:
-                </p>
-
-                <div id="modal-preview-wrap" class="bg-brand-nature/35 border border-brand-earth/30 rounded-xl p-2 flex justify-center">
-                    <img id="modal-preview-img" alt="Готовый шаблон" class="max-h-48 rounded-lg object-contain">
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">JSON Payload</span>
-                        <button id="copy-json-btn" type="button" class="text-[11px] font-medium text-brand-freedom hover:underline">Копировать</button>
+                <div class="space-y-2.5">
+                    <div>
+                        <label for="bm-name" class="block text-[11px] text-brand-earth mb-1">Имя и фамилия *</label>
+                        <input id="bm-name" type="text" placeholder="Например: Данияр Сериков" class="w-full px-3 py-2 rounded-xl bg-brand-nature/35 border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
                     </div>
-                    <pre id="modal-json-output" class="text-[11px] font-mono bg-brand-nature/35 text-brand-freedom p-2.5 rounded-xl overflow-x-auto border border-brand-earth/30"></pre>
+
+                    <div>
+                        <label for="bm-contact" class="block text-[11px] text-brand-earth mb-1">Telegram @username или телефон *</label>
+                        <input id="bm-contact" type="text" placeholder="@username или +7 701 ..." class="w-full px-3 py-2 rounded-xl bg-brand-nature/35 border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] text-brand-earth">Количество мест</span>
+                            <span id="bm-seats-available-hint" class="text-[11px] text-brand-freedom">Доступно: 8</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-brand-nature/35 border border-brand-earth/45 rounded-xl p-1">
+                            <button id="bm-seats-minus" type="button" class="w-9 h-8 rounded-lg bg-brand-nature text-brand-freedom font-bold text-base flex items-center justify-center">−</button>
+                            <span id="bm-seats-val" class="text-sm font-heading font-bold text-brand-freedom">1 место</span>
+                            <button id="bm-seats-plus" type="button" class="w-9 h-8 rounded-lg bg-brand-nature text-brand-freedom font-bold text-base flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="bm-comment" class="block text-[11px] text-brand-earth mb-1">Опыт в горах / комментарий</label>
+                        <textarea id="bm-comment" rows="2" placeholder="Был на Чимбулаке, есть треккинговые палки..." class="w-full px-3 py-2 rounded-xl bg-brand-nature/35 border border-brand-earth/45 text-sm text-brand-freedom placeholder-brand-earth/60 focus:outline-none focus:border-brand-freedom resize-none"></textarea>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <a id="modal-download-btn" download="adventure-club-kz.png" href="#" class="py-2.5 px-3 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[11px] uppercase tracking-[0.1em] text-center transition">
-                        Скачать PNG
-                    </a>
-                    <button id="modal-done-btn" type="button" class="py-2.5 px-3 rounded-xl bg-brand-nature text-brand-freedom font-heading font-semibold text-[11px] uppercase tracking-[0.1em] text-center transition">
-                        Продолжить
+                <button id="confirm-booking-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+                    Подтвердить запись
+                </button>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             МОДАЛЬНОЕ ОКНО ПРОВЕРКИ PIN-КОДА ДЛЯ КОМАНДЫ
+             ========================================================= -->
+        <div id="pin-modal" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="w-full max-w-[340px] bg-brand-mountains rounded-2xl border border-brand-earth/50 p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-brand-freedom" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="4" y="11" width="16" height="10" rx="2"/>
+                            <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/>
+                        </svg>
+                        <h3 class="font-heading font-bold text-xs uppercase tracking-[0.14em] text-brand-freedom">Доступ организатора</h3>
+                    </div>
+                    <button id="close-pin-modal-btn" type="button" class="p-1 rounded-lg bg-brand-nature/60 text-brand-freedom">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
                     </button>
                 </div>
+
+                <p class="text-xs text-brand-earth leading-relaxed">
+                    Введите код доступа команды для управления расписанием и публикациями в Instagram и Telegram.
+                </p>
+
+                <div>
+                    <input id="pin-code-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="w-full text-center tracking-[0.4em] font-heading font-bold text-xl py-3 px-4 rounded-xl bg-brand-nature/35 border border-brand-earth/50 text-brand-freedom focus:outline-none focus:border-brand-freedom">
+                    <div class="text-[11px] text-brand-earth/90 text-center mt-2">
+                        Демо-код доступа по умолчанию: <span class="font-mono font-semibold text-brand-freedom">2026</span>
+                    </div>
+                </div>
+
+                <button id="submit-pin-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.14em] uppercase transition">
+                    Войти
+                </button>
             </div>
         </div>
 
@@ -568,9 +609,11 @@
 
     <script>
         // =========================================================================
-        // 1. ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP SDK И ПАРАМЕТРОВ URL
+        // 1. TELEGRAM WEBAPP SDK И УТИЛИТЫ
         // =========================================================================
         const tg = window.Telegram?.WebApp;
+        let currentTelegramUser = { name: '', username: '' };
+
         if (tg) {
             try {
                 tg.ready();
@@ -579,24 +622,57 @@
                 if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#17201D');
 
                 const user = tg.initDataUnsafe?.user;
-                if (user?.first_name) {
-                    document.getElementById('tg-user-badge').textContent =
-                        user.username ? `@${user.username}` : user.first_name;
+                if (user) {
+                    currentTelegramUser.name = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                    currentTelegramUser.username = user.username ? `@${user.username}` : '';
+                    if (user.first_name) {
+                        document.getElementById('tg-user-badge').textContent =
+                            user.username ? `@${user.username}` : user.first_name;
+                    }
                 }
             } catch (e) {
-                console.warn('Telegram WebApp SDK запущен вне клиента Telegram:', e);
+                console.warn('Telegram WebApp SDK запущен в браузере:', e);
             }
         }
 
-        // Чтение URL query-параметров (?tab=templates|requests&mode=post|story_bottom|story_top)
-        const urlParams = new URLSearchParams(window.location.search);
-        const initialTabParam = urlParams.get('tab');
-        const initialModeParam = urlParams.get('mode');
+        function triggerHaptic(type = 'light') {
+            try {
+                if (tg?.HapticFeedback) {
+                    if (type === 'success' || type === 'error' || type === 'warning') {
+                        tg.HapticFeedback.notificationOccurred(type);
+                    } else {
+                        tg.HapticFeedback.impactOccurred(type);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        let toastTimer = null;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
+        }
+
+        function copyTextFallback(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        }
 
         // =========================================================================
-        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (BRANDBOOK 2026 + ACTIONHANDLER.JS)
+        // 2. ХРАНИЛИЩЕ ДАННЫХ И ПРЕДЗАПОЛНЕННЫЕ МАРШРУТЫ АЛМАТЫ
         // =========================================================================
-        const STORAGE_KEY_REQUESTS = 'adventure_club_kz_requests_2026_v1';
+        const STORAGE_KEYS = {
+            ROUTES: 'ackz_2026_routes_v2',
+            BOOKINGS: 'ackz_2026_bookings_v2',
+            PIN: 'ackz_2026_admin_pin_v2'
+        };
 
         const PALETTE = {
             mountains: '#17201D',
@@ -605,145 +681,993 @@
             freedom: '#D8CDBE'
         };
 
-        const MODE_CONFIG = {
-            post: {
-                action: 'create_post_template',
-                stage: 'creating_post_template',
-                width: 1080,
-                height: 1080,
-                shortLabel: 'Пост 1:1',
-                dimLabel: '1080 × 1080 px • Пост'
-            },
-            story_bottom: {
-                action: 'story_bottom_text',
-                stage: 'creating_story_template_bottom',
-                width: 1080,
-                height: 1920,
-                shortLabel: 'Сторис снизу',
-                dimLabel: '1080 × 1920 px • Сторис (текст снизу)'
-            },
-            story_top: {
-                action: 'story_top_text',
-                stage: 'creating_story_template_top',
-                width: 1080,
-                height: 1920,
-                shortLabel: 'Сторис сверху',
-                dimLabel: '1080 × 1920 px • Сторис (текст сверху)'
-            }
-        };
+        function getFutureDateIso(daysAhead) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysAhead);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
 
-        const GRADIENT_PRESETS = {
-            ridge: ['#17201D', '#45483A', '#77736D'],
-            rock: ['#45483A', '#77736D', '#17201D'],
-            night: ['#17201D', '#24312C', '#45483A'],
-            steppe: ['#77736D', '#A79E92', '#D8CDBE']
-        };
+        function formatHumanDate(isoDate) {
+            if (!isoDate) return 'Дата уточняется';
+            const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+            const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `${weekdays[dt.getDay()]}, ${d} ${months[m - 1]}`;
+        }
+
+        const DEFAULT_ROUTES = [
+            {
+                id: 'route-tuyuksu',
+                title: 'Гляциологическая станция Т1 и ледник Туюксу',
+                location: 'Ворота Туюксу (сбор на Медеу)',
+                date: getFutureDateIso(5),
+                time: '06:30',
+                totalSeats: 12,
+                bookedSeats: 8,
+                price: '16 000 ₸',
+                difficulty: 'Средний',
+                description: 'Уверенный набор высоты до 3450 м по моренному гребню. Виды на пики Молодёжный, Орджоникидзе и ледник Туюксу. Обязательны треккинговые ботинки и тёплый слой.',
+                photo: null
+            },
+            {
+                id: 'route-lesnichestvo',
+                title: 'Скальные занятия и страховка: Лесничество',
+                location: 'Малое Алматинское ущелье, сектор Лесничество',
+                date: getFutureDateIso(6),
+                time: '09:00',
+                totalSeats: 10,
+                bookedSeats: 4,
+                price: '12 000 ₸',
+                difficulty: 'Новичок',
+                description: 'Практический выезд для знакомства со скальным рельефом, узлами и нижней/верхней страховкой. Всё клубное снаряжение включено.',
+                photo: null
+            },
+            {
+                id: 'route-bao',
+                title: 'Рассветный треккинг: Большое Алматинское озеро и пик Советов',
+                location: 'Ущелье Проходное / БАО',
+                date: getFutureDateIso(12),
+                time: '05:30',
+                totalSeats: 8,
+                bookedSeats: 8,
+                price: '20 000 ₸',
+                difficulty: 'Сложный',
+                description: 'Техничный выход на высоту 4317 м для участников с опытом горных походов. Ранний старт, фонарики, гамаши и термос обязательны.',
+                photo: null
+            }
+        ];
+
+        const DEFAULT_BOOKINGS = [
+            {
+                id: 'BK-101',
+                routeId: 'route-tuyuksu',
+                routeTitle: 'Гляциологическая станция Т1 и ледник Туюксу',
+                date: getFutureDateIso(5),
+                time: '06:30',
+                name: 'Тимур Касымов',
+                contact: '@timur_almaty',
+                seats: 2,
+                comment: 'Есть треккинговые палки и кошки',
+                status: 'confirmed',
+                isMine: false
+            },
+            {
+                id: 'BK-102',
+                routeId: 'route-lesnichestvo',
+                routeTitle: 'Скальные занятия и страховка: Лесничество',
+                date: getFutureDateIso(6),
+                time: '09:00',
+                name: 'Алия Нурланова',
+                contact: '+7 701 482 11 09',
+                seats: 1,
+                comment: 'Первый раз на скалах, размер обуви 38',
+                status: 'new',
+                isMine: false
+            }
+        ];
 
         const state = {
-            activeTab: (initialTabParam === 'requests' || initialTabParam === 'templates') ? initialTabParam : 'templates',
+            isAdmin: false,
+            adminPin: '2026',
+            activePublicTab: 'schedule',     // 'schedule' | 'my_bookings'
+            activeAdminTab: 'publish_route', // 'publish_route' | 'admin_requests' | 'social_post'
+            scheduleFilter: 'all',
 
-            // Настройки шаблона
-            template: {
-                mode: (initialModeParam && MODE_CONFIG[initialModeParam]) ? initialModeParam : 'post',
-                preset: 'ridge',
-                uploadedImage: null,
-                dimming: 0.65,
+            routes: [],
+            bookings: [],
+
+            // Модальное окно записи участника
+            bookingModalRouteId: null,
+            bookingModalSeats: 1,
+
+            // Админка: редактирование/создание маршрута
+            editingRouteId: null,
+            pendingRoutePhoto: null,
+
+            // Админка: фильтры заявок
+            adminReqSearch: '',
+            adminReqRouteFilter: 'all',
+            adminReqStatusFilter: 'all',
+
+            // Админка: подготовка поста IG/TG
+            social: {
+                format: 'ig_portrait', // 'ig_portrait' | 'ig_square' | 'ig_story' | 'tg_post'
+                image: null,
                 zoom: 1.0,
-                logoMode: 'standard', // 'standard' | 'watermark' | 'none'
-                logoTone: 'light',    // 'light' (#D8CDBE) | 'dark' (#17201D)
-                watermarkOpacity: 0.30,
-                watermarkPos: 'corner', // 'corner' | 'center'
-                fontFamily: 'Montserrat', // 'Montserrat' | 'Inter'
-                fontScale: 1.0,
-                headline: 'ТУЮКСУ. ВЫСОТА 3400 М',
-                subtitle: 'Больше, чем путешествия. Выход в субботу в 07:00'
-            },
-
-            // Настройки формы заявок и CRM
-            requestForm: {
-                route: 'Восхождение на пик / Туюксу',
-                dateIso: '',
-                dateHuman: '',
-                participants: 1,
-                level: 'Новичок'
-            },
-            requestsFilter: 'all', // 'all' | 'new' | 'confirmed' | 'completed'
-            requests: []
+                logoStyle: 'light',    // 'light' | 'dark' | 'watermark'
+                logoCorner: 'bottom-left'
+            }
         };
 
-        // Toast-уведомление
-        let toastTimer = null;
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
-        }
+        function loadStateFromStorage() {
+            try {
+                const savedRoutes = localStorage.getItem(STORAGE_KEYS.ROUTES);
+                const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+                const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
 
-        // =========================================================================
-        // 3. НАВИГАЦИЯ ПО ВКЛАДКАМ И ОБНОВЛЕНИЕ НИЖНЕЙ КНОПКИ MAINBUTTON
-        // =========================================================================
-        const mainTabBtns = document.querySelectorAll('.main-tab-btn');
-        const tabPanels = document.querySelectorAll('.tab-panel');
-        const tgMainButtonText = document.getElementById('tg-main-button-text');
-
-        function updateMainButton() {
-            if (state.activeTab === 'templates') {
-                tgMainButtonText.textContent = 'Отправить шаблон в бот';
-            } else {
-                tgMainButtonText.textContent = 'Отправить заявку в бот';
+                state.routes = savedRoutes ? JSON.parse(savedRoutes) : [...DEFAULT_ROUTES];
+                state.bookings = savedBookings ? JSON.parse(savedBookings) : [...DEFAULT_BOOKINGS];
+                if (savedPin) state.adminPin = savedPin;
+            } catch (e) {
+                state.routes = [...DEFAULT_ROUTES];
+                state.bookings = [...DEFAULT_BOOKINGS];
             }
         }
 
-        function switchTab(tabName) {
-            state.activeTab = tabName;
+        function saveRoutes() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ROUTES, JSON.stringify(state.routes));
+            } catch (e) {
+                showToast('Внимание: большой размер фото для кэша');
+            }
+        }
 
-            mainTabBtns.forEach(btn => {
-                const isActive = btn.dataset.tab === tabName;
-                if (isActive) {
-                    btn.classList.add('bg-brand-freedom', 'text-brand-mountains');
-                    btn.classList.remove('text-brand-freedom/80');
+        function saveBookings() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ (ПУБЛИЧНЫЙ vs СКРЫТАЯ АДМИНКА)
+        // =========================================================================
+        function updateNavigationAndViews() {
+            const publicNav = document.getElementById('public-nav');
+            const adminNavWrapper = document.getElementById('admin-nav-wrapper');
+            const lockClosed = document.getElementById('lock-icon-closed');
+            const lockOpen = document.getElementById('lock-icon-open');
+            const mainBtnText = document.getElementById('tg-main-button-text');
+
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+
+            if (!state.isAdmin) {
+                // Публичный интерфейс для участников
+                publicNav.classList.remove('hidden');
+                adminNavWrapper.classList.add('hidden');
+                lockClosed.classList.remove('hidden');
+                lockOpen.classList.add('hidden');
+
+                document.querySelectorAll('.public-tab-btn').forEach(btn => {
+                    const active = btn.dataset.publicTab === state.activePublicTab;
+                    btn.classList.toggle('bg-brand-freedom', active);
+                    btn.classList.toggle('text-brand-mountains', active);
+                    btn.classList.toggle('text-brand-freedom/80', !active);
+                });
+
+                if (state.activePublicTab === 'schedule') {
+                    document.getElementById('view-schedule').classList.remove('hidden');
+                    mainBtnText.textContent = 'Записаться на ближайший выезд';
+                    renderPublicRoutes();
                 } else {
-                    btn.classList.remove('bg-brand-freedom', 'text-brand-mountains');
-                    btn.classList.add('text-brand-freedom/80');
+                    document.getElementById('view-my-bookings').classList.remove('hidden');
+                    mainBtnText.textContent = 'Вернуться к расписанию';
+                    renderMyBookings();
                 }
-            });
-
-            tabPanels.forEach(panel => {
-                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-            });
-
-            if (tabName === 'templates') {
-                renderCanvas();
             } else {
-                updateTemplateThumbInForm();
+                // Закрытый режим организатора
+                publicNav.classList.add('hidden');
+                adminNavWrapper.classList.remove('hidden');
+                lockClosed.classList.add('hidden');
+                lockOpen.classList.remove('hidden');
+
+                document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                    const active = btn.dataset.adminTab === state.activeAdminTab;
+                    btn.classList.toggle('bg-brand-freedom', active);
+                    btn.classList.toggle('text-brand-mountains', active);
+                    btn.classList.toggle('text-brand-freedom/80', !active);
+                });
+
+                if (state.activeAdminTab === 'publish_route') {
+                    document.getElementById('view-admin-publish').classList.remove('hidden');
+                    mainBtnText.textContent = state.editingRouteId ? 'Сохранить изменения маршрута' : 'Опубликовать выезд';
+                    renderAdminRoutesList();
+                } else if (state.activeAdminTab === 'admin_requests') {
+                    document.getElementById('view-admin-requests').classList.remove('hidden');
+                    mainBtnText.textContent = 'Копировать список группы';
+                    populateAdminRouteFilter();
+                    renderAdminRequests();
+                } else {
+                    document.getElementById('view-admin-social').classList.remove('hidden');
+                    mainBtnText.textContent = 'Скачать фото для IG / TG';
+                    populateSocialRouteAutofill();
+                    renderSocialCanvas();
+                }
             }
 
-            updateMainButton();
+            updateBadges();
         }
 
-        mainTabBtns.forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        function updateBadges() {
+            const myActive = state.bookings.filter(b => b.isMine && b.status !== 'cancelled').length;
+            document.getElementById('my-bookings-badge').textContent = myActive;
+
+            const totalActiveReqs = state.bookings.filter(b => b.status !== 'cancelled').length;
+            document.getElementById('admin-req-count-tab').textContent = totalActiveReqs;
+        }
+
+        // Переключение публичных вкладок
+        document.querySelectorAll('.public-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                triggerHaptic('light');
+                state.activePublicTab = btn.dataset.publicTab;
+                updateNavigationAndViews();
+            });
+        });
+
+        // Переключение админских вкладок
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                triggerHaptic('light');
+                state.activeAdminTab = btn.dataset.adminTab;
+                updateNavigationAndViews();
+            });
         });
 
         // =========================================================================
-        // 4. ОТРИСОВКА ФИРМЕННОГО ЛОГОТИПА И ХОЛСТА HTML5 CANVAS
+        // 4. ВХОД В СКРЫТУЮ АДМИН-ПАНЕЛЬ ПО PIN-КОДУ (ИКОНКА ЗАМКА / ДОЛГОЕ НАЖАТИЕ)
         // =========================================================================
-        const canvas = document.getElementById('preview-canvas');
-        const ctx = canvas.getContext('2d');
+        const pinModal = document.getElementById('pin-modal');
+        const pinInput = document.getElementById('pin-code-input');
 
-        /**
-         * Отрисовка геометрического знака Adventure Club KZ строго по брендбуку:
-         * без теней, градиентов на знаке и обводок, с чистым силуэтом буквы А и тропой внутри.
-         */
-        function drawBrandLogo(context, x, y, scale, colorHex, alpha = 1, includeWordmark = true) {
+        function openPinModal() {
+            if (state.isAdmin) {
+                // Если уже в админке — предлагаем выйти или переключаем обратно
+                state.isAdmin = false;
+                updateNavigationAndViews();
+                showToast('Вы вышли из режима организатора');
+                return;
+            }
+            pinInput.value = '';
+            pinModal.classList.remove('hidden');
+            setTimeout(() => pinInput.focus(), 60);
+        }
+
+        function closePinModal() {
+            pinModal.classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const entered = pinInput.value.trim();
+            if (entered === state.adminPin) {
+                triggerHaptic('success');
+                state.isAdmin = true;
+                state.activeAdminTab = 'publish_route';
+                closePinModal();
+                updateNavigationAndViews();
+                showToast('Доступ организатора открыт');
+            } else {
+                triggerHaptic('error');
+                pinInput.value = '';
+                pinInput.focus();
+                showToast('Неверный код доступа');
+            }
+        }
+
+        document.getElementById('admin-lock-btn').addEventListener('click', openPinModal);
+        document.getElementById('close-pin-modal-btn').addEventListener('click', closePinModal);
+        document.getElementById('submit-pin-btn').addEventListener('click', verifyAdminPin);
+        pinInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') verifyAdminPin();
+        });
+
+        // Секретное долгое нажатие (700 мс) на фирменный логотип в шапке
+        let logoPressTimer = null;
+        const brandLogoTrigger = document.getElementById('brand-logo-trigger');
+        brandLogoTrigger.addEventListener('pointerdown', () => {
+            logoPressTimer = setTimeout(() => {
+                triggerHaptic('medium');
+                openPinModal();
+            }, 700);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+            brandLogoTrigger.addEventListener(evt, () => clearTimeout(logoPressTimer));
+        });
+
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            state.isAdmin = false;
+            updateNavigationAndViews();
+            showToast('Режим организатора закрыт');
+        });
+
+        // Смена PIN-кода внутри админки
+        document.getElementById('save-pin-btn').addEventListener('click', () => {
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            if (newPin.length < 4) {
+                showToast('Минимум 4 цифры или символа');
+                return;
+            }
+            state.adminPin = newPin;
+            localStorage.setItem(STORAGE_KEYS.PIN, newPin);
+            document.getElementById('new-pin-input').value = '';
+            triggerHaptic('success');
+            showToast('Код доступа команды обновлён');
+        });
+
+        // =========================================================================
+        // 5. ПУБЛИЧНОЕ РАСПИСАНИЕ И БРОНИРОВАНИЕ МЕСТ УЧАСТНИКАМИ
+        // =========================================================================
+        document.querySelectorAll('.schedule-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.scheduleFilter = btn.dataset.scheduleFilter;
+                document.querySelectorAll('.schedule-filter-btn').forEach(b => {
+                    const active = b.dataset.scheduleFilter === state.scheduleFilter;
+                    b.classList.toggle('bg-brand-freedom', active);
+                    b.classList.toggle('text-brand-mountains', active);
+                    b.classList.toggle('bg-brand-nature/55', !active);
+                    b.classList.toggle('text-brand-freedom/85', !active);
+                });
+                renderPublicRoutes();
+            });
+        });
+
+        function renderPublicRoutes() {
+            const listEl = document.getElementById('public-routes-list');
+            let routes = [...state.routes].sort((a, b) => a.date.localeCompare(b.date));
+
+            if (state.scheduleFilter === 'available') {
+                routes = routes.filter(r => r.totalSeats - r.bookedSeats > 0);
+            } else if (state.scheduleFilter !== 'all') {
+                routes = routes.filter(r => r.difficulty === state.scheduleFilter);
+            }
+
+            if (routes.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center space-y-1.5">
+                        <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">Маршрутов не найдено</div>
+                        <p class="text-xs text-brand-earth">Попробуйте выбрать другой фильтр или загляните позже.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = routes.map(route => {
+                const freeSeats = Math.max(0, route.totalSeats - route.bookedSeats);
+                const isFull = freeSeats === 0;
+                const fillPercent = Math.min(100, Math.round((route.bookedSeats / route.totalSeats) * 100));
+
+                return `
+                    <article class="bg-brand-nature/40 border border-brand-earth/35 rounded-2xl overflow-hidden flex flex-col">
+                        <!-- Верхняя обложка карточки: загруженное фото или фирменный горный фон -->
+                        <div class="relative h-36 w-full overflow-hidden" style="${route.photo ? `background-image: url('${route.photo}'); background-size: cover; background-position: center;` : 'background: linear-gradient(145deg, #17201D 0%, #45483A 60%, #77736D 100%);'}">
+                            ${!route.photo ? `
+                                <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 150" preserveAspectRatio="none">
+                                    <path d="M0 150 L95 55 L185 110 L290 35 L400 105 L400 150 Z" fill="#17201D"/>
+                                </svg>
+                            ` : ''}
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#17201D] via-[#17201D]/45 to-transparent"></div>
+
+                            <!-- Бейдж даты и сложности -->
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-brand-mountains/90 border border-brand-earth/40 text-[11px] font-heading font-bold tracking-[0.06em] text-brand-freedom">
+                                    ${formatHumanDate(route.date)} • ${route.time}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-brand-nature/90 border border-brand-earth/40 text-[10px] font-semibold text-brand-freedom">
+                                    ${route.difficulty}
+                                </span>
+                            </div>
+
+                            <!-- Название маршрута поверх нижней части обложки -->
+                            <div class="absolute bottom-2.5 left-3.5 right-3.5">
+                                <h2 class="font-heading font-bold text-sm tracking-[0.04em] text-brand-freedom leading-snug">
+                                    ${route.title}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- Детали выезда -->
+                        <div class="p-3.5 space-y-3">
+                            <div class="flex items-center justify-between text-xs gap-2">
+                                <span class="text-brand-earth truncate">📍 ${route.location}</span>
+                                <span class="font-heading font-bold text-brand-freedom shrink-0">${route.price}</span>
+                            </div>
+
+                            <p class="text-xs text-brand-freedom/85 leading-relaxed">
+                                ${route.description || 'Маршрут клуба Adventure Club KZ. Детали сбора уточняются после записи.'}
+                            </p>
+
+                            <!-- Индикатор свободных мест -->
+                            <div class="space-y-1.5 pt-0.5">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-brand-earth">Свободно мест:</span>
+                                    <span class="font-semibold ${isFull ? 'text-rose-300' : 'text-brand-freedom'}">
+                                        ${isFull ? 'Мест нет (0 из ' + route.totalSeats + ')' : `${freeSeats} из ${route.totalSeats} мест`}
+                                    </span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-brand-mountains overflow-hidden">
+                                    <div class="h-full rounded-full ${isFull ? 'bg-brand-earth' : 'bg-brand-freedom'}" style="width: ${fillPercent}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Кнопка записи -->
+                            <button type="button" data-book-route-id="${route.id}" ${isFull ? 'disabled' : ''} class="book-route-btn w-full py-2.5 px-4 rounded-xl font-heading font-bold text-xs tracking-[0.12em] uppercase transition ${isFull ? 'bg-brand-mountains/80 text-brand-earth border border-brand-earth/30 cursor-not-allowed' : 'bg-brand-freedom text-brand-mountains hover:opacity-95 active:scale-[0.99]'}">
+                                ${isFull ? 'Набор закрыт' : 'Записаться'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.book-route-btn').forEach(btn => {
+                btn.addEventListener('click', () => openBookingModal(btn.dataset.bookRouteId));
+            });
+        }
+
+        // Модальное окно записи участника
+        const bookingModal = document.getElementById('booking-modal');
+
+        function openBookingModal(routeId) {
+            const route = state.routes.find(r => r.id === routeId);
+            if (!route) return;
+            const freeSeats = Math.max(0, route.totalSeats - route.bookedSeats);
+            if (freeSeats <= 0) {
+                showToast('К сожалению, свободных мест не осталось');
+                return;
+            }
+
+            state.bookingModalRouteId = route.id;
+            state.bookingModalSeats = 1;
+
+            document.getElementById('bm-route-title').textContent = route.title;
+            document.getElementById('bm-route-meta').textContent = `${formatHumanDate(route.date)} в ${route.time} • ${route.price}`;
+            document.getElementById('bm-seats-available-hint').textContent = `Доступно: ${freeSeats}`;
+            document.getElementById('bm-seats-val').textContent = '1 место';
+
+            // Автоподстановка данных из Telegram, если доступны
+            const nameInput = document.getElementById('bm-name');
+            const contactInput = document.getElementById('bm-contact');
+            if (!nameInput.value && currentTelegramUser.name) nameInput.value = currentTelegramUser.name;
+            if (!contactInput.value && currentTelegramUser.username) contactInput.value = currentTelegramUser.username;
+
+            triggerHaptic('light');
+            bookingModal.classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            bookingModal.classList.add('hidden');
+            state.bookingModalRouteId = null;
+        }
+
+        document.getElementById('close-booking-modal-btn').addEventListener('click', closeBookingModal);
+
+        document.getElementById('bm-seats-minus').addEventListener('click', () => {
+            if (state.bookingModalSeats > 1) {
+                state.bookingModalSeats -= 1;
+                document.getElementById('bm-seats-val').textContent = `${state.bookingModalSeats} ${state.bookingModalSeats === 1 ? 'место' : 'места'}`;
+            }
+        });
+
+        document.getElementById('bm-seats-plus').addEventListener('click', () => {
+            const route = state.routes.find(r => r.id === state.bookingModalRouteId);
+            const freeSeats = route ? Math.max(1, route.totalSeats - route.bookedSeats) : 1;
+            if (state.bookingModalSeats < freeSeats) {
+                state.bookingModalSeats += 1;
+                document.getElementById('bm-seats-val').textContent = `${state.bookingModalSeats} ${state.bookingModalSeats === 1 ? 'место' : (state.bookingModalSeats < 5 ? 'места' : 'мест')}`;
+            }
+        });
+
+        document.getElementById('confirm-booking-btn').addEventListener('click', () => {
+            const route = state.routes.find(r => r.id === state.bookingModalRouteId);
+            if (!route) return;
+
+            const name = document.getElementById('bm-name').value.trim();
+            const contact = document.getElementById('bm-contact').value.trim();
+            const comment = document.getElementById('bm-comment').value.trim();
+            const seats = state.bookingModalSeats;
+
+            if (!name || !contact) {
+                triggerHaptic('warning');
+                showToast('Укажите имя и контакт для связи');
+                return;
+            }
+
+            const freeSeats = Math.max(0, route.totalSeats - route.bookedSeats);
+            if (seats > freeSeats) {
+                showToast('Недостаточно свободных мест');
+                return;
+            }
+
+            // Уменьшаем свободные места в карточке маршрута
+            route.bookedSeats += seats;
+            saveRoutes();
+
+            const newBooking = {
+                id: `BK-${Math.floor(200 + Math.random() * 799)}`,
+                routeId: route.id,
+                routeTitle: route.title,
+                date: route.date,
+                time: route.time,
+                name,
+                contact,
+                seats,
+                comment,
+                status: 'new',
+                isMine: true
+            };
+
+            state.bookings.unshift(newBooking);
+            saveBookings();
+
+            document.getElementById('bm-comment').value = '';
+            closeBookingModal();
+            triggerHaptic('success');
+
+            // Отправляем данные о записи в бот Telegram (если открыто в WebApp)
+            if (tg && typeof tg.sendData === 'function' && tg.initData) {
+                try {
+                    tg.sendData(JSON.stringify({
+                        type: 'participant_booking',
+                        booking: newBooking
+                    }));
+                } catch (e) {}
+            }
+
+            updateNavigationAndViews();
+            showToast(`Вы записаны! Бронь ${newBooking.id}`);
+        });
+
+        // Раздел «Мои записи» участника
+        function renderMyBookings() {
+            const listEl = document.getElementById('my-bookings-list');
+            const myItems = state.bookings.filter(b => b.isMine);
+
+            if (myItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center space-y-2">
+                        <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">У вас пока нет записей</div>
+                        <p class="text-xs text-brand-earth">Выберите подходящий выезд во вкладке «Расписание».</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myItems.map(bk => {
+                const isCancelled = bk.status === 'cancelled';
+                const statusLabel = bk.status === 'confirmed' ? 'Подтверждена' : (isCancelled ? 'Отменена' : 'Ожидает подтверждения');
+                const statusBadgeClass = bk.status === 'confirmed'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : (isCancelled ? 'bg-brand-earth/20 text-brand-earth border-brand-earth/30' : 'bg-brand-freedom/15 text-brand-freedom border-brand-freedom/30');
+
+                return `
+                    <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-mono text-brand-earth">${bk.id} • ${formatHumanDate(bk.date)} в ${bk.time}</div>
+                                <h3 class="text-xs font-heading font-bold tracking-[0.04em] text-brand-freedom mt-0.5">${bk.routeTitle}</h3>
+                            </div>
+                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${statusBadgeClass}">
+                                ${statusLabel}
+                            </span>
+                        </div>
+
+                        <div class="text-xs text-brand-freedom/85">
+                            Участник: <span class="font-medium">${bk.name}</span> • Мест: <span class="font-semibold">${bk.seats}</span>
+                        </div>
+
+                        ${!isCancelled ? `
+                            <div class="pt-2 border-t border-brand-earth/25 flex justify-end">
+                                <button type="button" data-cancel-my-bk="${bk.id}" class="cancel-my-bk-btn px-3 py-1.5 rounded-xl bg-brand-mountains border border-brand-earth/40 text-[11px] font-semibold text-brand-freedom/85 hover:text-rose-300 transition">
+                                    Отменить запись и вернуть места
+                                </button>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.cancel-my-bk-btn').forEach(btn => {
+                btn.addEventListener('click', () => cancelBookingAndRestoreSeats(btn.dataset.cancelMyBk));
+            });
+        }
+
+        function cancelBookingAndRestoreSeats(bookingId) {
+            const bk = state.bookings.find(b => b.id === bookingId);
+            if (!bk || bk.status === 'cancelled') return;
+
+            bk.status = 'cancelled';
+            const route = state.routes.find(r => r.id === bk.routeId);
+            if (route) {
+                route.bookedSeats = Math.max(0, route.bookedSeats - bk.seats);
+                saveRoutes();
+            }
+            saveBookings();
+            triggerHaptic('medium');
+            updateNavigationAndViews();
+            showToast('Запись отменена, места возвращены');
+        }
+
+        // =========================================================================
+        // 6. АДМИН-РАЗДЕЛ 1: ВЫСТАВИТЬ ЗАПИСЬ (РАСПИСАНИЕ)
+        // =========================================================================
+        document.getElementById('adm-route-date').value = getFutureDateIso(7);
+
+        document.getElementById('adm-route-photo-input').addEventListener('change', e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                // Сжимаем изображение для аккуратного хранения в localStorage
+                const img = new Image();
+                img.onload = () => {
+                    const tmpCanvas = document.createElement('canvas');
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    tmpCanvas.width = Math.round(img.width * scale);
+                    tmpCanvas.height = Math.round(img.height * scale);
+                    tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+
+                    state.pendingRoutePhoto = tmpCanvas.toDataURL('image/jpeg', 0.78);
+                    const prev = document.getElementById('adm-route-photo-preview');
+                    prev.style.backgroundImage = `url('${state.pendingRoutePhoto}')`;
+                    prev.textContent = '';
+                    document.getElementById('adm-route-photo-status').textContent = file.name;
+                    document.getElementById('adm-clear-photo-btn').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('adm-clear-photo-btn').addEventListener('click', () => {
+            state.pendingRoutePhoto = null;
+            const prev = document.getElementById('adm-route-photo-preview');
+            prev.style.backgroundImage = '';
+            prev.textContent = 'Фото';
+            document.getElementById('adm-route-photo-status').textContent = 'Фирменный фон (не загружено)';
+            document.getElementById('adm-clear-photo-btn').classList.add('hidden');
+        });
+
+        function resetRouteForm() {
+            state.editingRouteId = null;
+            state.pendingRoutePhoto = null;
+            document.getElementById('route-form-heading').textContent = 'Новый выезд в расписание';
+            document.getElementById('save-route-btn').textContent = 'Опубликовать в расписании';
+            document.getElementById('cancel-edit-route-btn').classList.add('hidden');
+
+            document.getElementById('adm-route-title').value = '';
+            document.getElementById('adm-route-location').value = '';
+            document.getElementById('adm-route-date').value = getFutureDateIso(7);
+            document.getElementById('adm-route-time').value = '07:00';
+            document.getElementById('adm-route-seats').value = '12';
+            document.getElementById('adm-route-price').value = '15 000 ₸';
+            document.getElementById('adm-route-difficulty').value = 'Новичок';
+            document.getElementById('adm-route-desc').value = '';
+
+            const prev = document.getElementById('adm-route-photo-preview');
+            prev.style.backgroundImage = '';
+            prev.textContent = 'Фото';
+            document.getElementById('adm-route-photo-status').textContent = 'Фирменный фон (не загружено)';
+            document.getElementById('adm-clear-photo-btn').classList.add('hidden');
+        }
+
+        document.getElementById('cancel-edit-route-btn').addEventListener('click', () => {
+            resetRouteForm();
+            updateNavigationAndViews();
+        });
+
+        function handleSaveRoute() {
+            const title = document.getElementById('adm-route-title').value.trim();
+            const location = document.getElementById('adm-route-location').value.trim();
+            const date = document.getElementById('adm-route-date').value;
+            const time = document.getElementById('adm-route-time').value;
+            const totalSeats = Math.max(1, parseInt(document.getElementById('adm-route-seats').value, 10) || 10);
+            const price = document.getElementById('adm-route-price').value.trim() || '15 000 ₸';
+            const difficulty = document.getElementById('adm-route-difficulty').value;
+            const description = document.getElementById('adm-route-desc').value.trim();
+
+            if (!title || !location || !date || !time) {
+                triggerHaptic('warning');
+                showToast('Заполните название, локацию, дату и время');
+                return;
+            }
+
+            if (state.editingRouteId) {
+                const existing = state.routes.find(r => r.id === state.editingRouteId);
+                if (existing) {
+                    existing.title = title;
+                    existing.location = location;
+                    existing.date = date;
+                    existing.time = time;
+                    existing.totalSeats = totalSeats;
+                    existing.price = price;
+                    existing.difficulty = difficulty;
+                    existing.description = description;
+                    if (state.pendingRoutePhoto !== null) {
+                        existing.photo = state.pendingRoutePhoto;
+                    }
+                }
+                showToast('Выезд обновлён в расписании');
+            } else {
+                state.routes.unshift({
+                    id: `route-${Date.now()}`,
+                    title,
+                    location,
+                    date,
+                    time,
+                    totalSeats,
+                    bookedSeats: 0,
+                    price,
+                    difficulty,
+                    description,
+                    photo: state.pendingRoutePhoto
+                });
+                showToast('Выезд опубликован для участников');
+            }
+
+            saveRoutes();
+            resetRouteForm();
+            triggerHaptic('success');
+            updateNavigationAndViews();
+        }
+
+        document.getElementById('save-route-btn').addEventListener('click', handleSaveRoute);
+
+        function renderAdminRoutesList() {
+            const listEl = document.getElementById('admin-routes-list');
+            document.getElementById('adm-routes-count').textContent = `${state.routes.length} выездов`;
+
+            const sorted = [...state.routes].sort((a, b) => a.date.localeCompare(b.date));
+            listEl.innerHTML = sorted.map(r => `
+                <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-[11px] font-mono text-brand-earth">${formatHumanDate(r.date)} • ${r.time} • ${r.difficulty}</div>
+                            <h4 class="text-xs font-heading font-bold text-brand-freedom mt-0.5">${r.title}</h4>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-mountains text-brand-freedom shrink-0">
+                            ${r.bookedSeats}/${r.totalSeats} мест
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-brand-earth/25">
+                        <span class="text-[11px] text-brand-earth truncate max-w-[180px]">${r.location}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-edit-route="${r.id}" class="adm-edit-route-btn px-2.5 py-1 rounded-lg bg-brand-mountains text-brand-freedom text-[11px] font-semibold">
+                                Изменить
+                            </button>
+                            <button type="button" data-del-route="${r.id}" class="adm-del-route-btn px-2.5 py-1 rounded-lg bg-brand-mountains text-rose-300 text-[11px] font-semibold">
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            listEl.querySelectorAll('.adm-edit-route-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const r = state.routes.find(item => item.id === btn.dataset.editRoute);
+                    if (!r) return;
+                    state.editingRouteId = r.id;
+                    state.pendingRoutePhoto = r.photo || null;
+
+                    document.getElementById('route-form-heading').textContent = 'Редактирование выезда';
+                    document.getElementById('save-route-btn').textContent = 'Сохранить изменения';
+                    document.getElementById('cancel-edit-route-btn').classList.remove('hidden');
+
+                    document.getElementById('adm-route-title').value = r.title;
+                    document.getElementById('adm-route-location').value = r.location;
+                    document.getElementById('adm-route-date').value = r.date;
+                    document.getElementById('adm-route-time').value = r.time;
+                    document.getElementById('adm-route-seats').value = r.totalSeats;
+                    document.getElementById('adm-route-price').value = r.price;
+                    document.getElementById('adm-route-difficulty').value = r.difficulty;
+                    document.getElementById('adm-route-desc').value = r.description || '';
+
+                    const prev = document.getElementById('adm-route-photo-preview');
+                    if (r.photo) {
+                        prev.style.backgroundImage = `url('${r.photo}')`;
+                        prev.textContent = '';
+                        document.getElementById('adm-route-photo-status').textContent = 'Фото прикреплено';
+                        document.getElementById('adm-clear-photo-btn').classList.remove('hidden');
+                    } else {
+                        prev.style.backgroundImage = '';
+                        prev.textContent = 'Фото';
+                        document.getElementById('adm-route-photo-status').textContent = 'Фирменный фон';
+                        document.getElementById('adm-clear-photo-btn').classList.add('hidden');
+                    }
+
+                    updateNavigationAndViews();
+                    document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            listEl.querySelectorAll('.adm-del-route-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.delRoute;
+                    state.routes = state.routes.filter(r => r.id !== id);
+                    saveRoutes();
+                    renderAdminRoutesList();
+                    showToast('Выезд удалён из расписания');
+                });
+            });
+        }
+
+        // =========================================================================
+        // 7. АДМИН-РАЗДЕЛ 2: ЗАЯВКИ УЧАСТНИКОВ И СПИСКИ ГРУПП
+        // =========================================================================
+        function populateAdminRouteFilter() {
+            const select = document.getElementById('adm-req-route-filter');
+            const currentVal = state.adminReqRouteFilter;
+            select.innerHTML = `<option value="all">Все маршруты</option>` +
+                state.routes.map(r => `<option value="${r.id}">${formatHumanDate(r.date)} — ${r.title}</option>`).join('');
+            select.value = currentVal;
+        }
+
+        document.getElementById('adm-req-search').addEventListener('input', e => {
+            state.adminReqSearch = e.target.value.trim().toLowerCase();
+            renderAdminRequests();
+        });
+
+        document.getElementById('adm-req-route-filter').addEventListener('change', e => {
+            state.adminReqRouteFilter = e.target.value;
+            renderAdminRequests();
+        });
+
+        document.querySelectorAll('.adm-status-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.adminReqStatusFilter = btn.dataset.reqStatus;
+                document.querySelectorAll('.adm-status-filter-btn').forEach(b => {
+                    const active = b.dataset.reqStatus === state.adminReqStatusFilter;
+                    b.classList.toggle('bg-brand-freedom', active);
+                    b.classList.toggle('text-brand-mountains', active);
+                    b.classList.toggle('bg-brand-mountains', !active);
+                    b.classList.toggle('text-brand-freedom/80', !active);
+                });
+                renderAdminRequests();
+            });
+        });
+
+        function getFilteredAdminBookings() {
+            return state.bookings.filter(bk => {
+                if (state.adminReqRouteFilter !== 'all' && bk.routeId !== state.adminReqRouteFilter) return false;
+                if (state.adminReqStatusFilter !== 'all' && bk.status !== state.adminReqStatusFilter) return false;
+                if (state.adminReqSearch) {
+                    const hay = `${bk.name} ${bk.contact} ${bk.routeTitle} ${bk.id}`.toLowerCase();
+                    if (!hay.includes(state.adminReqSearch)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderAdminRequests() {
+            const listEl = document.getElementById('admin-requests-list');
+            const items = getFilteredAdminBookings();
+
+            if (items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center">
+                        <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">Заявок не найдено</div>
+                        <p class="text-xs text-brand-earth mt-1">Измените параметры поиска или фильтра.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = items.map(bk => {
+                const statusBadge = bk.status === 'confirmed'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Подтверждена</span>'
+                    : (bk.status === 'cancelled'
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-earth/20 text-brand-earth border border-brand-earth/30">Отменена</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-freedom/15 text-brand-freedom border border-brand-freedom/30">Новая</span>');
+
+                return `
+                    <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-[11px] font-mono text-brand-earth">${bk.id} • ${formatHumanDate(bk.date)} ${bk.time}</div>
+                                <h4 class="text-xs font-heading font-bold text-brand-freedom mt-0.5">${bk.routeTitle}</h4>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="text-xs text-brand-freedom/90">
+                            <span class="font-semibold">${bk.name}</span> (${bk.contact}) • <span class="font-semibold">${bk.seats} мест</span>
+                        </div>
+                        ${bk.comment ? `<div class="text-[11px] text-brand-earth italic">«${bk.comment}»</div>` : ''}
+
+                        <div class="pt-2 border-t border-brand-earth/25 flex items-center justify-between gap-1">
+                            <div class="flex gap-1">
+                                <button type="button" data-bk-id="${bk.id}" data-new-st="new" class="adm-bk-st-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'new' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains text-brand-freedom/75'}">
+                                    Новая
+                                </button>
+                                <button type="button" data-bk-id="${bk.id}" data-new-st="confirmed" class="adm-bk-st-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'confirmed' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains text-brand-freedom/75'}">
+                                    Подтвердить
+                                </button>
+                                <button type="button" data-bk-id="${bk.id}" data-new-st="cancelled" class="adm-bk-st-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'cancelled' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains text-brand-freedom/75'}">
+                                    Отменить
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.adm-bk-st-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const bk = state.bookings.find(b => b.id === btn.dataset.bkId);
+                    const nextSt = btn.dataset.newSt;
+                    if (!bk || bk.status === nextSt) return;
+
+                    const route = state.routes.find(r => r.id === bk.routeId);
+                    // Если отменяем активную заявку — возвращаем места в расписание
+                    if (bk.status !== 'cancelled' && nextSt === 'cancelled' && route) {
+                        route.bookedSeats = Math.max(0, route.bookedSeats - bk.seats);
+                        saveRoutes();
+                    }
+                    // Если восстанавливаем отменённую заявку — снова занимаем места
+                    if (bk.status === 'cancelled' && nextSt !== 'cancelled' && route) {
+                        route.bookedSeats = Math.min(route.totalSeats, route.bookedSeats + bk.seats);
+                        saveRoutes();
+                    }
+
+                    bk.status = nextSt;
+                    saveBookings();
+                    updateBadges();
+                    renderAdminRequests();
+                    showToast(`Статус ${bk.id} обновлён`);
+                });
+            });
+        }
+
+        function copyFilteredGroupList() {
+            const items = getFilteredAdminBookings().filter(b => b.status !== 'cancelled');
+            if (items.length === 0) {
+                showToast('Нет активных участников для копирования');
+                return;
+            }
+            const lines = ['ADVENTURE CLUB KZ — СПИСОК ГРУППЫ:', ''];
+            items.forEach((b, idx) => {
+                lines.push(`${idx + 1}. ${b.name} (${b.contact}) — ${b.seats} мест | ${b.routeTitle} (${formatHumanDate(b.date)})`);
+            });
+            copyTextFallback(lines.join('\n'));
+            triggerHaptic('success');
+            showToast(`Скопировано участников: ${items.length}`);
+        }
+
+        document.getElementById('copy-group-list-btn').addEventListener('click', copyFilteredGroupList);
+
+        // =========================================================================
+        // 8. АДМИН-РАЗДЕЛ 3: ПОСТ / СТОРИС ДЛЯ INSTAGRAM И TELEGRAM
+        // Только вставка своего фото + фирменный логотип без лишних шаблонов
+        // =========================================================================
+        const SOCIAL_FORMATS = {
+            ig_portrait: { width: 1080, height: 1350, badge: '1080 × 1350 (IG 4:5)' },
+            ig_square:   { width: 1080, height: 1080, badge: '1080 × 1080 (IG 1:1)' },
+            ig_story:    { width: 1080, height: 1920, badge: '1080 × 1920 (IG Сторис 9:16)' },
+            tg_post:     { width: 1280, height: 800,  badge: '1280 × 800 (Telegram 16:10)' }
+        };
+
+        const socialCanvas = document.getElementById('social-canvas');
+        const sCtx = socialCanvas.getContext('2d');
+
+        function drawBrandLogoMark(context, x, y, scale, colorHex, alpha = 1) {
             context.save();
             context.globalAlpha = alpha;
             context.translate(x, y);
             context.scale(scale, scale);
 
-            // Левый склон горы (в исходной сетке 120x100)
             context.fillStyle = colorHex;
             context.beginPath();
             context.moveTo(60, 6);
@@ -754,7 +1678,6 @@
             context.closePath();
             context.fill();
 
-            // Правый склон горы с извилистым маршрутом
             context.beginPath();
             context.moveTo(68, 25);
             context.bezierCurveTo(58, 34, 45, 43, 53, 51);
@@ -763,841 +1686,229 @@
             context.closePath();
             context.fill();
 
-            // Текстовый блок под знаком: ADVENTURE / CLUB KZ
-            if (includeWordmark) {
-                context.fillStyle = colorHex;
-                context.textAlign = 'center';
-                context.textBaseline = 'top';
-
-                // Увеличенный трекинг для короткой подписи по правилам брендбука
-                drawTrackedText(context, 'ADVENTURE', 60, 108, '700 22px Montserrat, sans-serif', 4.5);
-                drawTrackedText(context, 'CLUB KZ', 60, 138, '600 13px Montserrat, sans-serif', 5.5);
-            }
+            // Фирменная подпись ADVENTURE CLUB KZ с увеличенным трекингом
+            context.fillStyle = colorHex;
+            context.textBaseline = 'top';
+            drawTrackedLabel(context, 'ADVENTURE', 60, 106, '700 20px Montserrat, sans-serif', 4.5);
+            drawTrackedLabel(context, 'CLUB KZ', 60, 134, '600 12px Montserrat, sans-serif', 5.5);
 
             context.restore();
         }
 
-        /**
-         * Вспомогательная функция отрисовки текста с фирменным трекингом (letter-spacing)
-         */
-        function drawTrackedText(context, text, centerX, y, font, letterSpacing) {
-            context.save();
+        function drawTrackedLabel(context, text, centerX, y, font, spacing) {
             context.font = font;
             const chars = Array.from(text);
-            let totalWidth = 0;
-            chars.forEach((ch, idx) => {
-                totalWidth += context.measureText(ch).width + (idx < chars.length - 1 ? letterSpacing : 0);
+            let totalW = 0;
+            chars.forEach((c, i) => {
+                totalW += context.measureText(c).width + (i < chars.length - 1 ? spacing : 0);
             });
-
-            let cursorX = centerX - totalWidth / 2;
+            let curX = centerX - totalW / 2;
             context.textAlign = 'left';
-            chars.forEach(ch => {
-                context.fillText(ch, cursorX, y);
-                cursorX += context.measureText(ch).width + letterSpacing;
+            chars.forEach(c => {
+                context.fillText(c, curX, y);
+                curX += context.measureText(c).width + spacing;
             });
-            context.restore();
         }
 
-        function wrapTextLines(context, text, maxWidth) {
-            const words = text.trim().split(/\s+/);
-            const lines = [];
-            let line = '';
-            for (let i = 0; i < words.length; i++) {
-                const test = line ? `${line} ${words[i]}` : words[i];
-                if (context.measureText(test).width > maxWidth && line) {
-                    lines.push(line);
-                    line = words[i];
-                } else {
-                    line = test;
-                }
-            }
-            if (line) lines.push(line);
-            return lines;
-        }
+        function renderSocialCanvas() {
+            const s = state.social;
+            const fmt = SOCIAL_FORMATS[s.format];
+            socialCanvas.width = fmt.width;
+            socialCanvas.height = fmt.height;
+            socialCanvas.style.maxHeight = s.format === 'ig_story' ? '310px' : '255px';
 
-        function renderCanvas() {
-            const t = state.template;
-            const cfg = MODE_CONFIG[t.mode];
+            const W = fmt.width;
+            const H = fmt.height;
+            sCtx.clearRect(0, 0, W, H);
 
-            canvas.width = cfg.width;
-            canvas.height = cfg.height;
-            canvas.style.maxHeight = t.mode === 'post' ? '265px' : '320px';
-
-            const W = canvas.width;
-            const H = canvas.height;
-            ctx.clearRect(0, 0, W, H);
-
-            // 1. Фон: загруженное фото или фирменный природный градиент
-            if (t.uploadedImage) {
-                const img = t.uploadedImage;
+            if (s.image) {
+                const img = s.image;
                 const imgRatio = img.width / img.height;
                 const canvasRatio = W / H;
                 let drawW, drawH;
-
                 if (imgRatio > canvasRatio) {
-                    drawH = H * t.zoom;
+                    drawH = H * s.zoom;
                     drawW = drawH * imgRatio;
                 } else {
-                    drawW = W * t.zoom;
+                    drawW = W * s.zoom;
                     drawH = drawW / imgRatio;
                 }
-                ctx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+                sCtx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
             } else {
-                const stops = GRADIENT_PRESETS[t.preset] || GRADIENT_PRESETS.ridge;
-                const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-                bgGrad.addColorStop(0, stops[0]);
-                bgGrad.addColorStop(0.55, stops[1]);
-                bgGrad.addColorStop(1, stops[2]);
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, W, H);
+                // Заглушка-фон до загрузки фото организатором
+                const grad = sCtx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, PALETTE.mountains);
+                grad.addColorStop(0.55, PALETTE.nature);
+                grad.addColorStop(1, PALETTE.earth);
+                sCtx.fillStyle = grad;
+                sCtx.fillRect(0, 0, W, H);
 
-                // Геометрический силуэт горного рельефа на фоне (строго в палитре)
-                ctx.save();
-                ctx.globalAlpha = 0.22;
-                ctx.fillStyle = PALETTE.mountains;
-                ctx.beginPath();
-                ctx.moveTo(0, H * 0.72);
-                ctx.lineTo(W * 0.28, H * 0.44);
-                ctx.lineTo(W * 0.54, H * 0.64);
-                ctx.lineTo(W * 0.82, H * 0.36);
-                ctx.lineTo(W, H * 0.56);
-                ctx.lineTo(W, H);
-                ctx.lineTo(0, H);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
+                sCtx.fillStyle = 'rgba(216, 205, 190, 0.55)';
+                sCtx.font = '600 32px Inter, sans-serif';
+                sCtx.textAlign = 'center';
+                sCtx.textBaseline = 'middle';
+                sCtx.fillText('Загрузите фото для публикации', W / 2, H / 2);
             }
 
-            // 2. Градиент затемнения в фирменном цвете Горы (#17201D) под текстом
-            if (t.dimming > 0) {
-                // Общая мягкая тонировка
-                ctx.fillStyle = `rgba(23, 32, 29, ${t.dimming * 0.35})`;
-                ctx.fillRect(0, 0, W, H);
+            // Отрисовка фирменного знака в выбранном углу с соблюдением охранного поля
+            const safeMargin = 72;
+            const logoScale = 1.25;
+            const logoBoxW = 120 * logoScale;
+            const logoBoxH = 152 * logoScale;
 
-                // Направленный градиент под зону текста
-                const isTop = t.mode === 'story_top';
-                const textGrad = ctx.createLinearGradient(
-                    0,
-                    isTop ? 0 : H,
-                    0,
-                    isTop ? H * 0.68 : H * 0.28
-                );
-                textGrad.addColorStop(0, `rgba(23, 32, 29, ${Math.min(0.96, t.dimming * 1.15)})`);
-                textGrad.addColorStop(0.65, `rgba(23, 32, 29, ${t.dimming * 0.55})`);
-                textGrad.addColorStop(1, 'rgba(23, 32, 29, 0)');
-                ctx.fillStyle = textGrad;
-                ctx.fillRect(0, 0, W, H);
+            let lx = safeMargin;
+            let ly = H - safeMargin - logoBoxH;
+            if (s.logoCorner === 'bottom-right') {
+                lx = W - safeMargin - logoBoxW;
+                ly = H - safeMargin - logoBoxH;
+            } else if (s.logoCorner === 'top-left') {
+                lx = safeMargin;
+                ly = safeMargin;
+            } else if (s.logoCorner === 'top-right') {
+                lx = W - safeMargin - logoBoxW;
+                ly = safeMargin;
             }
 
-            // 3. Отрисовка фирменного логотипа на холсте (с соблюдением свободного поля)
-            const margin = 76;
-            if (t.logoMode === 'standard') {
-                const logoColor = t.logoTone === 'light' ? PALETTE.freedom : PALETTE.mountains;
-                // Размещаем логотип в противоположной от текста зоне, сохраняя охранное поле
-                const logoScale = 1.25;
-                const logoX = margin;
-                const logoY = t.mode === 'story_top' ? H - 270 : 76;
-                drawBrandLogo(ctx, logoX, logoY, logoScale, logoColor, 1.0, true);
-            } else if (t.logoMode === 'watermark') {
-                if (t.watermarkPos === 'center') {
-                    const wmScale = 3.2;
-                    const wmW = 120 * wmScale;
-                    const wmH = 155 * wmScale;
-                    drawBrandLogo(
-                        ctx,
-                        (W - wmW) / 2,
-                        (H - wmH) / 2,
-                        wmScale,
-                        PALETTE.freedom,
-                        t.watermarkOpacity,
-                        true
-                    );
-                } else {
-                    const wmScale = 1.35;
-                    const wmW = 120 * wmScale;
-                    const wmX = W - margin - wmW;
-                    const wmY = t.mode === 'story_top' ? H - 280 : 76;
-                    drawBrandLogo(
-                        ctx,
-                        wmX,
-                        wmY,
-                        wmScale,
-                        PALETTE.freedom,
-                        t.watermarkOpacity,
-                        true
-                    );
-                }
-            }
-
-            // 4. Типографика заголовка и подзаголовка
-            const maxTextW = W - margin * 2;
-            const isLightSteppeBg = !t.uploadedImage && t.preset === 'steppe' && t.dimming < 0.35;
-            const primaryTextColor = isLightSteppeBg ? PALETTE.mountains : PALETTE.freedom;
-            const secondaryTextColor = isLightSteppeBg ? 'rgba(23, 32, 29, 0.85)' : 'rgba(216, 205, 190, 0.88)';
-
-            const baseTitleSize = t.mode === 'post' ? 62 : 70;
-            const titleSize = Math.round(baseTitleSize * t.fontScale);
-            const subSize = Math.round(titleSize * 0.44);
-
-            // Заголовок набирается прописными (короткий заголовок по брендбуку)
-            const headlineText = t.headline.trim().toUpperCase();
-            ctx.font = `700 ${titleSize}px ${t.fontFamily}, sans-serif`;
-            const headlineLines = headlineText ? wrapTextLines(ctx, headlineText, maxTextW) : [];
-
-            // Подзаголовок набирается обычным регистром (Inter / Montserrat 400-500)
-            const subtitleText = t.subtitle.trim();
-            ctx.font = `400 ${subSize}px ${t.fontFamily}, sans-serif`;
-            const subtitleLines = subtitleText ? wrapTextLines(ctx, subtitleText, maxTextW) : [];
-
-            const titleLineH = titleSize * 1.18;
-            const subLineH = subSize * 1.38;
-            const dividerH = 3;
-            const gapAfterTitle = 26;
-            const gapAfterDivider = 24;
-
-            const blockH =
-                headlineLines.length * titleLineH +
-                (headlineLines.length && subtitleLines.length ? gapAfterTitle + dividerH + gapAfterDivider : 0) +
-                subtitleLines.length * subLineH;
-
-            let cursorY;
-            if (t.mode === 'story_top') {
-                cursorY = 175;
-            } else if (t.mode === 'story_bottom') {
-                cursorY = H - 200 - blockH;
-            } else {
-                cursorY = H - 96 - blockH;
-            }
-
-            // Отрисовка заголовка
-            ctx.fillStyle = primaryTextColor;
-            ctx.font = `700 ${titleSize}px ${t.fontFamily}, sans-serif`;
-            ctx.textBaseline = 'top';
-            ctx.textAlign = 'left';
-
-            headlineLines.forEach(line => {
-                ctx.fillText(line, margin, cursorY);
-                cursorY += titleLineH;
-            });
-
-            // Фирменная минималистичная линия-разделитель из брендбука
-            if (headlineLines.length && subtitleLines.length) {
-                cursorY += gapAfterTitle;
-                ctx.fillStyle = PALETTE.earth;
-                ctx.fillRect(margin, cursorY, 96, dividerH);
-                cursorY += dividerH + gapAfterDivider;
-            }
-
-            // Отрисовка подзаголовка
-            if (subtitleLines.length) {
-                ctx.fillStyle = secondaryTextColor;
-                ctx.font = `400 ${subSize}px ${t.fontFamily}, sans-serif`;
-                subtitleLines.forEach(line => {
-                    ctx.fillText(line, margin, cursorY);
-                    cursorY += subLineH;
-                });
-            }
-
-            // Обновление мини-превью во вкладке "Заявки"
-            updateTemplateThumbInForm();
+            const logoColor = s.logoStyle === 'dark' ? PALETTE.mountains : PALETTE.freedom;
+            const logoAlpha = s.logoStyle === 'watermark' ? 0.35 : 0.96;
+            drawBrandLogoMark(sCtx, lx, ly, logoScale, logoColor, logoAlpha);
         }
 
-        function updateTemplateThumbInForm() {
-            const thumbImg = document.getElementById('mini-template-thumb');
-            const captionEl = document.getElementById('mini-template-caption');
-            if (!thumbImg || !captionEl) return;
-
-            try {
-                thumbImg.src = canvas.toDataURL('image/jpeg', 0.65);
-            } catch (e) {
-                // Игнорируем если холст ещё не готов
-            }
-            const cfg = MODE_CONFIG[state.template.mode];
-            captionEl.textContent = `${cfg.shortLabel} • ${state.template.headline || 'Без заголовка'}`;
-        }
-
-        // =========================================================================
-        // 5. ОБРАБОТЧИКИ ЭЛЕМЕНТОВ УПРАВЛЕНИЯ ВКЛАДКИ «ШАБЛОНЫ»
-        // =========================================================================
-        function setTemplateMode(modeKey) {
-            if (!MODE_CONFIG[modeKey]) return;
-            state.template.mode = modeKey;
-            const cfg = MODE_CONFIG[modeKey];
-
-            document.getElementById('stage-badge').textContent = cfg.stage;
-            document.getElementById('canvas-dimensions').textContent = cfg.dimLabel;
-
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const active = btn.dataset.mode === modeKey;
-                btn.classList.toggle('bg-brand-freedom', active);
-                btn.classList.toggle('text-brand-mountains', active);
-                btn.classList.toggle('text-brand-freedom/80', !active);
-            });
-
-            renderCanvas();
-        }
-
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => setTemplateMode(btn.dataset.mode));
-        });
-
-        // Выбор природного градиента
-        document.querySelectorAll('.preset-btn').forEach(btn => {
+        document.querySelectorAll('.social-fmt-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                state.template.uploadedImage = null;
-                state.template.preset = btn.dataset.preset;
-                document.querySelectorAll('.preset-btn').forEach(b => {
-                    b.classList.replace('border-brand-freedom', 'border-transparent');
+                state.social.format = btn.dataset.socialFmt;
+                document.getElementById('social-dim-badge').textContent = SOCIAL_FORMATS[state.social.format].badge;
+                document.querySelectorAll('.social-fmt-btn').forEach(b => {
+                    const active = b.dataset.socialFmt === state.social.format;
+                    b.classList.toggle('bg-brand-freedom', active);
+                    b.classList.toggle('text-brand-mountains', active);
+                    b.classList.toggle('text-brand-freedom/80', !active);
                 });
-                btn.classList.replace('border-transparent', 'border-brand-freedom');
-                renderCanvas();
+                renderSocialCanvas();
             });
         });
 
-        // Загрузка собственного фото
-        document.getElementById('image-upload').addEventListener('change', e => {
+        document.getElementById('social-photo-upload').addEventListener('change', e => {
             const file = e.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = ev => {
                 const img = new Image();
                 img.onload = () => {
-                    state.template.uploadedImage = img;
-                    document.querySelectorAll('.preset-btn').forEach(b => {
-                        b.classList.replace('border-brand-freedom', 'border-transparent');
-                    });
-                    showToast('Фото загружено на холст');
-                    renderCanvas();
+                    state.social.image = img;
+                    renderSocialCanvas();
+                    showToast('Фото загружено');
                 };
                 img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         });
 
-        // Ползунки градиента затемнения, масштаба и размера шрифта
-        document.getElementById('dim-range').addEventListener('input', e => {
-            state.template.dimming = Number(e.target.value) / 100;
-            document.getElementById('dim-val').textContent = `${e.target.value}%`;
-            renderCanvas();
-        });
-
-        document.getElementById('zoom-range').addEventListener('input', e => {
-            state.template.zoom = Number(e.target.value) / 100;
-            document.getElementById('zoom-val').textContent = `${e.target.value}%`;
-            renderCanvas();
-        });
-
-        document.getElementById('fontsize-range').addEventListener('input', e => {
-            state.template.fontScale = Number(e.target.value) / 100;
-            document.getElementById('fontsize-val').textContent = `Размер: ${e.target.value}%`;
-            renderCanvas();
-        });
-
-        // Переключение режима логотипа: Стандартный / Водяной знак / Без знака
-        document.querySelectorAll('.logo-mode-btn').forEach(btn => {
+        document.querySelectorAll('.slogo-style-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                state.template.logoMode = btn.dataset.logoMode;
-
-                document.querySelectorAll('.logo-mode-btn').forEach(b => {
-                    const active = b.dataset.logoMode === state.template.logoMode;
+                state.social.logoStyle = btn.dataset.slogoStyle;
+                document.querySelectorAll('.slogo-style-btn').forEach(b => {
+                    const active = b.dataset.slogoStyle === state.social.logoStyle;
                     b.classList.toggle('bg-brand-freedom', active);
                     b.classList.toggle('text-brand-mountains', active);
                     b.classList.toggle('text-brand-freedom/80', !active);
                 });
-
-                document.getElementById('logo-standard-controls').classList.toggle(
-                    'hidden',
-                    state.template.logoMode !== 'standard'
-                );
-                document.getElementById('logo-watermark-controls').classList.toggle(
-                    'hidden',
-                    state.template.logoMode !== 'watermark'
-                );
-
-                renderCanvas();
+                renderSocialCanvas();
             });
         });
 
-        // Тон стандартного логотипа
-        document.querySelectorAll('.logo-tone-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.template.logoTone = btn.dataset.logoTone;
-                document.querySelectorAll('.logo-tone-btn').forEach(b => {
-                    const active = b.dataset.logoTone === state.template.logoTone;
-                    b.classList.toggle('border-brand-freedom', active);
-                    b.classList.toggle('border-brand-earth/40', !active);
-                });
-                renderCanvas();
-            });
+        document.getElementById('slogo-corner').addEventListener('change', e => {
+            state.social.logoCorner = e.target.value;
+            renderSocialCanvas();
         });
 
-        // Прозрачность и позиция водяного знака
-        document.getElementById('wm-opacity-range').addEventListener('input', e => {
-            state.template.watermarkOpacity = Number(e.target.value) / 100;
-            document.getElementById('wm-opacity-val').textContent = `${e.target.value}%`;
-            renderCanvas();
+        document.getElementById('social-zoom-range').addEventListener('input', e => {
+            state.social.zoom = Number(e.target.value) / 100;
+            document.getElementById('social-zoom-val').textContent = `${e.target.value}%`;
+            renderSocialCanvas();
         });
 
-        document.querySelectorAll('.wm-pos-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.template.watermarkPos = btn.dataset.wmPos;
-                document.querySelectorAll('.wm-pos-btn').forEach(b => {
-                    const active = b.dataset.wmPos === state.template.watermarkPos;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('bg-brand-mountains', !active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderCanvas();
-            });
+        function populateSocialRouteAutofill() {
+            const select = document.getElementById('social-autofill-route');
+            select.innerHTML = `<option value="">Подставить из расписания...</option>` +
+                state.routes.map(r => `<option value="${r.id}">${formatHumanDate(r.date)} — ${r.title}</option>`).join('');
+        }
+
+        document.getElementById('social-autofill-route').addEventListener('change', e => {
+            const route = state.routes.find(r => r.id === e.target.value);
+            if (!route) return;
+            const freeSeats = Math.max(0, route.totalSeats - route.bookedSeats);
+            document.getElementById('social-caption-text').value =
+`${route.title}
+Дата: ${formatHumanDate(route.date)}, старт в ${route.time}
+Сбор: ${route.location}
+Сложность: ${route.difficulty} • Взнос: ${route.price}
+
+${route.description}
+
+Свободно мест: ${freeSeats} из ${route.totalSeats}. Запись открыта в Mini App Adventure Club KZ.`;
+            showToast('Описание маршрута подставлено');
         });
 
-        // Выбор шрифта (Montserrat / Inter)
-        document.querySelectorAll('.font-family-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.template.fontFamily = btn.dataset.font;
-                document.querySelectorAll('.font-family-btn').forEach(b => {
-                    const active = b.dataset.font === state.template.fontFamily;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderCanvas();
-            });
-        });
-
-        // Ввод заголовка и подзаголовка
-        document.getElementById('headline-input').addEventListener('input', e => {
-            state.template.headline = e.target.value;
-            renderCanvas();
-        });
-
-        document.getElementById('subtitle-input').addEventListener('input', e => {
-            state.template.subtitle = e.target.value;
-            renderCanvas();
-        });
-
-        // Скачать PNG напрямую
-        document.getElementById('download-png-direct').addEventListener('click', () => {
+        function downloadSocialImage() {
             const a = document.createElement('a');
-            a.download = `adventure-club-kz-${state.template.mode}.png`;
-            a.href = canvas.toDataURL('image/png');
+            a.download = `adventure-club-kz-${state.social.format}.png`;
+            a.href = socialCanvas.toDataURL('image/png');
             a.click();
-            showToast('PNG-файл сохранён');
-        });
-
-        // Переход во вкладку "Заявки" с прикреплённым шаблоном
-        document.getElementById('send-to-request-btn').addEventListener('click', () => {
-            document.getElementById('req-attach-template').checked = true;
-            switchTab('requests');
-            showToast('Макет прикреплён к заявке');
-        });
-
-        // =========================================================================
-        // 6. ЛОГИКА ВКЛАДКИ «ЗАЯВКИ» (МАРШРУТЫ, ДАТЫ, УЧАСТНИКИ, CRM)
-        // =========================================================================
-        const DEFAULT_REQUESTS = [
-            {
-                id: 'ACKZ-204',
-                route: 'Восхождение на пик / Туюксу',
-                dateHuman: 'Суббота, 5 дек',
-                participants: 2,
-                level: 'Средний',
-                name: 'Илья Жечев',
-                contact: '@ilya_adventure_kz',
-                hasTemplate: true,
-                templateMode: 'Пост 1:1',
-                status: 'confirmed'
-            },
-            {
-                id: 'ACKZ-203',
-                route: 'Скальные занятия: Лесничество',
-                dateHuman: 'Воскресенье, 6 дек',
-                participants: 1,
-                level: 'Новичок',
-                name: 'Алия Нурланова',
-                contact: '+7 701 554 19 20',
-                hasTemplate: false,
-                templateMode: null,
-                status: 'new'
-            }
-        ];
-
-        const STATUS_DICT = {
-            new: { label: 'Новая', className: 'bg-brand-freedom/15 text-brand-freedom border border-brand-freedom/30' },
-            confirmed: { label: 'Подтверждена', className: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' },
-            completed: { label: 'Завершена', className: 'bg-brand-earth/20 text-brand-earth border border-brand-earth/30' }
-        };
-
-        function loadRequestsFromStorage() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY_REQUESTS);
-                state.requests = saved ? JSON.parse(saved) : [...DEFAULT_REQUESTS];
-            } catch (e) {
-                state.requests = [...DEFAULT_REQUESTS];
-            }
+            triggerHaptic('success');
+            showToast('Изображение сохранено для публикации');
         }
 
-        function saveRequestsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(state.requests));
-            } catch (e) {
-                console.warn('Не удалось сохранить в localStorage:', e);
-            }
-        }
+        document.getElementById('social-download-btn').addEventListener('click', downloadSocialImage);
 
-        // Генерация чипсов ближайших выходных (суббота и воскресенье на 3 недели вперёд)
-        function initWeekendChips() {
-            const container = document.getElementById('weekend-chips');
-            const customDateInput = document.getElementById('custom-date-input');
-            const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-            const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-
-            const chips = [];
-            const cursor = new Date();
-            for (let i = 0; i < 21 && chips.length < 6; i++) {
-                const d = new Date(cursor);
-                d.setDate(cursor.getDate() + i);
-                const dayOfWeek = d.getDay();
-                if (dayOfWeek === 6 || dayOfWeek === 0) {
-                    const yyyy = d.getFullYear();
-                    const mm = String(d.getMonth() + 1).padStart(2, '0');
-                    const dd = String(d.getDate()).padStart(2, '0');
-                    const iso = `${yyyy}-${mm}-${dd}`;
-                    const human = `${weekdays[dayOfWeek]}, ${d.getDate()} ${months[d.getMonth()]}`;
-                    chips.push({ iso, human });
-                }
-            }
-
-            if (chips.length > 0) {
-                state.requestForm.dateIso = chips[0].iso;
-                state.requestForm.dateHuman = chips[0].human;
-                customDateInput.value = chips[0].iso;
-                document.getElementById('selected-date-label').textContent = chips[0].human;
-            }
-
-            container.innerHTML = chips.map((chip, index) => `
-                <button type="button" data-iso="${chip.iso}" data-human="${chip.human}" class="weekend-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${index === 0 ? 'bg-brand-freedom text-brand-mountains border-brand-freedom' : 'bg-brand-mountains text-brand-freedom/85 border-brand-earth/40 hover:border-brand-freedom/60'}">
-                    ${chip.human}
-                </button>
-            `).join('');
-
-            container.querySelectorAll('.weekend-chip').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.requestForm.dateIso = btn.dataset.iso;
-                    state.requestForm.dateHuman = btn.dataset.human;
-                    customDateInput.value = btn.dataset.iso;
-                    document.getElementById('selected-date-label').textContent = btn.dataset.human;
-
-                    container.querySelectorAll('.weekend-chip').forEach(b => {
-                        const active = b.dataset.iso === btn.dataset.iso;
-                        b.classList.toggle('bg-brand-freedom', active);
-                        b.classList.toggle('text-brand-mountains', active);
-                        b.classList.toggle('border-brand-freedom', active);
-                        b.classList.toggle('bg-brand-mountains', !active);
-                        b.classList.toggle('text-brand-freedom/85', !active);
-                    });
-                });
-            });
-
-            customDateInput.addEventListener('change', e => {
-                if (!e.target.value) return;
-                const [y, m, d] = e.target.value.split('-').map(Number);
-                const parsed = new Date(y, m - 1, d);
-                const human = `${weekdays[parsed.getDay()]}, ${d} ${months[m - 1]}`;
-                state.requestForm.dateIso = e.target.value;
-                state.requestForm.dateHuman = human;
-                document.getElementById('selected-date-label').textContent = human;
-
-                container.querySelectorAll('.weekend-chip').forEach(b => {
-                    b.classList.remove('bg-brand-freedom', 'text-brand-mountains', 'border-brand-freedom');
-                    b.classList.add('bg-brand-mountains', 'text-brand-freedom/85');
-                });
-            });
-        }
-
-        // Выбор маршрута
-        document.querySelectorAll('.route-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.requestForm.route = btn.dataset.route;
-                document.querySelectorAll('.route-btn').forEach(b => {
-                    const active = b.dataset.route === state.requestForm.route;
-                    b.classList.toggle('border-brand-freedom', active);
-                    b.classList.toggle('bg-brand-mountains', active);
-                    b.classList.toggle('border-brand-earth/30', !active);
-                    b.classList.toggle('bg-brand-mountains/80', !active);
-                });
-            });
+        document.getElementById('social-copy-caption-btn').addEventListener('click', () => {
+            const caption = document.getElementById('social-caption-text').value.trim();
+            copyTextFallback(caption);
+            triggerHaptic('success');
+            showToast('Текст поста скопирован');
         });
 
-        // Счётчик участников (1–10)
-        function updateParticipantsUI() {
-            document.getElementById('participants-count').textContent = `${state.requestForm.participants} чел.`;
-        }
-        document.getElementById('participants-minus').addEventListener('click', () => {
-            if (state.requestForm.participants > 1) {
-                state.requestForm.participants -= 1;
-                updateParticipantsUI();
-            }
-        });
-        document.getElementById('participants-plus').addEventListener('click', () => {
-            if (state.requestForm.participants < 10) {
-                state.requestForm.participants += 1;
-                updateParticipantsUI();
-            }
-        });
-
-        // Выбор уровня подготовки
-        document.querySelectorAll('.level-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.requestForm.level = btn.dataset.level;
-                document.querySelectorAll('.level-btn').forEach(b => {
-                    const active = b.dataset.level === state.requestForm.level;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-            });
-        });
-
-        // Фильтры списка заявок
-        document.querySelectorAll('.req-filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.requestsFilter = btn.dataset.filter;
-                document.querySelectorAll('.req-filter-btn').forEach(b => {
-                    const active = b.dataset.filter === state.requestsFilter;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('bg-brand-nature/60', !active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderRequestsCRM();
-            });
-        });
-
-        function renderRequestsCRM() {
-            const listEl = document.getElementById('requests-crm-list');
-            const activeCount = state.requests.filter(r => r.status !== 'completed').length;
-
-            document.getElementById('active-requests-badge').textContent = activeCount;
-            document.getElementById('crm-total-label').textContent = `Всего: ${state.requests.length}`;
-
-            const filtered = state.requestsFilter === 'all'
-                ? state.requests
-                : state.requests.filter(r => r.status === state.requestsFilter);
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-5 text-center space-y-1">
-                        <div class="text-xs font-heading font-semibold uppercase tracking-[0.1em] text-brand-freedom">Заявок не найдено</div>
-                        <p class="text-xs text-brand-earth">Выберите другой фильтр или оформите новую запись выше.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(req => {
-                const st = STATUS_DICT[req.status] || STATUS_DICT.new;
-                return `
-                    <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3.5 space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[11px] font-mono font-bold text-brand-freedom">${req.id}</span>
-                                    <span class="text-[11px] text-brand-earth">• ${req.dateHuman}</span>
-                                </div>
-                                <h4 class="text-xs font-heading font-bold tracking-[0.04em] text-brand-freedom mt-0.5">${req.route}</h4>
-                            </div>
-                            <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${st.className}">
-                                ${st.label}
-                            </span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] text-brand-freedom/90">
-                            <span>${req.name} (${req.contact})</span>
-                            <span class="text-brand-earth">•</span>
-                            <span>${req.participants} чел. • ${req.level}</span>
-                            ${req.hasTemplate ? `<span class="px-1.5 py-0.5 rounded bg-brand-mountains text-brand-freedom text-[10px] border border-brand-earth/30">+ Макет (${req.templateMode})</span>` : ''}
-                        </div>
-
-                        <div class="pt-2 border-t border-brand-earth/25 flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1">
-                                <button type="button" data-id="${req.id}" data-status="new" class="crm-status-btn px-2 py-1 rounded-lg text-[10px] font-semibold transition ${req.status === 'new' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains/80 text-brand-freedom/75 hover:text-brand-freedom'}">
-                                    Новая
-                                </button>
-                                <button type="button" data-id="${req.id}" data-status="confirmed" class="crm-status-btn px-2 py-1 rounded-lg text-[10px] font-semibold transition ${req.status === 'confirmed' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains/80 text-brand-freedom/75 hover:text-brand-freedom'}">
-                                    Подтверждена
-                                </button>
-                                <button type="button" data-id="${req.id}" data-status="completed" class="crm-status-btn px-2 py-1 rounded-lg text-[10px] font-semibold transition ${req.status === 'completed' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains/80 text-brand-freedom/75 hover:text-brand-freedom'}">
-                                    Завершена
-                                </button>
-                            </div>
-
-                            <button type="button" data-delete-id="${req.id}" title="Удалить заявку" class="crm-delete-btn px-2 py-1 rounded-lg bg-brand-mountains/80 text-brand-earth hover:text-rose-300 text-[10px] font-medium transition">
-                                Отменить
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            // Смена статуса в один клик
-            listEl.querySelectorAll('.crm-status-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = state.requests.find(r => r.id === btn.dataset.id);
-                    if (target && target.status !== btn.dataset.status) {
-                        target.status = btn.dataset.status;
-                        saveRequestsToStorage();
-                        renderRequestsCRM();
-                        showToast(`Заявка ${target.id}: ${STATUS_DICT[target.status].label}`);
-                    }
-                });
-            });
-
-            // Удаление / отмена записи
-            listEl.querySelectorAll('.crm-delete-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const idToRemove = btn.dataset.deleteId;
-                    state.requests = state.requests.filter(r => r.id !== idToRemove);
-                    saveRequestsToStorage();
-                    renderRequestsCRM();
-                    showToast(`Заявка ${idToRemove} отменена`);
-                });
-            });
-        }
-
-        // Отправка новой заявки (из кнопки внутри формы или из нижней MainButton)
-        function handleCreateAndSendRequest() {
-            const nameInput = document.getElementById('req-name-input');
-            const contactInput = document.getElementById('req-contact-input');
-            const attachTemplate = document.getElementById('req-attach-template').checked;
-
-            const name = nameInput.value.trim();
-            const contact = contactInput.value.trim();
-
-            if (!name || !contact) {
-                showToast('Укажите имя и @username / телефон');
-                if (!name) nameInput.focus();
-                else contactInput.focus();
-                return;
-            }
-
-            const tplCfg = MODE_CONFIG[state.template.mode];
-            const newItem = {
-                id: `ACKZ-${Math.floor(205 + Math.random() * 790)}`,
-                route: state.requestForm.route,
-                dateIso: state.requestForm.dateIso,
-                dateHuman: state.requestForm.dateHuman,
-                participants: state.requestForm.participants,
-                level: state.requestForm.level,
-                name,
-                contact,
-                hasTemplate: attachTemplate,
-                templateMode: attachTemplate ? tplCfg.shortLabel : null,
-                status: 'new'
-            };
-
-            state.requests.unshift(newItem);
-            saveRequestsToStorage();
-            renderRequestsCRM();
-
-            nameInput.value = '';
-            contactInput.value = '';
-
-            openSendDataModal({
-                title: `Заявка ${newItem.id} отправлена`,
-                showImage: attachTemplate,
-                payload: {
-                    brand: 'ADVENTURE CLUB KZ',
-                    type: 'route_booking_request',
-                    request: newItem,
-                    templateData: attachTemplate ? {
-                        action: tplCfg.action,
-                        interactionStage: tplCfg.stage,
-                        headline: state.template.headline,
-                        subtitle: state.template.subtitle
-                    } : null
-                }
-            });
-        }
-
-        document.getElementById('submit-request-form-btn').addEventListener('click', handleCreateAndSendRequest);
-
-        // =========================================================================
-        // 7. НИЖНЯЯ КНОПКА TELEGRAM (MAINBUTTON) И МОДАЛЬНОЕ ОКНО SENDDATA
-        // =========================================================================
-        const sendDataModal = document.getElementById('senddata-modal');
-        const modalTitleEl = document.getElementById('modal-title');
-        const modalPreviewWrap = document.getElementById('modal-preview-wrap');
-        const modalPreviewImg = document.getElementById('modal-preview-img');
-        const modalJsonOutput = document.getElementById('modal-json-output');
-        const modalDownloadBtn = document.getElementById('modal-download-btn');
-
-        function openSendDataModal({ title, payload, showImage = true }) {
-            modalTitleEl.textContent = title;
-            modalJsonOutput.textContent = JSON.stringify(payload, null, 2);
-
-            if (showImage) {
-                const pngUrl = canvas.toDataURL('image/png');
-                modalPreviewWrap.classList.remove('hidden');
-                modalPreviewImg.src = pngUrl;
-                modalDownloadBtn.href = pngUrl;
-                modalDownloadBtn.classList.remove('hidden');
-            } else {
-                modalPreviewWrap.classList.add('hidden');
-                modalDownloadBtn.classList.add('hidden');
-            }
-
-            // Отправка данных в Telegram Bot API (если открыто внутри клиента Telegram)
+        document.getElementById('social-send-tg-btn').addEventListener('click', () => {
+            const caption = document.getElementById('social-caption-text').value.trim();
+            copyTextFallback(caption);
             if (tg && typeof tg.sendData === 'function' && tg.initData) {
                 try {
-                    tg.sendData(JSON.stringify(payload));
-                } catch (e) {
-                    console.warn('Ошибка вызова tg.sendData:', e);
-                }
+                    tg.sendData(JSON.stringify({
+                        type: 'admin_social_post',
+                        format: state.social.format,
+                        caption
+                    }));
+                } catch (e) {}
             }
-
-            sendDataModal.classList.remove('hidden');
-        }
-
-        document.getElementById('tg-main-button').addEventListener('click', () => {
-            if (state.activeTab === 'templates') {
-                const t = state.template;
-                const cfg = MODE_CONFIG[t.mode];
-                openSendDataModal({
-                    title: 'Шаблон передан в бот',
-                    showImage: true,
-                    payload: {
-                        brand: 'ADVENTURE CLUB KZ',
-                        type: 'template_created',
-                        action: cfg.action,
-                        interactionStage: cfg.stage,
-                        dimensions: `${cfg.width}x${cfg.height}`,
-                        fontFamily: t.fontFamily,
-                        logoMode: t.logoMode,
-                        headline: t.headline,
-                        subtitle: t.subtitle
-                    }
-                });
-            } else {
-                handleCreateAndSendRequest();
-            }
+            triggerHaptic('success');
+            showToast('Текст скопирован и передан в Telegram');
         });
 
-        function closeSendDataModal() {
-            sendDataModal.classList.add('hidden');
-        }
-        document.getElementById('close-modal-btn').addEventListener('click', closeSendDataModal);
-        document.getElementById('modal-done-btn').addEventListener('click', closeSendDataModal);
-
-        document.getElementById('copy-json-btn').addEventListener('click', () => {
-            const temp = document.createElement('textarea');
-            temp.value = modalJsonOutput.textContent;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast('JSON скопирован');
+        // =========================================================================
+        // 9. НИЖНЯЯ СИСТЕМНАЯ КНОПКА TELEGRAM (MAINBUTTON) И ЗАКРЫТИЕ
+        // =========================================================================
+        document.getElementById('tg-main-button').addEventListener('click', () => {
+            if (!state.isAdmin) {
+                if (state.activePublicTab === 'schedule') {
+                    const firstAvailable = state.routes.find(r => r.totalSeats - r.bookedSeats > 0);
+                    if (firstAvailable) {
+                        openBookingModal(firstAvailable.id);
+                    } else {
+                        showToast('На ближайшие выезды все места заняты');
+                    }
+                } else {
+                    state.activePublicTab = 'schedule';
+                    updateNavigationAndViews();
+                }
+            } else {
+                if (state.activeAdminTab === 'publish_route') {
+                    handleSaveRoute();
+                } else if (state.activeAdminTab === 'admin_requests') {
+                    copyFilteredGroupList();
+                } else {
+                    downloadSocialImage();
+                }
+            }
         });
 
         document.getElementById('tg-close-btn').addEventListener('click', () => {
@@ -1609,22 +1920,24 @@
         });
 
         // =========================================================================
-        // 8. ПЕРВИЧНАЯ ИНИЦИАЛИЗАЦИЯ ПОСЛЕ ЗАГРУЗКИ ШРИФТОВ И ОКНА
+        // 10. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
         // =========================================================================
         window.addEventListener('load', () => {
-            loadRequestsFromStorage();
-            initWeekendChips();
-            renderRequestsCRM();
+            loadStateFromStorage();
+            updateNavigationAndViews();
 
-            // Активируем стартовый режим из URL (?mode=post|story_bottom|story_top)
-            setTemplateMode(state.template.mode);
+            // Поддержка ?admin=1 в URL — сразу открывает запрос PIN-кода
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1') {
+                openPinModal();
+            }
 
-            // Активируем стартовую вкладку из URL (?tab=templates|requests)
-            switchTab(state.activeTab);
-
-            // Перерисовка холста после загрузки веб-шрифтов Montserrat и Inter
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => renderCanvas());
+                document.fonts.ready.then(() => {
+                    if (state.isAdmin && state.activeAdminTab === 'social_post') {
+                        renderSocialCanvas();
+                    }
+                });
             }
         });
     </script>
