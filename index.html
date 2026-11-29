@@ -273,6 +273,10 @@
                         <button type="button" data-crm-status="all" class="crm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-freedom text-brand-mountains transition">
                             Все
                         </button>
+                        <button type="button" data-crm-status="pending" class="crm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35 transition flex items-center gap-1">
+                            <span>Очередь WA</span>
+                            <span id="crm-pending-pill-count" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-brand-mountains text-[10px] font-bold">0</span>
+                        </button>
                         <button type="button" data-crm-status="confirmed" class="crm-status-filter-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-mountains text-brand-freedom/80 transition">
                             Подтверждён
                         </button>
@@ -663,26 +667,14 @@
         </main>
 
         <!-- =========================================================
-             НИЖНЯЯ СИСТЕМНАЯ КНОПКА TELEGRAM (MainButton)
-             ========================================================= -->
-        <footer id="tg-main-footer" class="shrink-0 p-3 bg-brand-mountains border-t border-brand-earth/30 z-20">
-            <button id="tg-main-button" type="button" class="w-full py-3.5 px-4 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-xs tracking-[0.12em] uppercase shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
-                <span id="tg-main-button-text">Записаться на ближайший выезд</span>
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
-                </svg>
-            </button>
-        </footer>
-
-        <!-- =========================================================
-             МОДАЛЬНОЕ ОКНО РУЧНОГО ДОБАВЛЕНИЯ УЧАСТНИКА (В CRM ПОСЛЕ WHATSAPP)
+             МОДАЛЬНОЕ ОКНО РУЧНОГО ДОБАВЛЕНИЯ / УТОЧНЕНИЯ УЧАСТНИКА В CRM
              ========================================================= -->
         <div id="manual-client-modal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-3">
             <div class="w-full bg-brand-mountains rounded-2xl border border-brand-earth/50 p-4 space-y-3 shadow-2xl">
                 <div class="flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">CRM • Подтверждено в WhatsApp</span>
-                        <h3 class="font-heading font-bold text-sm uppercase tracking-[0.06em] text-brand-freedom">Добавить участника</h3>
+                        <span id="mc-modal-subtitle" class="text-[10px] font-heading font-semibold uppercase tracking-[0.14em] text-brand-earth">CRM • Подтверждено в WhatsApp</span>
+                        <h3 id="mc-modal-title" class="font-heading font-bold text-sm uppercase tracking-[0.06em] text-brand-freedom">Добавить участника</h3>
                     </div>
                     <button id="close-manual-client-btn" type="button" class="p-1.5 rounded-lg bg-brand-nature/60 text-brand-freedom">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -715,6 +707,7 @@
                             <label for="mc-status" class="block text-[11px] text-brand-earth mb-1">Статус</label>
                             <select id="mc-status" class="w-full px-3 py-2 rounded-xl bg-brand-nature/35 border border-brand-earth/45 text-xs text-brand-freedom">
                                 <option value="confirmed">Подтверждён</option>
+                                <option value="pending">Очередь WA</option>
                                 <option value="arrived">Пришёл</option>
                             </select>
                         </div>
@@ -846,6 +839,15 @@
         // 1. КОНСТАНТЫ, TELEGRAM WEBAPP SDK И УТИЛИТЫ
         // =========================================================================
         const WHATSAPP_PHONE = '77054127588'; // +7 705 412 7588
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDBAq8ENdErcH3l0zR9iNodSF0H_Xd_LcI",
+            authDomain: "adventure-club-kz-243ce.firebaseapp.com",
+            projectId: "adventure-club-kz-243ce",
+            storageBucket: "adventure-club-kz-243ce.firebasestorage.app",
+            messagingSenderId: "1098192040959",
+            appId: "1:1098192040959:web:a1f734ffbad92d7d0dadca",
+            measurementId: "G-079GYL2E1E"
+        };
         const tg = window.Telegram?.WebApp;
 
         if (tg) {
@@ -856,46 +858,7 @@
                 if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#17201D');
             } catch (e) {}
         }
-
-        function triggerHaptic(type = 'light') {
-            try {
-                if (tg?.HapticFeedback) {
-                    if (type === 'success' || type === 'error' || type === 'warning') {
-                        tg.HapticFeedback.notificationOccurred(type);
-                    } else {
-                        tg.HapticFeedback.impactOccurred(type);
-                    }
-                }
-            } catch (e) {}
-        }
-
-        let toastTimer = null;
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
-        }
-
-        function getFutureDateIso(daysAhead) {
-            const d = new Date();
-            d.setDate(d.getDate() + daysAhead);
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        function formatHumanDate(isoDate) {
-            if (!isoDate) return 'Дата уточняется';
-            const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-            const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            return `${weekdays[dt.getDay()]}, ${d} ${months[m - 1]}`;
-        }
-
+// ... existing code ... -->
         function formatAuditTime(isoTimestamp) {
             try {
                 const dt = new Date(isoTimestamp);
@@ -906,24 +869,102 @@
             }
         }
 
+        function formatRelativeElapsed(isoTimestamp) {
+            if (!isoTimestamp) return 'только что';
+            const diffMin = Math.max(0, Math.floor((Date.now() - new Date(isoTimestamp).getTime()) / 60000));
+            if (diffMin < 1) return 'только что';
+            if (diffMin < 60) return `${diffMin} мин назад`;
+            const diffHrs = Math.floor(diffMin / 60);
+            if (diffHrs < 24) return `${diffHrs} ч назад`;
+            return `${Math.floor(diffHrs / 24)} дн назад`;
+        }
+
+        function getTelegramApplicantProfile() {
+            const u = tg?.initDataUnsafe?.user;
+            if (!u) {
+                let guestNum = localStorage.getItem('ackz_guest_device_tag');
+                if (!guestNum) {
+                    guestNum = String(Math.floor(1000 + Math.random() * 9000));
+                    try { localStorage.setItem('ackz_guest_device_tag', guestNum); } catch (e) {}
+                }
+                return {
+                    tgUserId: `web-${guestNum}`,
+                    fullName: `Участник из WA #${guestNum}`,
+                    contact: `TG/Web #${guestNum}`,
+                    username: ''
+                };
+            }
+
+            const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || `Telegram #${u.id}`;
+            const username = u.username ? `@${u.username}` : '';
+            return {
+                tgUserId: String(u.id),
+                fullName,
+                contact: username || `tg://user?id=${u.id}`,
+                username
+            };
+        }
+
         // =========================================================================
-        // 2. ПРЯМОЙ ПЕРЕХОД В WHATSAPP (+7 705 412 7588) БЕЗ АНКЕТЫ
+        // 2. ПРЯМОЙ ПЕРЕХОД В WHATSAPP (+7 705 412 7588) + АВТОЧЕРНОВИК В ОЧЕРЕДЬ CRM
         // =========================================================================
-        function buildWhatsAppUrlForTrip(trip) {
+        function buildWhatsAppUrlForTrip(trip, applicant = null) {
+            const profile = applicant || getTelegramApplicantProfile();
             const message = [
                 `Здравствуйте! Хочу записаться на выезд Adventure Club KZ:`,
                 `• Маршрут: ${trip.title}`,
                 `• Дата и время: ${formatHumanDate(trip.date)} в ${trip.time}`,
                 `• Стоимость: ${trip.price}`,
+                profile.username ? `• Telegram: ${profile.username}` : null,
                 `Подскажите, пожалуйста, детали по участию.`
-            ].join('\n');
+            ].filter(Boolean).join('\n');
 
             return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
         }
 
-        function openWhatsAppBookingForTrip(trip) {
+        async function captureWhatsAppQueueDraft(trip, profile) {
+            if (!trip || trip.id === 'general-inquiry') return;
+
+            const existingPending = state.bookings.find(
+                b => b.status === 'pending' && b.tripId === trip.id && b.tgUserId === profile.tgUserId
+            );
+
+            if (existingPending) {
+                existingPending.createdAt = new Date().toISOString();
+                existingPending.name = profile.fullName;
+                if (profile.contact && !existingPending.contact) {
+                    existingPending.contact = profile.contact;
+                }
+                await persistEntity('bookings', existingPending.id, existingPending);
+                updateCounters();
+                return;
+            }
+
+            const draft = {
+                id: `WA-${Math.floor(100 + Math.random() * 899)}`,
+                tripId: trip.id,
+                tgUserId: profile.tgUserId,
+                name: profile.fullName,
+                contact: profile.contact,
+                spots: 1,
+                comment: 'Перешёл из Mini App в WhatsApp — ожидает подтверждения',
+                source: 'whatsapp_click',
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            state.bookings.unshift(draft);
+            await persistEntity('bookings', draft.id, draft);
+            updateCounters();
+        }
+
+        async function openWhatsAppBookingForTrip(trip) {
             if (!trip) return;
-            const waUrl = buildWhatsAppUrlForTrip(trip);
+            const profile = getTelegramApplicantProfile();
+            const waUrl = buildWhatsAppUrlForTrip(trip, profile);
+
+            // Автоматически фиксируем черновик заявки в очередь CRM (Firestore + локальный кэш)
+            await captureWhatsAppQueueDraft(trip, profile);
 
             // Сохраняем в историю переходов пользователя
             const historyItem = {
@@ -956,296 +997,17 @@
 
             window.location.href = waUrl;
         }
-
-        // =========================================================================
-        // 3. НАЧАЛЬНЫЕ ДАННЫЕ И МАСКИРОВКА КОНТАКТОВ
-        // =========================================================================
-        const STORAGE_KEYS = {
-            TRIPS: 'ackz_crm_trips_v2',
-            BOOKINGS: 'ackz_crm_bookings_v2',
-            GUIDES: 'ackz_crm_guides_v2',
-            OWNER_PIN: 'ackz_crm_owner_pin_v2',
-            AUDIT: 'ackz_crm_audit_v2',
-            WA_HISTORY: 'ackz_crm_wa_history_v2',
-            FB_CFG: 'ackz_crm_custom_fb_cfg_v2'
-        };
-
-        const DEFAULT_GUIDES = [
-            { id: 'guide-ilya', name: 'Илья Жечев', pin: '1111', active: true },
-            { id: 'guide-andrey', name: 'Андрей Белоусов', pin: '2222', active: true }
-        ];
-
-        const DEFAULT_TRIPS = [
-            {
-                id: 'trip-tuyuksu',
-                title: 'Гляциологическая станция Т1 и ледник Туюксу',
-                location: 'Ворота Туюксу (сбор на Медеу)',
-                date: getFutureDateIso(5),
-                time: '06:30',
-                totalSpots: 12,
-                bookedSpots: 8,
-                price: '16 000 ₸',
-                difficulty: 'Средний',
-                guideId: 'guide-ilya',
-                description: 'Уверенный набор высоты до 3450 м по моренному гребню. Виды на пики Молодёжный, Орджоникидзе и ледник Туюксу. Обязательны треккинговые ботинки и тёплый слой.',
-                photo: null
-            },
-            {
-                id: 'trip-lesnichestvo',
-                title: 'Скальные занятия и страховка: Лесничество',
-                location: 'Малое Алматинское ущелье, сектор Лесничество',
-                date: getFutureDateIso(6),
-                time: '09:00',
-                totalSpots: 10,
-                bookedSpots: 4,
-                price: '12 000 ₸',
-                difficulty: 'Новичок',
-                guideId: 'guide-andrey',
-                description: 'Практический выезд для знакомства со скальным рельефом, узлами и нижней/верхней страховкой. Всё клубное снаряжение включено.',
-                photo: null
-            },
-            {
-                id: 'trip-bao',
-                title: 'Рассветный треккинг: Большое Алматинское озеро и пик Советов',
-                location: 'Ущелье Проходное / БАО',
-                date: getFutureDateIso(12),
-                time: '05:30',
-                totalSpots: 8,
-                bookedSpots: 5,
-                price: '20 000 ₸',
-                difficulty: 'Сложный',
-                guideId: 'guide-ilya',
-                description: 'Техничный выход на высоту 4317 м для участников с опытом горных походов. Ранний старт, фонарики, гамаши и термос обязательны.',
-                photo: null
-            }
-        ];
-
-        const DEFAULT_BOOKINGS = [
-            {
-                id: 'BK-101',
-                tripId: 'trip-tuyuksu',
-                name: 'Тимур Касымов',
-                contact: '@timur_almaty',
-                spots: 2,
-                comment: 'Подтверждён в WhatsApp, есть кошки',
-                status: 'confirmed',
-                createdAt: new Date(Date.now() - 86400000).toISOString()
-            },
-            {
-                id: 'BK-102',
-                tripId: 'trip-tuyuksu',
-                name: 'Мадина Есенова',
-                contact: '+7 707 319 44 82',
-                spots: 1,
-                comment: 'Поедет от гостиницы Казахстан',
-                status: 'arrived',
-                createdAt: new Date(Date.now() - 43200000).toISOString()
-            },
-            {
-                id: 'BK-103',
-                tripId: 'trip-lesnichestvo',
-                name: 'Алия Нурланова',
-                contact: '+7 701 482 11 09',
-                spots: 2,
-                comment: 'Первый раз на скалах, размер обуви 38 и 42',
-                status: 'confirmed',
-                createdAt: new Date(Date.now() - 18000000).toISOString()
-            }
-        ];
-
-        function maskContactString(raw) {
-            if (!raw) return '—';
-            const str = raw.trim();
-            if (str.startsWith('@')) {
-                if (str.length <= 4) return str[0] + '***';
-                return str.slice(0, 4) + '***';
-            }
-            const digits = str.replace(/\D/g, '');
-            if (digits.length >= 7) {
-                const tail = digits.slice(-2);
-                const prefix = str.startsWith('+') ? str.slice(0, 6) : str.slice(0, 3);
-                return `${prefix} *** ** ${tail}`;
-            }
-            return str.slice(0, 2) + '***';
-        }
-
-        // =========================================================================
-        // 4. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И RBAC (ВЛАДЕЛЕЦ vs ГИД)
-        // =========================================================================
-        const state = {
-            authUser: null,
-            ownerPin: '4268',
-
-            activePublicTab: 'schedule',    // 'schedule' | 'wa_history'
-            activeTeamTab: 'crm_bookings',  // 'crm_bookings' | 'manage_trips' | 'social_post' | 'team_security'
-            scheduleFilter: 'all',
-
-            trips: [],
-            bookings: [],
-            guides: [],
-            auditLogs: [],
-            waHistory: [],
-
+// ... existing code ... -->
             revealedBookingIds: new Set(),
 
             editingTripId: null,
+            editingBookingId: null,
             pendingTripPhoto: null,
 
             crmRouteFilter: 'all',
             crmStatusFilter: 'all',
             crmSearchQuery: '',
-
-            social: {
-                format: 'ig_portrait',
-                image: null,
-                zoom: 1.0,
-                overlayTitle: 'ЛЕДНИК ТУЮКСУ',
-                overlaySubtitle: 'Суббота • Старт в 06:30 с Медеу. Набор высоты 3450 м.',
-                textPos: 'bottom',
-                textAlign: 'left',
-                textColor: '#D8CDBE',
-                fontScale: 1.0,
-                shadeAlpha: 0.55,
-                logoStyle: 'contrast',
-                watermarkOpacity: 0.35,
-                logoCorner: 'top-left'
-            },
-
-            cloudConnected: false,
-            db: null,
-            fbUser: null,
-            appId: typeof __app_id !== 'undefined' ? __app_id : 'adventure-club-kz-prod'
-        };
-
-        // Расчёт занятых и свободных мест по ручному значению в карточке выезда
-        function getBookedSpotsForTrip(trip) {
-            const total = Math.max(1, Number(trip.totalSpots) || 1);
-            const booked = Math.max(0, Number(trip.bookedSpots) || 0);
-            return Math.min(total, booked);
-        }
-
-        function getRemainingSpotsForTrip(trip) {
-            const total = Math.max(1, Number(trip.totalSpots) || 1);
-            return Math.max(0, total - getBookedSpotsForTrip(trip));
-        }
-
-        function getGuideNameById(guideId) {
-            const g = state.guides.find(item => item.id === guideId);
-            return g ? g.name : 'Гид клуба';
-        }
-
-        function getAccessibleTripsForCurrentUser() {
-            if (!state.authUser) return [];
-            if (state.authUser.role === 'owner') return state.trips;
-            return state.trips.filter(t => t.guideId === state.authUser.id);
-        }
-
-        function getAccessibleBookingsForCurrentUser() {
-            if (!state.authUser) return [];
-            if (state.authUser.role === 'owner') return state.bookings;
-            const myTripIds = new Set(getAccessibleTripsForCurrentUser().map(t => t.id));
-            return state.bookings.filter(b => myTripIds.has(b.tripId));
-        }
-
-        // =========================================================================
-        // 5. ОБЛАЧНОЕ ХРАНИЛИЩЕ FIREBASE FIRESTORE + ЛОКАЛЬНЫЙ РЕЗЕРВ
-        // =========================================================================
-        function saveLocalCache() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.TRIPS, JSON.stringify(state.trips));
-                localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
-                localStorage.setItem(STORAGE_KEYS.GUIDES, JSON.stringify(state.guides));
-                localStorage.setItem(STORAGE_KEYS.OWNER_PIN, state.ownerPin);
-                localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(state.auditLogs.slice(0, 100)));
-                localStorage.setItem(STORAGE_KEYS.WA_HISTORY, JSON.stringify(state.waHistory));
-            } catch (e) {}
-        }
-
-        function loadLocalCache() {
-            try {
-                const t = localStorage.getItem(STORAGE_KEYS.TRIPS);
-                const b = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-                const g = localStorage.getItem(STORAGE_KEYS.GUIDES);
-                const p = localStorage.getItem(STORAGE_KEYS.OWNER_PIN);
-                const a = localStorage.getItem(STORAGE_KEYS.AUDIT);
-                const w = localStorage.getItem(STORAGE_KEYS.WA_HISTORY);
-
-                state.trips = t ? JSON.parse(t) : [...DEFAULT_TRIPS];
-                state.bookings = b ? JSON.parse(b) : [...DEFAULT_BOOKINGS];
-                state.guides = g ? JSON.parse(g) : [...DEFAULT_GUIDES];
-                state.ownerPin = (!p || p === '2026') ? '4268' : p;
-                state.auditLogs = a ? JSON.parse(a) : [];
-                state.waHistory = w ? JSON.parse(w) : [];
-            } catch (e) {
-                state.trips = [...DEFAULT_TRIPS];
-                state.bookings = [...DEFAULT_BOOKINGS];
-                state.guides = [...DEFAULT_GUIDES];
-            }
-        }
-
-        function updateCloudIndicator(connected) {
-            state.cloudConnected = connected;
-            const dot = document.getElementById('cloud-status-dot');
-            const detailBadge = document.getElementById('cloud-detail-badge');
-
-            if (connected) {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-                dot.title = 'Облако Firestore подключено';
-                if (detailBadge) detailBadge.textContent = 'Firestore Online';
-            } else {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-                dot.title = 'Локальное хранилище';
-                if (detailBadge) detailBadge.textContent = 'Локальный режим';
-            }
-        }
-
-        async function persistEntity(collectionName, id, payload) {
-            saveLocalCache();
-            if (!state.cloudConnected || !state.db || !state.fbUser) return;
-            try {
-                const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', collectionName, id);
-                await setDoc(ref, payload, { merge: true });
-            } catch (err) {
-                console.error(`Firestore write error (${collectionName}/${id}):`, err);
-            }
-        }
-
-        async function removeEntity(collectionName, id) {
-            saveLocalCache();
-            if (!state.cloudConnected || !state.db || !state.fbUser) return;
-            try {
-                const ref = doc(state.db, 'artifacts', state.appId, 'public', 'data', collectionName, id);
-                await deleteDoc(ref);
-            } catch (err) {
-                console.error(`Firestore delete error (${collectionName}/${id}):`, err);
-            }
-        }
-
-        async function recordAuditEvent(actionType, details) {
-            const actor = state.authUser
-                ? `${state.authUser.name} (${state.authUser.role === 'owner' ? 'Владелец' : 'Гид'})`
-                : 'Гость';
-
-            const entry = {
-                id: `AUD-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-                timestamp: new Date().toISOString(),
-                actor,
-                role: state.authUser ? state.authUser.role : 'guest',
-                actionType,
-                details
-            };
-
-            state.auditLogs.unshift(entry);
-            if (state.auditLogs.length > 100) state.auditLogs.length = 100;
-            saveLocalCache();
-
-            if (state.authUser?.role === 'owner' && state.activeTeamTab === 'team_security') {
-                renderAuditLog();
-            }
-
-            await persistEntity('audit_logs', entry.id, entry);
-        }
-
+// ... existing code ... -->
         async function initFirebaseCloudSync() {
             let rawConfig = null;
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -1255,491 +1017,46 @@
                 if (customSaved) {
                     try { rawConfig = JSON.parse(customSaved); } catch (e) {}
                 }
+                if (!rawConfig || !rawConfig.apiKey || !rawConfig.projectId) {
+                    rawConfig = DEFAULT_FIREBASE_CONFIG;
+                }
             }
 
             if (!rawConfig || !rawConfig.apiKey || !rawConfig.projectId) {
                 updateCloudIndicator(false);
                 return;
             }
-
-            try {
-                const fbApp = initializeApp(rawConfig);
-                const auth = getAuth(fbApp);
-                const db = getFirestore(fbApp);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    state.fbUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    state.fbUser = cred.user;
-                }
-
-                state.db = db;
-                updateCloudIndicator(true);
-
-                const tripsCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'trips');
-                onSnapshot(tripsCol, async snap => {
-                    if (snap.empty && state.trips.length > 0) {
-                        for (const t of state.trips) await persistEntity('trips', t.id, t);
-                        return;
-                    }
-                    const items = [];
-                    snap.forEach(d => items.push(d.data()));
-                    if (items.length > 0) {
-                        state.trips = items;
-                        saveLocalCache();
-                        refreshActiveUI();
-                    }
-                }, err => console.error('Firestore trips error:', err));
-
-                const bookingsCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'bookings');
-                onSnapshot(bookingsCol, async snap => {
-                    if (snap.empty && state.bookings.length > 0) {
-                        for (const b of state.bookings) await persistEntity('bookings', b.id, b);
-                        return;
-                    }
-                    const items = [];
-                    snap.forEach(d => items.push(d.data()));
-                    if (items.length > 0) {
-                        state.bookings = items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-                        saveLocalCache();
-                        refreshActiveUI();
-                    }
-                }, err => console.error('Firestore bookings error:', err));
-
-                const guidesCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'guides');
-                onSnapshot(guidesCol, async snap => {
-                    if (snap.empty && state.guides.length > 0) {
-                        for (const g of state.guides) await persistEntity('guides', g.id, g);
-                        return;
-                    }
-                    const items = [];
-                    snap.forEach(d => items.push(d.data()));
-                    if (items.length > 0) {
-                        state.guides = items;
-                        saveLocalCache();
-                        refreshActiveUI();
-                    }
-                }, err => console.error('Firestore guides error:', err));
-
-                const auditCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'audit_logs');
-                onSnapshot(auditCol, snap => {
-                    const items = [];
-                    snap.forEach(d => items.push(d.data()));
-                    if (items.length > 0) {
-                        state.auditLogs = items.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || '')).slice(0, 100);
-                        saveLocalCache();
-                        if (state.authUser?.role === 'owner' && state.activeTeamTab === 'team_security') {
-                            renderAuditLog();
-                        }
-                    }
-                }, err => console.error('Firestore audit error:', err));
-
-            } catch (err) {
-                console.error('Firebase init error:', err);
-                updateCloudIndicator(false);
-            }
-        }
-
-        // =========================================================================
-        // 6. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ И ПРАВ ДОСТУПА
-        // =========================================================================
-        function refreshActiveUI() {
-            const publicNav = document.getElementById('public-nav');
-            const teamNavWrapper = document.getElementById('team-nav-wrapper');
-            const lockClosed = document.getElementById('lock-icon-closed');
-            const lockOpen = document.getElementById('lock-icon-open');
-            const mainBtnText = document.getElementById('tg-main-button-text');
-
-            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
-
-            if (!state.authUser) {
-                publicNav.classList.remove('hidden');
-                teamNavWrapper.classList.add('hidden');
-                lockClosed.classList.remove('hidden');
-                lockOpen.classList.add('hidden');
-
-                document.querySelectorAll('.public-tab-btn').forEach(btn => {
-                    const active = btn.dataset.publicTab === state.activePublicTab;
-                    btn.classList.toggle('bg-brand-freedom', active);
-                    btn.classList.toggle('text-brand-mountains', active);
-                    btn.classList.toggle('text-brand-freedom/80', !active);
-                });
-
-                if (state.activePublicTab === 'schedule') {
-                    document.getElementById('view-schedule').classList.remove('hidden');
-                    mainBtnText.textContent = 'Записаться на ближайший выезд';
-                    renderPublicSchedule();
-                } else {
-                    document.getElementById('view-wa-history').classList.remove('hidden');
-                    mainBtnText.textContent = 'Вернуться к расписанию';
-                    renderWaHistory();
-                }
-            } else {
-                publicNav.classList.add('hidden');
-                teamNavWrapper.classList.remove('hidden');
-                lockClosed.classList.add('hidden');
-                lockOpen.classList.remove('hidden');
-
-                const isOwner = state.authUser.role === 'owner';
-                const roleBadge = document.getElementById('team-role-badge');
-                const securityTabBtn = document.getElementById('tab-btn-security');
-                const tabsGrid = document.getElementById('team-tabs-grid');
-
-                if (isOwner) {
-                    roleBadge.textContent = 'Владелец • Полный доступ';
-                    securityTabBtn.classList.remove('hidden');
-                    tabsGrid.classList.remove('grid-cols-3');
-                    tabsGrid.classList.add('grid-cols-4');
-                } else {
-                    roleBadge.textContent = `Гид: ${state.authUser.name}`;
-                    securityTabBtn.classList.add('hidden');
-                    tabsGrid.classList.remove('grid-cols-4');
-                    tabsGrid.classList.add('grid-cols-3');
-                    if (state.activeTeamTab === 'team_security') {
-                        state.activeTeamTab = 'crm_bookings';
-                    }
-                }
-
-                document.querySelectorAll('.team-tab-btn').forEach(btn => {
-                    const active = btn.dataset.teamTab === state.activeTeamTab;
-                    btn.classList.toggle('bg-brand-freedom', active);
-                    btn.classList.toggle('text-brand-mountains', active);
-                    btn.classList.toggle('text-brand-freedom/80', !active);
-                });
-
-                if (state.activeTeamTab === 'crm_bookings') {
-                    document.getElementById('view-crm-bookings').classList.remove('hidden');
-                    mainBtnText.textContent = '+ Добавить участника в CRM';
-                    renderCrmView();
-                } else if (state.activeTeamTab === 'manage_trips') {
-                    document.getElementById('view-manage-trips').classList.remove('hidden');
-                    mainBtnText.textContent = state.editingTripId ? 'Сохранить изменения выезда' : 'Опубликовать выезд';
-                    renderManageTripsView();
-                } else if (state.activeTeamTab === 'social_post') {
-                    document.getElementById('view-social-post').classList.remove('hidden');
-                    mainBtnText.textContent = 'Скачать макет PNG';
-                    populateSocialRouteAutofill();
-                    renderSocialCanvas();
-                } else if (state.activeTeamTab === 'team_security' && isOwner) {
-                    document.getElementById('view-team-security').classList.remove('hidden');
-                    mainBtnText.textContent = 'Вернуться в CRM';
-                    renderTeamSecurityView();
-                }
-            }
-
-            updateCounters();
-        }
-
+// ... existing code ... -->
         function updateCounters() {
             document.getElementById('wa-history-badge').textContent = state.waHistory.length;
 
             if (state.authUser) {
                 const accessibleBookings = getAccessibleBookingsForCurrentUser().filter(b => b.status !== 'cancelled');
+                const pendingCount = accessibleBookings.filter(b => b.status === 'pending').length;
                 document.getElementById('team-req-count-tab').textContent = accessibleBookings.length;
+                const pillCountEl = document.getElementById('crm-pending-pill-count');
+                if (pillCountEl) pillCountEl.textContent = pendingCount;
             }
         }
-
-        document.querySelectorAll('.public-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                triggerHaptic('light');
-                state.activePublicTab = btn.dataset.publicTab;
-                refreshActiveUI();
-            });
-        });
-
-        document.querySelectorAll('.team-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                triggerHaptic('light');
-                state.activeTeamTab = btn.dataset.teamTab;
-                refreshActiveUI();
-            });
-        });
-
-        // =========================================================================
-        // 7. АВТОРИЗАЦИЯ ВЛАДЕЛЬЦА И ГИДОВ (PIN-МОДАЛКА БЕЗ ПОДСКАЗОК)
-        // =========================================================================
-        const pinModal = document.getElementById('pin-modal');
-        const pinInput = document.getElementById('pin-code-input');
-        const loginSelect = document.getElementById('login-account-select');
-
-        function openPinModal() {
-            if (state.authUser) {
-                state.authUser = null;
-                state.revealedBookingIds.clear();
-                refreshActiveUI();
-                showToast('Вы вышли из рабочей зоны');
-                return;
-            }
-
-            const options = [`<option value="owner">Владелец (Администратор клуба)</option>`];
-            state.guides.filter(g => g.active !== false).forEach(g => {
-                options.push(`<option value="${g.id}">Гид: ${g.name}</option>`);
-            });
-            loginSelect.innerHTML = options.join('');
-
-            pinInput.value = '';
-            pinModal.classList.remove('hidden');
-            setTimeout(() => pinInput.focus(), 60);
-        }
-
-        function closePinModal() {
-            pinModal.classList.add('hidden');
-        }
-
-        async function handleTeamLogin() {
-            const selectedId = loginSelect.value;
-            const enteredPin = pinInput.value.trim();
-
-            if (selectedId === 'owner') {
-                if (enteredPin === state.ownerPin) {
-                    state.authUser = { role: 'owner', id: 'owner', name: 'Владелец' };
-                    state.activeTeamTab = 'crm_bookings';
-                    state.crmRouteFilter = 'all';
-                    closePinModal();
-                    triggerHaptic('success');
-                    await recordAuditEvent('login', 'Вход в CRM под ролью Владелец');
-                    refreshActiveUI();
-                    showToast('Вход выполнен: Владелец');
-                } else {
-                    triggerHaptic('error');
-                    pinInput.value = '';
-                    pinInput.focus();
-                    showToast('Неверный PIN-код');
-                }
-                return;
-            }
-
-            const guide = state.guides.find(g => g.id === selectedId);
-            if (guide && enteredPin === guide.pin) {
-                state.authUser = { role: 'guide', id: guide.id, name: guide.name };
-                state.activeTeamTab = 'crm_bookings';
-                state.crmRouteFilter = 'all';
-                state.revealedBookingIds.clear();
-                closePinModal();
-                triggerHaptic('success');
-                await recordAuditEvent('login', `Вход гида: ${guide.name}`);
-                refreshActiveUI();
-                showToast(`Вход выполнен: ${guide.name}`);
-            } else {
-                triggerHaptic('error');
-                pinInput.value = '';
-                pinInput.focus();
-                showToast('Неверный PIN-код');
-            }
-        }
-
-        document.getElementById('admin-lock-btn').addEventListener('click', openPinModal);
-        document.getElementById('close-pin-modal-btn').addEventListener('click', closePinModal);
-        document.getElementById('submit-pin-btn').addEventListener('click', handleTeamLogin);
-        pinInput.addEventListener('keydown', e => {
-            if (e.key === 'Enter') handleTeamLogin();
-        });
-
-        let logoPressTimer = null;
-        const brandLogoTrigger = document.getElementById('brand-logo-trigger');
-        brandLogoTrigger.addEventListener('pointerdown', () => {
-            logoPressTimer = setTimeout(() => {
-                triggerHaptic('medium');
-                openPinModal();
-            }, 700);
-        });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
-            brandLogoTrigger.addEventListener(evt, () => clearTimeout(logoPressTimer));
-        });
-
-        document.getElementById('team-logout-btn').addEventListener('click', () => {
-            state.authUser = null;
-            state.revealedBookingIds.clear();
-            refreshActiveUI();
-            showToast('Вы вышли в публичное расписание');
-        });
-
-        // =========================================================================
-        // 8. ПУБЛИЧНОЕ РАСПИСАНИЕ И ИСТОРИЯ ПЕРЕХОДОВ В WHATSAPP
-        // =========================================================================
-        document.querySelectorAll('.schedule-filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.scheduleFilter = btn.dataset.scheduleFilter;
-                document.querySelectorAll('.schedule-filter-btn').forEach(b => {
-                    const active = b.dataset.scheduleFilter === state.scheduleFilter;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('bg-brand-nature/55', !active);
-                    b.classList.toggle('text-brand-freedom/85', !active);
-                });
-                renderPublicSchedule();
-            });
-        });
-
-        function renderPublicSchedule() {
-            const listEl = document.getElementById('public-routes-list');
-            let trips = [...state.trips].sort((a, b) => a.date.localeCompare(b.date));
-
-            if (state.scheduleFilter === 'available') {
-                trips = trips.filter(t => getRemainingSpotsForTrip(t) > 0);
-            } else if (state.scheduleFilter !== 'all') {
-                trips = trips.filter(t => t.difficulty === state.scheduleFilter);
-            }
-
-            if (trips.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center space-y-1.5">
-                        <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">Маршрутов не найдено</div>
-                        <p class="text-xs text-brand-earth">Попробуйте выбрать другой фильтр или загляните позже.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = trips.map(trip => {
-                const booked = getBookedSpotsForTrip(trip);
-                const free = getRemainingSpotsForTrip(trip);
-                const isFull = free === 0;
-                const fillPct = Math.min(100, Math.round((booked / Math.max(1, trip.totalSpots)) * 100));
-                const guideName = getGuideNameById(trip.guideId);
-
-                return `
-                    <article class="bg-brand-nature/40 border border-brand-earth/35 rounded-2xl overflow-hidden flex flex-col">
-                        <div class="relative h-36 w-full overflow-hidden" style="${trip.photo ? `background-image: url('${trip.photo}'); background-size: cover; background-position: center;` : 'background: linear-gradient(145deg, #17201D 0%, #45483A 60%, #77736D 100%);'}">
-                            ${!trip.photo ? `
-                                <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 150" preserveAspectRatio="none">
-                                    <path d="M0 150 L95 55 L185 110 L290 35 L400 105 L400 150 Z" fill="#17201D"/>
-                                </svg>
-                            ` : ''}
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#17201D] via-[#17201D]/45 to-transparent"></div>
-
-                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-brand-mountains/90 border border-brand-earth/40 text-[11px] font-heading font-bold tracking-[0.06em] text-brand-freedom">
-                                    ${formatHumanDate(trip.date)} • ${trip.time}
-                                </span>
-                                <span class="px-2.5 py-1 rounded-lg bg-brand-nature/90 border border-brand-earth/40 text-[10px] font-semibold text-brand-freedom">
-                                    ${trip.difficulty}
-                                </span>
-                            </div>
-
-                            <div class="absolute bottom-2.5 left-3.5 right-3.5">
-                                <h2 class="font-heading font-bold text-sm tracking-[0.04em] text-brand-freedom leading-snug">
-                                    ${trip.title}
-                                </h2>
-                            </div>
-                        </div>
-
-                        <div class="p-3.5 space-y-3">
-                            <div class="flex items-center justify-between text-xs gap-2">
-                                <span class="text-brand-earth truncate">📍 ${trip.location}</span>
-                                <span class="font-heading font-bold text-brand-freedom shrink-0">${trip.price}</span>
-                            </div>
-
-                            <div class="text-[11px] text-brand-freedom/80 flex items-center gap-1.5">
-                                <span class="text-brand-earth">Гид маршрута:</span>
-                                <span class="font-semibold text-brand-freedom">${guideName}</span>
-                            </div>
-
-                            <p class="text-xs text-brand-freedom/85 leading-relaxed">
-                                ${trip.description || 'Маршрут клуба Adventure Club KZ. Детали сбора уточняются в WhatsApp.'}
-                            </p>
-
-                            <div class="space-y-1.5 pt-0.5">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-brand-earth">Свободно мест:</span>
-                                    <span class="font-semibold ${isFull ? 'text-rose-300' : 'text-brand-freedom'}">
-                                        ${isFull ? `Мест нет (0 из ${trip.totalSpots})` : `${free} из ${trip.totalSpots} мест`}
-                                    </span>
-                                </div>
-                                <div class="w-full h-1.5 rounded-full bg-brand-mountains overflow-hidden">
-                                    <div class="h-full rounded-full ${isFull ? 'bg-brand-earth' : 'bg-brand-freedom'}" style="width: ${fillPct}%"></div>
-                                </div>
-                            </div>
-
-                            <button type="button" data-wa-trip-id="${trip.id}" ${isFull ? 'disabled' : ''} class="wa-book-trip-btn w-full py-2.5 px-4 rounded-xl font-heading font-bold text-xs tracking-[0.12em] uppercase transition flex items-center justify-center gap-2 ${isFull ? 'bg-brand-mountains/80 text-brand-earth border border-brand-earth/30 cursor-not-allowed' : 'bg-brand-freedom text-brand-mountains hover:opacity-95 active:scale-[0.99]'}">
-                                ${isFull ? 'Набор закрыт' : '<span>Записаться в WhatsApp</span>'}
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('.wa-book-trip-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const trip = state.trips.find(t => t.id === btn.dataset.waTripId);
-                    openWhatsAppBookingForTrip(trip);
-                });
-            });
-        }
-
-        function renderWaHistory() {
-            const listEl = document.getElementById('wa-history-list');
-
-            if (state.waHistory.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center space-y-2">
-                        <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">Переходов пока нет</div>
-                        <p class="text-xs text-brand-earth">Нажмите «Записаться» на любом маршруте во вкладке «Расписание», чтобы открыть чат в WhatsApp.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = state.waHistory.map(item => `
-                <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="text-[11px] font-mono text-brand-earth">${formatHumanDate(item.tripDate)} • ${item.tripTime}</div>
-                            <h3 class="text-xs font-heading font-bold tracking-[0.04em] text-brand-freedom mt-0.5">${item.tripTitle}</h3>
-                        </div>
-                        <span class="font-heading font-bold text-xs text-brand-freedom shrink-0">${item.tripPrice}</span>
-                    </div>
-
-                    <div class="text-[11px] text-brand-earth">
-                        Переход выполнен: ${formatAuditTime(item.clickedAt)}
-                    </div>
-
-                    <button type="button" data-reopen-wa-id="${item.id}" class="reopen-wa-btn w-full py-2.5 px-3 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[11px] tracking-[0.1em] uppercase active:scale-[0.99] transition">
-                        Открыть чат WhatsApp повторно
-                    </button>
-                </article>
-            `).join('');
-
-            listEl.querySelectorAll('.reopen-wa-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const entry = state.waHistory.find(h => h.id === btn.dataset.reopenWaId);
-                    if (!entry) return;
-                    const trip = state.trips.find(t => t.id === entry.tripId) || {
-                        id: entry.tripId,
-                        title: entry.tripTitle,
-                        date: entry.tripDate,
-                        time: entry.tripTime,
-                        price: entry.tripPrice
-                    };
-                    openWhatsAppBookingForTrip(trip);
-                });
-            });
-        }
-
-        // =========================================================================
-        // 9. CRM УЧАСТНИКИ (ЧЕК-ИН БЕЗ КОПИРОВАНИЯ И МАССОВОГО ЭКСПОРТА)
-        // =========================================================================
-        document.getElementById('crm-search-input').addEventListener('input', e => {
-            state.crmSearchQuery = e.target.value.trim().toLowerCase();
-            renderCrmBookingsList();
-        });
-
-        document.getElementById('crm-route-filter').addEventListener('change', e => {
-            state.crmRouteFilter = e.target.value;
-            renderCrmBookingsList();
-        });
-
+// ... existing code ... -->
         document.querySelectorAll('.crm-status-filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 state.crmStatusFilter = btn.dataset.crmStatus;
                 document.querySelectorAll('.crm-status-filter-btn').forEach(b => {
-                    const active = b.dataset.crmStatus === state.crmStatusFilter;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('bg-brand-mountains', !active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
+                    const st = b.dataset.crmStatus;
+                    const active = st === state.crmStatusFilter;
+                    b.classList.remove('bg-brand-freedom', 'text-brand-mountains', 'bg-brand-mountains', 'text-brand-freedom/80', 'bg-amber-500/20', 'text-amber-200', 'bg-amber-400');
+                    if (active) {
+                        if (st === 'pending') {
+                            b.classList.add('bg-amber-400', 'text-brand-mountains');
+                        } else {
+                            b.classList.add('bg-brand-freedom', 'text-brand-mountains');
+                        }
+                    } else if (st === 'pending') {
+                        b.classList.add('bg-amber-500/20', 'text-amber-200');
+                    } else {
+                        b.classList.add('bg-brand-mountains', 'text-brand-freedom/80');
+                    }
                 });
                 renderCrmBookingsList();
             });
@@ -1758,14 +1075,17 @@
                 ? 'Выгрузка и копирование клиентской базы отключены. Отмечайте статусы прямо в карточках.'
                 : 'Изоляция базы: вы видите только свои группы. Контакты скрыты до явного запроса.';
 
-            const activeBookings = accessibleBookings.filter(b => b.status !== 'cancelled');
+            const activeBookings = accessibleBookings.filter(b => b.status !== 'cancelled' && b.status !== 'pending');
             const totalPeople = activeBookings.reduce((acc, b) => acc + (Number(b.spots) || 0), 0);
             const confirmedCount = activeBookings.filter(b => b.status === 'confirmed').reduce((acc, b) => acc + (Number(b.spots) || 0), 0);
             const arrivedCount = activeBookings.filter(b => b.status === 'arrived').reduce((acc, b) => acc + (Number(b.spots) || 0), 0);
+            const pendingCount = accessibleBookings.filter(b => b.status === 'pending').length;
 
             document.getElementById('crm-stat-people').textContent = totalPeople;
             document.getElementById('crm-stat-confirmed').textContent = confirmedCount;
             document.getElementById('crm-stat-arrived').textContent = arrivedCount;
+            const pillCountEl = document.getElementById('crm-pending-pill-count');
+            if (pillCountEl) pillCountEl.textContent = pendingCount;
 
             const select = document.getElementById('crm-route-filter');
             const prevVal = state.crmRouteFilter;
@@ -1796,13 +1116,17 @@
                     if (!hay.includes(state.crmSearchQuery)) return false;
                 }
                 return true;
+            }).sort((a, b) => {
+                if (a.status === 'pending' && b.status !== 'pending') return -1;
+                if (a.status !== 'pending' && b.status === 'pending') return 1;
+                return (b.createdAt || '').localeCompare(a.createdAt || '');
             });
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `
                     <div class="bg-brand-nature/35 border border-brand-earth/30 rounded-2xl p-6 text-center">
                         <div class="text-xs font-heading font-bold uppercase tracking-[0.12em] text-brand-freedom">Участников не найдено</div>
-                        <p class="text-xs text-brand-earth mt-1">Добавьте подтверждённых в WhatsApp участников через кнопку «+ Участник».</p>
+                        <p class="text-xs text-brand-earth mt-1">Переходы из WhatsApp появляются здесь автоматически во вкладке «Очередь WA», либо добавьте участника кнопкой «+ Участник».</p>
                     </div>
                 `;
                 return;
@@ -1812,26 +1136,35 @@
                 const trip = state.trips.find(t => t.id === bk.tripId);
                 const tripTitle = trip ? trip.title : 'Маршрут';
                 const tripMeta = trip ? `${formatHumanDate(trip.date)} • ${trip.time}` : '';
+                const isPending = bk.status === 'pending';
 
                 const isRevealed = isOwner || state.revealedBookingIds.has(bk.id);
                 const displayedContact = isRevealed ? bk.contact : maskContactString(bk.contact);
 
                 const statusStyles = {
+                    pending: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
                     confirmed: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
                     arrived: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
                     cancelled: 'bg-brand-earth/20 text-brand-earth border-brand-earth/30'
                 };
                 const statusLabels = {
+                    pending: 'Ожидает WA',
                     confirmed: 'Подтверждён',
                     arrived: 'Пришёл',
                     cancelled: 'Отмена'
                 };
 
+                const cardBorderClass = isPending
+                    ? 'bg-amber-950/20 border-amber-400/45 shadow-md'
+                    : 'bg-brand-nature/45 border-brand-earth/35';
+
                 return `
-                    <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3.5 space-y-2.5">
+                    <article class="${cardBorderClass} border rounded-2xl p-3.5 space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <div class="text-[11px] font-mono text-brand-earth">${bk.id} • ${tripMeta}</div>
+                                <div class="text-[11px] font-mono text-brand-earth">
+                                    ${bk.id} • ${tripMeta} ${isPending ? `• <span class="text-amber-300">${formatRelativeElapsed(bk.createdAt)}</span>` : ''}
+                                </div>
                                 <h4 class="text-xs font-heading font-bold text-brand-freedom mt-0.5">${tripTitle}</h4>
                             </div>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${statusStyles[bk.status] || statusStyles.confirmed}">
@@ -1857,28 +1190,85 @@
 
                         ${bk.comment ? `<div class="text-[11px] text-brand-earth italic">«${bk.comment}»</div>` : ''}
 
-                        <!-- Чек-ин и управление статусом прямо в карточке -->
-                        <div class="pt-2 border-t border-brand-earth/25 flex items-center justify-between gap-1 flex-wrap">
-                            <div class="flex items-center gap-1 flex-wrap">
-                                <button type="button" data-bk-id="${bk.id}" data-set-status="confirmed" class="crm-set-st-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'confirmed' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains text-brand-freedom/80'}">
-                                    Подтверждён
+                        ${isPending ? `
+                            <!-- Быстрые действия для очереди WhatsApp -->
+                            <div class="pt-2 border-t border-amber-400/25 grid grid-cols-12 gap-1.5">
+                                <button type="button" data-confirm-wa="${bk.id}" class="crm-confirm-wa-btn col-span-6 py-2 px-2.5 rounded-xl bg-emerald-400 text-brand-mountains font-heading font-bold text-[10px] uppercase tracking-[0.06em] active:scale-95 transition">
+                                    ✓ Подтвердить
                                 </button>
-                                <button type="button" data-bk-id="${bk.id}" data-set-status="arrived" class="crm-set-st-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'arrived' ? 'bg-emerald-400 text-brand-mountains' : 'bg-brand-mountains text-emerald-300/85'}">
-                                    Пришёл ✓
+                                <button type="button" data-edit-bk="${bk.id}" class="crm-edit-bk-btn col-span-4 py-2 px-2 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[10px] uppercase tracking-[0.05em] active:scale-95 transition">
+                                    ✎ Уточнить
                                 </button>
-                                <button type="button" data-bk-id="${bk.id}" data-set-status="cancelled" class="crm-set-st-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'cancelled' ? 'bg-rose-400 text-brand-mountains' : 'bg-brand-mountains text-rose-300/80'}">
-                                    Отмена
+                                <button type="button" data-bk-id="${bk.id}" data-set-status="cancelled" class="crm-set-st-btn col-span-2 py-2 px-1 rounded-xl bg-brand-mountains border border-rose-400/35 text-rose-300 font-bold text-xs active:scale-95 transition" title="Отклонить заявку">
+                                    ✕
                                 </button>
                             </div>
-                            ${isOwner ? `
-                                <button type="button" data-del-bk="${bk.id}" class="crm-del-bk-btn px-2 py-1 rounded-lg text-[10px] text-brand-earth hover:text-rose-300">
-                                    Удалить
-                                </button>
-                            ` : ''}
-                        </div>
+                        ` : `
+                            <!-- Чек-ин и управление статусом прямо в карточке -->
+                            <div class="pt-2 border-t border-brand-earth/25 flex items-center justify-between gap-1 flex-wrap">
+                                <div class="flex items-center gap-1 flex-wrap">
+                                    <button type="button" data-bk-id="${bk.id}" data-set-status="confirmed" class="crm-set-st-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'confirmed' ? 'bg-brand-freedom text-brand-mountains' : 'bg-brand-mountains text-brand-freedom/80'}">
+                                        Подтверждён
+                                    </button>
+                                    <button type="button" data-bk-id="${bk.id}" data-set-status="arrived" class="crm-set-st-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'arrived' ? 'bg-emerald-400 text-brand-mountains' : 'bg-brand-mountains text-emerald-300/85'}">
+                                        Пришёл ✓
+                                    </button>
+                                    <button type="button" data-bk-id="${bk.id}" data-set-status="cancelled" class="crm-set-st-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold ${bk.status === 'cancelled' ? 'bg-rose-400 text-brand-mountains' : 'bg-brand-mountains text-rose-300/80'}">
+                                        Отмена
+                                    </button>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" data-edit-bk="${bk.id}" class="crm-edit-bk-btn px-2 py-1 rounded-lg text-[10px] text-brand-freedom/80 hover:text-brand-freedom">
+                                        Изменить
+                                    </button>
+                                    ${isOwner ? `
+                                        <button type="button" data-del-bk="${bk.id}" class="crm-del-bk-btn px-2 py-1 rounded-lg text-[10px] text-brand-earth hover:text-rose-300">
+                                            Удалить
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `}
                     </article>
                 `;
             }).join('');
+
+            listEl.querySelectorAll('.crm-confirm-wa-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const bk = state.bookings.find(b => b.id === btn.dataset.confirmWa);
+                    if (!bk) return;
+
+                    const wasPending = bk.status === 'pending';
+                    bk.status = 'confirmed';
+                    if (bk.comment === 'Перешёл из Mini App в WhatsApp — ожидает подтверждения') {
+                        bk.comment = 'Подтверждено в CRM из очереди WhatsApp';
+                    }
+                    await persistEntity('bookings', bk.id, bk);
+
+                    if (wasPending) {
+                        const trip = state.trips.find(t => t.id === bk.tripId);
+                        if (trip) {
+                            const total = Math.max(1, Number(trip.totalSpots) || 1);
+                            const currentBooked = Math.max(0, Number(trip.bookedSpots) || 0);
+                            trip.bookedSpots = Math.min(total, currentBooked + (Number(bk.spots) || 1));
+                            await persistEntity('trips', trip.id, trip);
+                        }
+                    }
+
+                    await recordAuditEvent('confirmed_wa_queue', `Подтверждена заявка ${bk.id} (${bk.name})`);
+                    triggerHaptic('success');
+                    refreshActiveUI();
+                    showToast(`Заявка ${bk.name} подтверждена`);
+                });
+            });
+
+            listEl.querySelectorAll('.crm-edit-bk-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const bk = state.bookings.find(b => b.id === btn.dataset.editBk);
+                    if (!bk) return;
+                    openManualClientModal(bk);
+                });
+            });
 
             listEl.querySelectorAll('.reveal-contact-btn').forEach(btn => {
                 btn.addEventListener('click', async () => {
@@ -1900,8 +1290,20 @@
                     const nextStatus = btn.dataset.setStatus;
                     if (!bk || bk.status === nextStatus) return;
 
+                    const wasPending = bk.status === 'pending';
                     bk.status = nextStatus;
                     await persistEntity('bookings', bk.id, bk);
+
+                    if (wasPending && (nextStatus === 'confirmed' || nextStatus === 'arrived')) {
+                        const trip = state.trips.find(t => t.id === bk.tripId);
+                        if (trip) {
+                            const total = Math.max(1, Number(trip.totalSpots) || 1);
+                            const currentBooked = Math.max(0, Number(trip.bookedSpots) || 0);
+                            trip.bookedSpots = Math.min(total, currentBooked + (Number(bk.spots) || 1));
+                            await persistEntity('trips', trip.id, trip);
+                        }
+                    }
+
                     triggerHaptic('light');
                     refreshActiveUI();
                     showToast(`Статус ${bk.id} обновлён`);
@@ -1920,10 +1322,10 @@
             });
         }
 
-        // Модальное окно добавления участника после подтверждения в WhatsApp
+        // Модальное окно добавления или уточнения участника из очереди WhatsApp
         const manualClientModal = document.getElementById('manual-client-modal');
 
-        function openManualClientModal() {
+        function openManualClientModal(existingBooking = null) {
             const accessibleTrips = getAccessibleTripsForCurrentUser();
             if (accessibleTrips.length === 0) {
                 showToast('Сначала создайте выезд во вкладке «Выставить»');
@@ -1931,12 +1333,35 @@
             }
             const select = document.getElementById('mc-trip-select');
             select.innerHTML = accessibleTrips.map(t => `<option value="${t.id}">${formatHumanDate(t.date)} — ${t.title}</option>`).join('');
-            if (state.crmRouteFilter !== 'all') select.value = state.crmRouteFilter;
+
+            if (existingBooking) {
+                state.editingBookingId = existingBooking.id;
+                document.getElementById('mc-modal-subtitle').textContent = `Уточнение заявки • ${existingBooking.id}`;
+                document.getElementById('mc-modal-title').textContent = 'Подтвердить участника';
+                select.value = existingBooking.tripId;
+                document.getElementById('mc-name').value = existingBooking.name || '';
+                document.getElementById('mc-contact').value = existingBooking.contact || '';
+                document.getElementById('mc-seats').value = existingBooking.spots || 1;
+                document.getElementById('mc-status').value = existingBooking.status === 'pending' ? 'confirmed' : existingBooking.status;
+                document.getElementById('mc-comment').value = existingBooking.comment === 'Перешёл из Mini App в WhatsApp — ожидает подтверждения' ? '' : (existingBooking.comment || '');
+            } else {
+                state.editingBookingId = null;
+                document.getElementById('mc-modal-subtitle').textContent = 'CRM • Подтверждено в WhatsApp';
+                document.getElementById('mc-modal-title').textContent = 'Добавить участника';
+                if (state.crmRouteFilter !== 'all') select.value = state.crmRouteFilter;
+                document.getElementById('mc-name').value = '';
+                document.getElementById('mc-contact').value = '';
+                document.getElementById('mc-seats').value = 1;
+                document.getElementById('mc-status').value = 'confirmed';
+                document.getElementById('mc-comment').value = '';
+            }
+
             manualClientModal.classList.remove('hidden');
         }
 
-        document.getElementById('open-manual-client-modal-btn').addEventListener('click', openManualClientModal);
+        document.getElementById('open-manual-client-modal-btn').addEventListener('click', () => openManualClientModal(null));
         document.getElementById('close-manual-client-btn').addEventListener('click', () => {
+            state.editingBookingId = null;
             manualClientModal.classList.add('hidden');
         });
 
@@ -1956,20 +1381,53 @@
             const trip = state.trips.find(t => t.id === tripId);
             if (!trip) return;
 
-            const entry = {
-                id: `BK-${Math.floor(200 + Math.random() * 799)}`,
-                tripId,
-                name,
-                contact,
-                spots,
-                comment,
-                status,
-                createdAt: new Date().toISOString()
-            };
+            if (state.editingBookingId) {
+                const existing = state.bookings.find(b => b.id === state.editingBookingId);
+                if (existing) {
+                    const wasPending = existing.status === 'pending';
+                    existing.tripId = tripId;
+                    existing.name = name;
+                    existing.contact = contact;
+                    existing.spots = spots;
+                    existing.status = status;
+                    existing.comment = comment;
+                    await persistEntity('bookings', existing.id, existing);
 
-            state.bookings.unshift(entry);
-            await persistEntity('bookings', entry.id, entry);
-            await recordAuditEvent('manual_booking', `Добавлен участник ${name} на «${trip.title}»`);
+                    if (wasPending && (status === 'confirmed' || status === 'arrived')) {
+                        const total = Math.max(1, Number(trip.totalSpots) || 1);
+                        const currentBooked = Math.max(0, Number(trip.bookedSpots) || 0);
+                        trip.bookedSpots = Math.min(total, currentBooked + spots);
+                        await persistEntity('trips', trip.id, trip);
+                    }
+                    await recordAuditEvent('updated_booking', `Уточнена заявка ${existing.id} (${name})`);
+                }
+                state.editingBookingId = null;
+                showToast('Данные участника обновлены');
+            } else {
+                const entry = {
+                    id: `BK-${Math.floor(200 + Math.random() * 799)}`,
+                    tripId,
+                    name,
+                    contact,
+                    spots,
+                    comment,
+                    status,
+                    createdAt: new Date().toISOString()
+                };
+
+                state.bookings.unshift(entry);
+                await persistEntity('bookings', entry.id, entry);
+
+                if (status === 'confirmed' || status === 'arrived') {
+                    const total = Math.max(1, Number(trip.totalSpots) || 1);
+                    const currentBooked = Math.max(0, Number(trip.bookedSpots) || 0);
+                    trip.bookedSpots = Math.min(total, currentBooked + spots);
+                    await persistEntity('trips', trip.id, trip);
+                }
+
+                await recordAuditEvent('manual_booking', `Добавлен участник ${name} на «${trip.title}»`);
+                showToast('Участник добавлен в CRM');
+            }
 
             document.getElementById('mc-name').value = '';
             document.getElementById('mc-contact').value = '';
@@ -1977,1056 +1435,5 @@
             manualClientModal.classList.add('hidden');
             triggerHaptic('success');
             refreshActiveUI();
-            showToast('Участник добавлен в CRM');
         });
-
-        // =========================================================================
-        // 10. УПРАВЛЕНИЕ ВЫЕЗДАМИ (ВСЕГО МЕСТ + ЗАНЯТО МЕСТ ВРУЧНУЮ)
-        // =========================================================================
-        document.getElementById('trip-date-input').value = getFutureDateIso(7);
-
-        document.getElementById('trip-photo-input').addEventListener('change', e => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => {
-                    const tmp = document.createElement('canvas');
-                    const maxW = 900;
-                    const scale = Math.min(1, maxW / img.width);
-                    tmp.width = Math.round(img.width * scale);
-                    tmp.height = Math.round(img.height * scale);
-                    tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
-
-                    state.pendingTripPhoto = tmp.toDataURL('image/jpeg', 0.78);
-                    const prev = document.getElementById('trip-photo-preview');
-                    prev.style.backgroundImage = `url('${state.pendingTripPhoto}')`;
-                    prev.textContent = '';
-                    document.getElementById('trip-photo-status').textContent = file.name;
-                    document.getElementById('trip-clear-photo-btn').classList.remove('hidden');
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById('trip-clear-photo-btn').addEventListener('click', () => {
-            state.pendingTripPhoto = null;
-            const prev = document.getElementById('trip-photo-preview');
-            prev.style.backgroundImage = '';
-            prev.textContent = 'Фото';
-            document.getElementById('trip-photo-status').textContent = 'Фирменный горный фон';
-            document.getElementById('trip-clear-photo-btn').classList.add('hidden');
-        });
-
-        function resetTripForm() {
-            state.editingTripId = null;
-            state.pendingTripPhoto = null;
-            document.getElementById('trip-form-heading').textContent = 'Выставить новый выезд';
-            document.getElementById('save-trip-btn').textContent = 'Опубликовать выезд';
-            document.getElementById('cancel-edit-trip-btn').classList.add('hidden');
-
-            document.getElementById('trip-title-input').value = '';
-            document.getElementById('trip-location-input').value = '';
-            document.getElementById('trip-date-input').value = getFutureDateIso(7);
-            document.getElementById('trip-time-input').value = '07:00';
-            document.getElementById('trip-spots-input').value = '12';
-            document.getElementById('trip-booked-input').value = '0';
-            document.getElementById('trip-price-input').value = '15 000 ₸';
-            document.getElementById('trip-difficulty-select').value = 'Новичок';
-            document.getElementById('trip-desc-input').value = '';
-
-            const prev = document.getElementById('trip-photo-preview');
-            prev.style.backgroundImage = '';
-            prev.textContent = 'Фото';
-            document.getElementById('trip-photo-status').textContent = 'Фирменный горный фон';
-            document.getElementById('trip-clear-photo-btn').classList.add('hidden');
-        }
-
-        document.getElementById('cancel-edit-trip-btn').addEventListener('click', () => {
-            resetTripForm();
-            refreshActiveUI();
-        });
-
-        async function handleSaveTrip() {
-            const title = document.getElementById('trip-title-input').value.trim();
-            const location = document.getElementById('trip-location-input').value.trim();
-            const date = document.getElementById('trip-date-input').value;
-            const time = document.getElementById('trip-time-input').value;
-            const totalSpots = Math.max(1, parseInt(document.getElementById('trip-spots-input').value, 10) || 12);
-            const rawBooked = Math.max(0, parseInt(document.getElementById('trip-booked-input').value, 10) || 0);
-            const bookedSpots = Math.min(totalSpots, rawBooked);
-            const price = document.getElementById('trip-price-input').value.trim() || '15 000 ₸';
-            const difficulty = document.getElementById('trip-difficulty-select').value;
-            const guideId = document.getElementById('trip-guide-select').value;
-            const description = document.getElementById('trip-desc-input').value.trim();
-
-            if (!title || !location || !date || !time) {
-                triggerHaptic('warning');
-                showToast('Заполните название, локацию, дату и время');
-                return;
-            }
-
-            if (state.editingTripId) {
-                const existing = state.trips.find(t => t.id === state.editingTripId);
-                if (existing) {
-                    existing.title = title;
-                    existing.location = location;
-                    existing.date = date;
-                    existing.time = time;
-                    existing.totalSpots = totalSpots;
-                    existing.bookedSpots = bookedSpots;
-                    existing.price = price;
-                    existing.difficulty = difficulty;
-                    existing.guideId = guideId;
-                    existing.description = description;
-                    if (state.pendingTripPhoto !== null) existing.photo = state.pendingTripPhoto;
-                    await persistEntity('trips', existing.id, existing);
-                }
-                showToast('Выезд и места обновлены');
-            } else {
-                const newTrip = {
-                    id: `trip-${Date.now()}`,
-                    title,
-                    location,
-                    date,
-                    time,
-                    totalSpots,
-                    bookedSpots,
-                    price,
-                    difficulty,
-                    guideId,
-                    description,
-                    photo: state.pendingTripPhoto
-                };
-                state.trips.unshift(newTrip);
-                await persistEntity('trips', newTrip.id, newTrip);
-                await recordAuditEvent('created_trip', `Создан выезд «${title}» (${formatHumanDate(date)})`);
-                showToast('Выезд опубликован в расписании');
-            }
-
-            resetTripForm();
-            triggerHaptic('success');
-            refreshActiveUI();
-        }
-
-        document.getElementById('save-trip-btn').addEventListener('click', handleSaveTrip);
-
-        function renderManageTripsView() {
-            const isOwner = state.authUser?.role === 'owner';
-            const guideSelect = document.getElementById('trip-guide-select');
-
-            if (isOwner) {
-                guideSelect.innerHTML = state.guides
-                    .filter(g => g.active !== false)
-                    .map(g => `<option value="${g.id}">${g.name}</option>`)
-                    .join('');
-                guideSelect.disabled = false;
-            } else {
-                guideSelect.innerHTML = `<option value="${state.authUser.id}">${state.authUser.name}</option>`;
-                guideSelect.disabled = true;
-            }
-
-            const accessibleTrips = [...getAccessibleTripsForCurrentUser()].sort((a, b) => a.date.localeCompare(b.date));
-            document.getElementById('team-trips-count').textContent = `${accessibleTrips.length} выездов`;
-
-            const listEl = document.getElementById('team-trips-list');
-            listEl.innerHTML = accessibleTrips.map(t => {
-                const booked = getBookedSpotsForTrip(t);
-                const free = getRemainingSpotsForTrip(t);
-                return `
-                    <article class="bg-brand-nature/45 border border-brand-earth/35 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="text-[11px] font-mono text-brand-earth">${formatHumanDate(t.date)} • ${t.time} • Гид: ${getGuideNameById(t.guideId)}</div>
-                                <h4 class="text-xs font-heading font-bold text-brand-freedom mt-0.5">${t.title}</h4>
-                            </div>
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-brand-mountains text-brand-freedom shrink-0">
-                                Свободно ${free}/${t.totalSpots}
-                            </span>
-                        </div>
-                        <div class="flex items-center justify-between pt-1.5 border-t border-brand-earth/25">
-                            <span class="text-[11px] text-brand-earth truncate max-w-[175px]">Занято: ${booked} из ${t.totalSpots}</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" data-edit-trip="${t.id}" class="edit-trip-btn px-2.5 py-1 rounded-lg bg-brand-mountains text-brand-freedom text-[11px] font-semibold">
-                                    Изменить
-                                </button>
-                                ${isOwner ? `
-                                    <button type="button" data-del-trip="${t.id}" class="del-trip-btn px-2.5 py-1 rounded-lg bg-brand-mountains text-rose-300 text-[11px] font-semibold">
-                                        Удалить
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('.edit-trip-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const t = state.trips.find(item => item.id === btn.dataset.editTrip);
-                    if (!t) return;
-                    state.editingTripId = t.id;
-                    state.pendingTripPhoto = t.photo || null;
-
-                    document.getElementById('trip-form-heading').textContent = 'Редактирование выезда';
-                    document.getElementById('save-trip-btn').textContent = 'Сохранить изменения';
-                    document.getElementById('cancel-edit-trip-btn').classList.remove('hidden');
-
-                    document.getElementById('trip-title-input').value = t.title;
-                    document.getElementById('trip-location-input').value = t.location;
-                    document.getElementById('trip-date-input').value = t.date;
-                    document.getElementById('trip-time-input').value = t.time;
-                    document.getElementById('trip-spots-input').value = t.totalSpots;
-                    document.getElementById('trip-booked-input').value = getBookedSpotsForTrip(t);
-                    document.getElementById('trip-price-input').value = t.price;
-                    document.getElementById('trip-difficulty-select').value = t.difficulty;
-                    document.getElementById('trip-guide-select').value = t.guideId;
-                    document.getElementById('trip-desc-input').value = t.description || '';
-
-                    const prev = document.getElementById('trip-photo-preview');
-                    if (t.photo) {
-                        prev.style.backgroundImage = `url('${t.photo}')`;
-                        prev.textContent = '';
-                        document.getElementById('trip-photo-status').textContent = 'Фото прикреплено';
-                        document.getElementById('trip-clear-photo-btn').classList.remove('hidden');
-                    } else {
-                        prev.style.backgroundImage = '';
-                        prev.textContent = 'Фото';
-                        document.getElementById('trip-photo-status').textContent = 'Фирменный горный фон';
-                        document.getElementById('trip-clear-photo-btn').classList.add('hidden');
-                    }
-
-                    refreshActiveUI();
-                    document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
-                });
-            });
-
-            listEl.querySelectorAll('.del-trip-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    if (!isOwner) return;
-                    const id = btn.dataset.delTrip;
-                    state.trips = state.trips.filter(t => t.id !== id);
-                    await removeEntity('trips', id);
-                    refreshActiveUI();
-                    showToast('Выезд удалён');
-                });
-            });
-        }
-
-        // =========================================================================
-        // 11. УПРАВЛЕНИЕ КОМАНДОЙ, PIN-КОДАМИ, ОБЛАКОМ И AUDIT LOG (ВЛАДЕЛЕЦ)
-        // =========================================================================
-        function renderTeamSecurityView() {
-            document.getElementById('owner-pin-hint').textContent = `Текущий: ${state.ownerPin}`;
-
-            const guidesList = document.getElementById('guides-management-list');
-            guidesList.innerHTML = state.guides.map(g => {
-                const tripCount = state.trips.filter(t => t.guideId === g.id).length;
-                return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brand-mountains/80 border border-brand-earth/30">
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-brand-freedom truncate">${g.name}</div>
-                            <div class="text-[10px] font-mono text-brand-earth">PIN: ${g.pin} • Выездов: ${tripCount}</div>
-                        </div>
-                        <button type="button" data-del-guide="${g.id}" class="del-guide-btn px-2.5 py-1 rounded-lg bg-brand-nature/70 text-[10px] font-semibold text-rose-300 hover:bg-brand-nature">
-                            Удалить
-                        </button>
-                    </div>
-                `;
-            }).join('');
-
-            guidesList.querySelectorAll('.del-guide-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const id = btn.dataset.delGuide;
-                    state.guides = state.guides.filter(g => g.id !== id);
-                    await removeEntity('guides', id);
-                    renderTeamSecurityView();
-                    showToast('Профиль гида удалён');
-                });
-            });
-
-            renderAuditLog();
-        }
-
-        function renderAuditLog() {
-            const logEl = document.getElementById('audit-log-list');
-            document.getElementById('audit-log-count').textContent = `${state.auditLogs.length} событий`;
-
-            if (state.auditLogs.length === 0) {
-                logEl.innerHTML = `<div class="text-[11px] text-brand-earth py-2 text-center">Событий безопасности пока нет.</div>`;
-                return;
-            }
-
-            logEl.innerHTML = state.auditLogs.slice(0, 30).map(ev => `
-                <div class="px-2.5 py-2 rounded-xl bg-brand-mountains/85 border border-brand-earth/25 text-[11px] space-y-0.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-semibold text-brand-freedom">${ev.actor}</span>
-                        <span class="font-mono text-[10px] text-brand-earth">${formatAuditTime(ev.timestamp)}</span>
-                    </div>
-                    <div class="text-brand-earth leading-snug">${ev.details}</div>
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('add-guide-btn').addEventListener('click', async () => {
-            const name = document.getElementById('new-guide-name').value.trim();
-            const pin = document.getElementById('new-guide-pin').value.trim();
-            if (!name || pin.length < 4) {
-                showToast('Введите имя гида и PIN (минимум 4 цифры)');
-                return;
-            }
-
-            const newGuide = {
-                id: `guide-${Date.now()}`,
-                name,
-                pin,
-                active: true
-            };
-            state.guides.push(newGuide);
-            await persistEntity('guides', newGuide.id, newGuide);
-            await recordAuditEvent('added_guide', `Добавлен гид ${name}`);
-
-            document.getElementById('new-guide-name').value = '';
-            document.getElementById('new-guide-pin').value = '';
-            triggerHaptic('success');
-            renderTeamSecurityView();
-            showToast(`Гид ${name} добавлен`);
-        });
-
-        document.getElementById('save-owner-pin-btn').addEventListener('click', async () => {
-            const nextPin = document.getElementById('new-owner-pin-input').value.trim();
-            if (nextPin.length < 4) {
-                showToast('Минимум 4 цифры или символа');
-                return;
-            }
-            state.ownerPin = nextPin;
-            saveLocalCache();
-            document.getElementById('new-owner-pin-input').value = '';
-            await recordAuditEvent('changed_owner_pin', 'Изменён PIN-код владельца');
-            renderTeamSecurityView();
-            showToast('PIN владельца обновлён');
-        });
-
-        const cloudModal = document.getElementById('cloud-config-modal');
-        const cloudFeedbackEl = document.getElementById('cloud-parse-feedback');
-
-        /**
-         * Умный парсер конфигурации Firebase:
-         * Принимает полный тег <script type="module">, сниппет npm/CDN, JS-объект
-         * const firebaseConfig = { ... }; с кавычками или без, а также чистый JSON.
-         */
-        function parseFlexibleFirebaseConfig(rawInput) {
-            if (!rawInput || typeof rawInput !== 'string') return null;
-
-            const knownKeys = [
-                'apiKey',
-                'authDomain',
-                'projectId',
-                'storageBucket',
-                'messagingSenderId',
-                'appId',
-                'measurementId'
-            ];
-
-            // 1. Попытка прямого JSON.parse
-            try {
-                const direct = JSON.parse(rawInput.trim());
-                if (direct && typeof direct === 'object' && direct.apiKey && direct.projectId) {
-                    return direct;
-                }
-            } catch (e) {}
-
-            // 2. Извлечение каждого ключа регулярным выражением из любого JS/HTML фрагмента
-            const extracted = {};
-            for (const key of knownKeys) {
-                const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"'\\n\\r,}]+)["']`);
-                const match = rawInput.match(regex);
-                if (match && match[1]) {
-                    extracted[key] = match[1].trim();
-                }
-            }
-
-            // Подставляем известные параметры проекта adventure-club-kz-243ce, если вставка частичная
-            if (!extracted.projectId && rawInput.includes('adventure-club-kz-243ce')) {
-                extracted.projectId = 'adventure-club-kz-243ce';
-            }
-            if (extracted.projectId === 'adventure-club-kz-243ce') {
-                extracted.authDomain = extracted.authDomain || 'adventure-club-kz-243ce.firebaseapp.com';
-                extracted.storageBucket = extracted.storageBucket || 'adventure-club-kz-243ce.firebasestorage.app';
-                extracted.messagingSenderId = extracted.messagingSenderId || '1098192040959';
-                extracted.appId = extracted.appId || '1:1098192040959:web:a1f734ffbad92d7d0dadca';
-                extracted.measurementId = extracted.measurementId || 'G-079GYL2E1E';
-            }
-
-            if (Object.keys(extracted).length > 0) {
-                return extracted;
-            }
-
-            return null;
-        }
-
-        function setCloudFeedback(msg, isError = false) {
-            cloudFeedbackEl.textContent = msg;
-            cloudFeedbackEl.classList.remove('hidden', 'text-rose-300', 'border-rose-400/40', 'text-emerald-300', 'border-emerald-400/40');
-            if (isError) {
-                cloudFeedbackEl.classList.add('text-rose-300', 'border-rose-400/40');
-            } else {
-                cloudFeedbackEl.classList.add('text-emerald-300', 'border-emerald-400/40');
-            }
-        }
-
-        document.getElementById('open-cloud-config-btn').addEventListener('click', () => {
-            const saved = localStorage.getItem(STORAGE_KEYS.FB_CFG);
-            if (saved) {
-                try {
-                    document.getElementById('firebase-config-textarea').value = JSON.stringify(JSON.parse(saved), null, 2);
-                } catch (e) {
-                    document.getElementById('firebase-config-textarea').value = saved;
-                }
-            } else {
-                document.getElementById('firebase-config-textarea').value = '';
-            }
-            cloudFeedbackEl.classList.add('hidden');
-            cloudModal.classList.remove('hidden');
-        });
-
-        document.getElementById('close-cloud-modal-btn').addEventListener('click', () => {
-            cloudModal.classList.add('hidden');
-        });
-
-        document.getElementById('save-cloud-config-btn').addEventListener('click', async () => {
-            const raw = document.getElementById('firebase-config-textarea').value.trim();
-            const parsed = parseFlexibleFirebaseConfig(raw);
-
-            if (!parsed || !parsed.apiKey || !parsed.projectId) {
-                triggerHaptic('error');
-                setCloudFeedback('Не найдены поля apiKey или projectId. Скопируйте весь блок из Firebase (Config или CDN).', true);
-                return;
-            }
-
-            if (parsed.apiKey.length < 30 || parsed.apiKey.includes('...')) {
-                triggerHaptic('error');
-                setCloudFeedback('Ключ apiKey скопирован не полностью. Нажмите кнопку копирования в Firebase Console.', true);
-                return;
-            }
-
-            localStorage.setItem(STORAGE_KEYS.FB_CFG, JSON.stringify(parsed));
-            document.getElementById('firebase-config-textarea').value = JSON.stringify(parsed, null, 2);
-            setCloudFeedback(`Проект ${parsed.projectId} распознан. Подключение...`, false);
-
-            await initFirebaseCloudSync();
-
-            if (state.cloudConnected) {
-                cloudModal.classList.add('hidden');
-                triggerHaptic('success');
-                showToast(`Облако подключено: ${parsed.projectId}`);
-            } else {
-                triggerHaptic('error');
-                setCloudFeedback('Ключи сохранены, но Firestore не ответил. Проверьте, что в Firebase включён Anonymous Auth или тестовые правила Firestore.', true);
-            }
-        });
-
-        document.getElementById('clear-cloud-config-btn').addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEYS.FB_CFG);
-            updateCloudIndicator(false);
-            cloudFeedbackEl.classList.add('hidden');
-            cloudModal.classList.add('hidden');
-            showToast('Облако отключено, включён локальный режим');
-        });
-        document.getElementById('close-cloud-modal-btn').addEventListener('click', () => {
-            cloudModal.classList.add('hidden');
-        });
-        document.getElementById('save-cloud-config-btn').addEventListener('click', async () => {
-            const raw = document.getElementById('firebase-config-textarea').value.trim();
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) throw new Error('Invalid config');
-                localStorage.setItem(STORAGE_KEYS.FB_CFG, JSON.stringify(parsed));
-                cloudModal.classList.add('hidden');
-                await initFirebaseCloudSync();
-                showToast('Облако Firestore подключено');
-            } catch (e) {
-                showToast('Некорректный JSON конфигурации Firebase');
-            }
-        });
-        document.getElementById('clear-cloud-config-btn').addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEYS.FB_CFG);
-            updateCloudIndicator(false);
-            cloudModal.classList.add('hidden');
-            showToast('Пользовательский конфиг очищен');
-        });
-
-        document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
-            state.trips = [...DEFAULT_TRIPS];
-            state.bookings = [...DEFAULT_BOOKINGS];
-            state.guides = [...DEFAULT_GUIDES];
-            saveLocalCache();
-            refreshActiveUI();
-            showToast('Демо-данные восстановлены');
-        });
-
-        // =========================================================================
-        // 12. ФОТО-РЕДАКТОР ДЛЯ INSTAGRAM И TELEGRAM (ТЕКСТ ПОВЕРХ ФОТО + PNG)
-        // =========================================================================
-        const SOCIAL_FORMATS = {
-            ig_portrait: { width: 1080, height: 1350, badge: '1080 × 1350 (IG 4:5)' },
-            ig_square:   { width: 1080, height: 1080, badge: '1080 × 1080 (IG 1:1)' },
-            ig_story:    { width: 1080, height: 1920, badge: '1080 × 1920 (IG Сторис 9:16)' },
-            tg_post:     { width: 1280, height: 800,  badge: '1280 × 800 (Telegram 16:10)' }
-        };
-
-        const socialCanvas = document.getElementById('social-canvas');
-        const sCtx = socialCanvas.getContext('2d');
-
-        function wrapTrackedHeadingLines(context, text, maxWidth, font, letterSpacing) {
-            if (!text || !text.trim()) return [];
-            context.font = font;
-            const paragraphs = text.split('\n');
-            const allLines = [];
-
-            const measureTracked = str => {
-                const chars = Array.from(str);
-                let w = 0;
-                for (let i = 0; i < chars.length; i++) {
-                    w += context.measureText(chars[i]).width + (i < chars.length - 1 ? letterSpacing : 0);
-                }
-                return w;
-            };
-
-            paragraphs.forEach(para => {
-                const words = para.split(/\s+/).filter(Boolean);
-                let current = '';
-                words.forEach(word => {
-                    const candidate = current ? `${current} ${word}` : word;
-                    if (measureTracked(candidate) <= maxWidth) {
-                        current = candidate;
-                    } else {
-                        if (current) allLines.push(current);
-                        current = word;
-                    }
-                });
-                if (current) allLines.push(current);
-            });
-
-            return allLines;
-        }
-
-        function wrapBodyLines(context, text, maxWidth, font) {
-            if (!text || !text.trim()) return [];
-            context.font = font;
-            const paragraphs = text.split('\n');
-            const allLines = [];
-
-            paragraphs.forEach(para => {
-                const words = para.split(/\s+/).filter(Boolean);
-                let current = '';
-                words.forEach(word => {
-                    const candidate = current ? `${current} ${word}` : word;
-                    if (context.measureText(candidate).width <= maxWidth) {
-                        current = candidate;
-                    } else {
-                        if (current) allLines.push(current);
-                        current = word;
-                    }
-                });
-                if (current) allLines.push(current);
-            });
-
-            return allLines;
-        }
-
-        function drawTrackedHeadingLine(context, text, x, y, font, letterSpacing, align) {
-            context.font = font;
-            const chars = Array.from(text);
-            let totalW = 0;
-            for (let i = 0; i < chars.length; i++) {
-                totalW += context.measureText(chars[i]).width + (i < chars.length - 1 ? letterSpacing : 0);
-            }
-            let curX = align === 'center' ? x - totalW / 2 : x;
-            context.textAlign = 'left';
-            for (let i = 0; i < chars.length; i++) {
-                context.fillText(chars[i], curX, y);
-                curX += context.measureText(chars[i]).width + letterSpacing;
-            }
-        }
-
-        function drawBrandLogoMark(context, x, y, scale, colorHex, alpha = 1) {
-            context.save();
-            context.globalAlpha = alpha;
-            context.translate(x, y);
-            context.scale(scale, scale);
-
-            context.fillStyle = colorHex;
-            context.beginPath();
-            context.moveTo(60, 4);
-            context.lineTo(12, 96);
-            context.lineTo(34, 96);
-            context.bezierCurveTo(37, 86, 43, 81, 51, 77);
-            context.bezierCurveTo(61, 72, 64, 63, 52, 57);
-            context.bezierCurveTo(41, 51, 47, 41, 63, 35);
-            context.bezierCurveTo(71, 32, 74, 28, 73, 25);
-            context.closePath();
-            context.fill();
-
-            context.beginPath();
-            context.moveTo(77, 32);
-            context.bezierCurveTo(76, 36, 72, 40, 65, 43);
-            context.bezierCurveTo(53, 48, 51, 53, 60, 58);
-            context.bezierCurveTo(73, 65, 71, 77, 58, 83);
-            context.bezierCurveTo(52, 86, 49, 90, 48, 96);
-            context.lineTo(108, 96);
-            context.closePath();
-            context.fill();
-
-            context.fillStyle = colorHex;
-            context.textBaseline = 'top';
-            drawTrackedHeadingLine(context, 'ADVENTURE', 60, 106, '700 20px Montserrat, sans-serif', 4.5, 'center');
-            drawTrackedHeadingLine(context, 'CLUB KZ', 60, 134, '600 12px Montserrat, sans-serif', 5.5, 'center');
-
-            context.restore();
-        }
-
-        function renderSocialCanvas() {
-            const s = state.social;
-            const fmt = SOCIAL_FORMATS[s.format];
-            socialCanvas.width = fmt.width;
-            socialCanvas.height = fmt.height;
-            socialCanvas.style.maxHeight = s.format === 'ig_story' ? '320px' : '270px';
-
-            const W = fmt.width;
-            const H = fmt.height;
-            sCtx.clearRect(0, 0, W, H);
-
-            if (s.image) {
-                const img = s.image;
-                const imgRatio = img.width / img.height;
-                const canvasRatio = W / H;
-                let drawW, drawH;
-                if (imgRatio > canvasRatio) {
-                    drawH = H * s.zoom;
-                    drawW = drawH * imgRatio;
-                } else {
-                    drawW = W * s.zoom;
-                    drawH = drawW / imgRatio;
-                }
-                sCtx.drawImage(img, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
-            } else {
-                const bgGrad = sCtx.createLinearGradient(0, 0, W * 0.85, H);
-                bgGrad.addColorStop(0, '#17201D');
-                bgGrad.addColorStop(0.55, '#45483A');
-                bgGrad.addColorStop(1, '#77736D');
-                sCtx.fillStyle = bgGrad;
-                sCtx.fillRect(0, 0, W, H);
-
-                sCtx.fillStyle = 'rgba(23, 32, 29, 0.55)';
-                sCtx.beginPath();
-                sCtx.moveTo(0, H);
-                sCtx.lineTo(0, H * 0.62);
-                sCtx.lineTo(W * 0.28, H * 0.44);
-                sCtx.lineTo(W * 0.54, H * 0.56);
-                sCtx.lineTo(W * 0.82, H * 0.38);
-                sCtx.lineTo(W, H * 0.52);
-                sCtx.lineTo(W, H);
-                sCtx.closePath();
-                sCtx.fill();
-            }
-
-            const hasAnyText = Boolean(s.overlayTitle.trim() || s.overlaySubtitle.trim());
-            if (s.shadeAlpha > 0 && hasAnyText) {
-                const isLightText = s.textColor !== '#17201D';
-                const baseRgb = isLightText ? '23, 32, 29' : '216, 205, 190';
-                let grad;
-
-                if (s.textPos === 'bottom') {
-                    grad = sCtx.createLinearGradient(0, H * 0.32, 0, H);
-                    grad.addColorStop(0, `rgba(${baseRgb}, 0)`);
-                    grad.addColorStop(0.48, `rgba(${baseRgb}, ${s.shadeAlpha * 0.55})`);
-                    grad.addColorStop(1, `rgba(${baseRgb}, ${s.shadeAlpha})`);
-                } else if (s.textPos === 'top') {
-                    grad = sCtx.createLinearGradient(0, 0, 0, H * 0.68);
-                    grad.addColorStop(0, `rgba(${baseRgb}, ${s.shadeAlpha})`);
-                    grad.addColorStop(0.52, `rgba(${baseRgb}, ${s.shadeAlpha * 0.55})`);
-                    grad.addColorStop(1, `rgba(${baseRgb}, 0)`);
-                } else {
-                    grad = sCtx.createLinearGradient(0, H * 0.15, 0, H * 0.85);
-                    grad.addColorStop(0, `rgba(${baseRgb}, 0)`);
-                    grad.addColorStop(0.35, `rgba(${baseRgb}, ${s.shadeAlpha * 0.88})`);
-                    grad.addColorStop(0.65, `rgba(${baseRgb}, ${s.shadeAlpha * 0.88})`);
-                    grad.addColorStop(1, `rgba(${baseRgb}, 0)`);
-                }
-                sCtx.fillStyle = grad;
-                sCtx.fillRect(0, 0, W, H);
-            }
-
-            const safeMargin = 72;
-            const logoScale = 1.18;
-            const logoBoxW = 120 * logoScale;
-            const logoBoxH = 152 * logoScale;
-
-            if (s.logoStyle !== 'none') {
-                let lx = safeMargin;
-                let ly = safeMargin;
-                if (s.logoCorner === 'top-right') {
-                    lx = W - safeMargin - logoBoxW;
-                    ly = safeMargin;
-                } else if (s.logoCorner === 'bottom-left') {
-                    lx = safeMargin;
-                    ly = H - safeMargin - logoBoxH;
-                } else if (s.logoCorner === 'bottom-right') {
-                    lx = W - safeMargin - logoBoxW;
-                    ly = H - safeMargin - logoBoxH;
-                }
-
-                const logoColor = s.textColor === '#17201D' ? '#17201D' : '#D8CDBE';
-                const logoAlpha = s.logoStyle === 'watermark' ? s.watermarkOpacity : 0.96;
-                drawBrandLogoMark(sCtx, lx, ly, logoScale, logoColor, logoAlpha);
-            }
-
-            if (hasAnyText) {
-                const padX = 76;
-                const maxTextW = W - padX * 2;
-                const titlePx = Math.round(62 * s.fontScale);
-                const subPx = Math.round(33 * s.fontScale);
-                const titleTracking = Math.round(4.5 * s.fontScale);
-
-                const titleFont = `800 ${titlePx}px Montserrat, sans-serif`;
-                const subFont = `500 ${subPx}px Inter, sans-serif`;
-
-                const titleLines = wrapTrackedHeadingLines(sCtx, s.overlayTitle.trim(), maxTextW, titleFont, titleTracking);
-                const subLines = wrapBodyLines(sCtx, s.overlaySubtitle.trim(), maxTextW, subFont);
-
-                const titleLineH = Math.round(titlePx * 1.18);
-                const subLineH = Math.round(subPx * 1.38);
-                const blockGap = titleLines.length && subLines.length ? Math.round(20 * s.fontScale) : 0;
-                const totalTextH = titleLines.length * titleLineH + blockGap + subLines.length * subLineH;
-
-                const logoReserveTop = (s.logoStyle !== 'none' && s.logoCorner.startsWith('top')) ? (safeMargin + logoBoxH + 36) : 92;
-                const logoReserveBottom = (s.logoStyle !== 'none' && s.logoCorner.startsWith('bottom')) ? (safeMargin + logoBoxH + 36) : 96;
-
-                let startY;
-                if (s.textPos === 'top') {
-                    startY = logoReserveTop;
-                } else if (s.textPos === 'center') {
-                    startY = Math.round((H - totalTextH) / 2);
-                } else {
-                    startY = H - logoReserveBottom - totalTextH;
-                }
-
-                const anchorX = s.textAlign === 'center' ? W / 2 : padX;
-
-                sCtx.save();
-                sCtx.fillStyle = s.textColor;
-                sCtx.textBaseline = 'top';
-
-                let cursorY = startY;
-                titleLines.forEach(line => {
-                    drawTrackedHeadingLine(sCtx, line, anchorX, cursorY, titleFont, titleTracking, s.textAlign);
-                    cursorY += titleLineH;
-                });
-
-                cursorY += blockGap;
-
-                sCtx.font = subFont;
-                sCtx.textAlign = s.textAlign === 'center' ? 'center' : 'left';
-                sCtx.globalAlpha = 0.94;
-                subLines.forEach(line => {
-                    sCtx.fillText(line, anchorX, cursorY);
-                    cursorY += subLineH;
-                });
-
-                sCtx.restore();
-            }
-        }
-
-        document.querySelectorAll('.social-fmt-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.social.format = btn.dataset.socialFmt;
-                document.getElementById('social-dim-badge').textContent = SOCIAL_FORMATS[state.social.format].badge;
-                document.querySelectorAll('.social-fmt-btn').forEach(b => {
-                    const active = b.dataset.socialFmt === state.social.format;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderSocialCanvas();
-            });
-        });
-
-        document.getElementById('social-photo-upload').addEventListener('change', e => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => {
-                    state.social.image = img;
-                    renderSocialCanvas();
-                    showToast('Фото загружено на холст');
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById('social-overlay-title').addEventListener('input', e => {
-            state.social.overlayTitle = e.target.value;
-            renderSocialCanvas();
-        });
-
-        document.getElementById('social-overlay-subtitle').addEventListener('input', e => {
-            state.social.overlaySubtitle = e.target.value;
-            renderSocialCanvas();
-        });
-
-        document.getElementById('social-clear-overlay-btn').addEventListener('click', () => {
-            state.social.overlayTitle = '';
-            state.social.overlaySubtitle = '';
-            document.getElementById('social-overlay-title').value = '';
-            document.getElementById('social-overlay-subtitle').value = '';
-            renderSocialCanvas();
-        });
-
-        document.querySelectorAll('.text-pos-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.social.textPos = btn.dataset.textPos;
-                document.querySelectorAll('.text-pos-btn').forEach(b => {
-                    const active = b.dataset.textPos === state.social.textPos;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderSocialCanvas();
-            });
-        });
-
-        document.querySelectorAll('.text-align-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.social.textAlign = btn.dataset.textAlign;
-                document.querySelectorAll('.text-align-btn').forEach(b => {
-                    const active = b.dataset.textAlign === state.social.textAlign;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderSocialCanvas();
-            });
-        });
-
-        document.querySelectorAll('.text-color-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.social.textColor = btn.dataset.textColor;
-                document.querySelectorAll('.text-color-btn').forEach(b => {
-                    const active = b.dataset.textColor === state.social.textColor;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                renderSocialCanvas();
-            });
-        });
-
-        document.getElementById('social-fontsize-range').addEventListener('input', e => {
-            state.social.fontScale = Number(e.target.value) / 100;
-            document.getElementById('social-fontsize-val').textContent = `${e.target.value}%`;
-            renderSocialCanvas();
-        });
-
-        document.getElementById('social-shade-range').addEventListener('input', e => {
-            state.social.shadeAlpha = Number(e.target.value) / 100;
-            document.getElementById('social-shade-val').textContent = `${e.target.value}%`;
-            renderSocialCanvas();
-        });
-
-        document.querySelectorAll('.slogo-style-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.social.logoStyle = btn.dataset.slogoStyle;
-                document.querySelectorAll('.slogo-style-btn').forEach(b => {
-                    const active = b.dataset.slogoStyle === state.social.logoStyle;
-                    b.classList.toggle('bg-brand-freedom', active);
-                    b.classList.toggle('text-brand-mountains', active);
-                    b.classList.toggle('text-brand-freedom/80', !active);
-                });
-                document.getElementById('watermark-opacity-row').classList.toggle('hidden', state.social.logoStyle !== 'watermark');
-                renderSocialCanvas();
-            });
-        });
-
-        document.getElementById('social-wm-opacity-range').addEventListener('input', e => {
-            state.social.watermarkOpacity = Number(e.target.value) / 100;
-            document.getElementById('social-wm-opacity-val').textContent = `${e.target.value}%`;
-            renderSocialCanvas();
-        });
-
-        document.getElementById('slogo-corner').addEventListener('change', e => {
-            state.social.logoCorner = e.target.value;
-            renderSocialCanvas();
-        });
-
-        document.getElementById('social-zoom-range').addEventListener('input', e => {
-            state.social.zoom = Number(e.target.value) / 100;
-            document.getElementById('social-zoom-val').textContent = `${e.target.value}%`;
-            renderSocialCanvas();
-        });
-
-        function populateSocialRouteAutofill() {
-            const select = document.getElementById('social-autofill-route');
-            const accessibleTrips = getAccessibleTripsForCurrentUser();
-            const prev = select.value;
-            select.innerHTML = `<option value="">Выберите выезд из расписания...</option>` +
-                accessibleTrips.map(t => `<option value="${t.id}">${formatHumanDate(t.date)} — ${t.title}</option>`).join('');
-            if (prev) select.value = prev;
-        }
-
-        function applySelectedTripToSocial() {
-            const select = document.getElementById('social-autofill-route');
-            const accessibleTrips = getAccessibleTripsForCurrentUser();
-            const trip = accessibleTrips.find(t => t.id === select.value) || accessibleTrips[0];
-            if (!trip) return;
-
-            const free = getRemainingSpotsForTrip(trip);
-            const titleUpper = trip.title.toUpperCase();
-            const subLine = `${formatHumanDate(trip.date)} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${free} из ${trip.totalSpots}.`;
-
-            state.social.overlayTitle = titleUpper;
-            state.social.overlaySubtitle = subLine;
-            document.getElementById('social-overlay-title').value = titleUpper;
-            document.getElementById('social-overlay-subtitle').value = subLine;
-
-            if (trip.photo && !state.social.image) {
-                const img = new Image();
-                img.onload = () => {
-                    state.social.image = img;
-                    renderSocialCanvas();
-                };
-                img.src = trip.photo;
-            } else {
-                renderSocialCanvas();
-            }
-
-            showToast('Данные маршрута подставлены');
-        }
-
-        document.getElementById('social-apply-route-btn').addEventListener('click', applySelectedTripToSocial);
-        document.getElementById('social-autofill-route').addEventListener('change', applySelectedTripToSocial);
-
-        // Скачивание PNG + резервная модалка для мобильных WebView
-        const exportFallbackModal = document.getElementById('export-fallback-modal');
-        const exportPreviewImg = document.getElementById('export-preview-img');
-        const exportDirectLink = document.getElementById('export-direct-link');
-        let lastExportObjectUrl = null;
-
-        document.getElementById('close-export-modal-btn').addEventListener('click', () => {
-            exportFallbackModal.classList.add('hidden');
-        });
-
-        function downloadSocialImage() {
-            renderSocialCanvas();
-            const filename = `adventure-club-kz-${state.social.format}.png`;
-
-            try {
-                if (typeof socialCanvas.toBlob === 'function') {
-                    socialCanvas.toBlob(blob => {
-                        if (!blob) {
-                            const dataUrl = socialCanvas.toDataURL('image/png');
-                            exportPreviewImg.src = dataUrl;
-                            exportDirectLink.href = dataUrl;
-                            exportDirectLink.download = filename;
-                            exportFallbackModal.classList.remove('hidden');
-                            return;
-                        }
-
-                        if (lastExportObjectUrl) {
-                            try { URL.revokeObjectURL(lastExportObjectUrl); } catch (e) {}
-                        }
-                        const blobUrl = URL.createObjectURL(blob);
-                        lastExportObjectUrl = blobUrl;
-
-                        const link = document.createElement('a');
-                        link.href = blobUrl;
-                        link.download = filename;
-                        link.style.display = 'none';
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-
-                        const isMobileOrWebView = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || Boolean(tg?.initData);
-                        if (isMobileOrWebView) {
-                            exportPreviewImg.src = blobUrl;
-                            exportDirectLink.href = blobUrl;
-                            exportDirectLink.download = filename;
-                            exportFallbackModal.classList.remove('hidden');
-                        }
-
-                        triggerHaptic('success');
-                        showToast('PNG сформирован');
-                    }, 'image/png');
-                }
-            } catch (err) {
-                showToast('Ошибка экспорта PNG');
-            }
-        }
-
-        document.getElementById('social-download-btn').addEventListener('click', downloadSocialImage);
-
-        // =========================================================================
-        // 13. НИЖНЯЯ СИСТЕМНАЯ КНОПКА И ЗАПУСК ПРИЛОЖЕНИЯ
-        // =========================================================================
-        document.getElementById('tg-main-button').addEventListener('click', () => {
-            if (!state.authUser) {
-                if (state.activePublicTab === 'schedule') {
-                    const nearestAvailable = [...state.trips]
-                        .sort((a, b) => a.date.localeCompare(b.date))
-                        .find(t => getRemainingSpotsForTrip(t) > 0);
-
-                    if (nearestAvailable) {
-                        openWhatsAppBookingForTrip(nearestAvailable);
-                    } else {
-                        openWhatsAppBookingForTrip({
-                            id: 'general-inquiry',
-                            title: 'Ближайший горный выезд',
-                            date: getFutureDateIso(5),
-                            time: 'уточняется',
-                            price: 'по расписанию'
-                        });
-                    }
-                } else {
-                    state.activePublicTab = 'schedule';
-                    refreshActiveUI();
-                }
-            } else {
-                if (state.activeTeamTab === 'crm_bookings') {
-                    openManualClientModal();
-                } else if (state.activeTeamTab === 'manage_trips') {
-                    handleSaveTrip();
-                } else if (state.activeTeamTab === 'social_post') {
-                    downloadSocialImage();
-                } else if (state.activeTeamTab === 'team_security') {
-                    state.activeTeamTab = 'crm_bookings';
-                    refreshActiveUI();
-                }
-            }
-        });
-
-        window.addEventListener('load', async () => {
-            loadLocalCache();
-            refreshActiveUI();
-            await initFirebaseCloudSync();
-
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('admin') === '1') {
-                openPinModal();
-            }
-
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => {
-                    if (state.authUser && state.activeTeamTab === 'social_post') {
-                        renderSocialCanvas();
-                    }
-                });
-            }
-        });
-    </script>
-</body>
-</html>
+// ... existing code ... -->
