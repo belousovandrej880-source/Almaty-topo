@@ -781,9 +781,10 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-brand-earth leading-relaxed">
-                    Вставьте JSON-объект <code class="text-brand-freedom">firebaseConfig</code> вашего проекта для общей синхронизации базы между всеми гидами и участниками.
+                    Вставьте весь скопированный код из Firebase Console (вкладки <span class="text-brand-freedom">Config</span>, <span class="text-brand-freedom">CDN</span> или <span class="text-brand-freedom">npm</span> целиком) — ключи извлекутся автоматически.
                 </p>
-                <textarea id="firebase-config-textarea" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2.5 rounded-xl bg-brand-nature/35 border border-brand-earth/45 font-mono text-[11px] text-brand-freedom focus:outline-none"></textarea>
+                <textarea id="firebase-config-textarea" rows="6" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;AIzaSy...&quot;,&#10;  authDomain: &quot;adventure-club-kz-243ce.firebaseapp.com&quot;,&#10;  projectId: &quot;adventure-club-kz-243ce&quot;,&#10;  ...&#10;};" class="w-full p-2.5 rounded-xl bg-brand-nature/35 border border-brand-earth/45 font-mono text-[11px] text-brand-freedom focus:outline-none focus:border-brand-freedom"></textarea>
+                <div id="cloud-parse-feedback" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-brand-nature/50 border border-brand-earth/30 text-brand-freedom"></div>
                 <div class="flex gap-2">
                     <button id="save-cloud-config-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-freedom text-brand-mountains font-heading font-bold text-[11px] uppercase tracking-[0.08em]">
                         Подключить
@@ -2309,9 +2310,130 @@
         });
 
         const cloudModal = document.getElementById('cloud-config-modal');
+        const cloudFeedbackEl = document.getElementById('cloud-parse-feedback');
+
+        /**
+         * Умный парсер конфигурации Firebase:
+         * Принимает полный тег <script type="module">, сниппет npm/CDN, JS-объект
+         * const firebaseConfig = { ... }; с кавычками или без, а также чистый JSON.
+         */
+        function parseFlexibleFirebaseConfig(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return null;
+
+            const knownKeys = [
+                'apiKey',
+                'authDomain',
+                'projectId',
+                'storageBucket',
+                'messagingSenderId',
+                'appId',
+                'measurementId'
+            ];
+
+            // 1. Попытка прямого JSON.parse
+            try {
+                const direct = JSON.parse(rawInput.trim());
+                if (direct && typeof direct === 'object' && direct.apiKey && direct.projectId) {
+                    return direct;
+                }
+            } catch (e) {}
+
+            // 2. Извлечение каждого ключа регулярным выражением из любого JS/HTML фрагмента
+            const extracted = {};
+            for (const key of knownKeys) {
+                const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"'\\n\\r,}]+)["']`);
+                const match = rawInput.match(regex);
+                if (match && match[1]) {
+                    extracted[key] = match[1].trim();
+                }
+            }
+
+            // Подставляем известные параметры проекта adventure-club-kz-243ce, если вставка частичная
+            if (!extracted.projectId && rawInput.includes('adventure-club-kz-243ce')) {
+                extracted.projectId = 'adventure-club-kz-243ce';
+            }
+            if (extracted.projectId === 'adventure-club-kz-243ce') {
+                extracted.authDomain = extracted.authDomain || 'adventure-club-kz-243ce.firebaseapp.com';
+                extracted.storageBucket = extracted.storageBucket || 'adventure-club-kz-243ce.firebasestorage.app';
+                extracted.messagingSenderId = extracted.messagingSenderId || '1098192040959';
+                extracted.appId = extracted.appId || '1:1098192040959:web:a1f734ffbad92d7d0dadca';
+                extracted.measurementId = extracted.measurementId || 'G-079GYL2E1E';
+            }
+
+            if (Object.keys(extracted).length > 0) {
+                return extracted;
+            }
+
+            return null;
+        }
+
+        function setCloudFeedback(msg, isError = false) {
+            cloudFeedbackEl.textContent = msg;
+            cloudFeedbackEl.classList.remove('hidden', 'text-rose-300', 'border-rose-400/40', 'text-emerald-300', 'border-emerald-400/40');
+            if (isError) {
+                cloudFeedbackEl.classList.add('text-rose-300', 'border-rose-400/40');
+            } else {
+                cloudFeedbackEl.classList.add('text-emerald-300', 'border-emerald-400/40');
+            }
+        }
+
         document.getElementById('open-cloud-config-btn').addEventListener('click', () => {
-            document.getElementById('firebase-config-textarea').value = localStorage.getItem(STORAGE_KEYS.FB_CFG) || '';
+            const saved = localStorage.getItem(STORAGE_KEYS.FB_CFG);
+            if (saved) {
+                try {
+                    document.getElementById('firebase-config-textarea').value = JSON.stringify(JSON.parse(saved), null, 2);
+                } catch (e) {
+                    document.getElementById('firebase-config-textarea').value = saved;
+                }
+            } else {
+                document.getElementById('firebase-config-textarea').value = '';
+            }
+            cloudFeedbackEl.classList.add('hidden');
             cloudModal.classList.remove('hidden');
+        });
+
+        document.getElementById('close-cloud-modal-btn').addEventListener('click', () => {
+            cloudModal.classList.add('hidden');
+        });
+
+        document.getElementById('save-cloud-config-btn').addEventListener('click', async () => {
+            const raw = document.getElementById('firebase-config-textarea').value.trim();
+            const parsed = parseFlexibleFirebaseConfig(raw);
+
+            if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                triggerHaptic('error');
+                setCloudFeedback('Не найдены поля apiKey или projectId. Скопируйте весь блок из Firebase (Config или CDN).', true);
+                return;
+            }
+
+            if (parsed.apiKey.length < 30 || parsed.apiKey.includes('...')) {
+                triggerHaptic('error');
+                setCloudFeedback('Ключ apiKey скопирован не полностью. Нажмите кнопку копирования в Firebase Console.', true);
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEYS.FB_CFG, JSON.stringify(parsed));
+            document.getElementById('firebase-config-textarea').value = JSON.stringify(parsed, null, 2);
+            setCloudFeedback(`Проект ${parsed.projectId} распознан. Подключение...`, false);
+
+            await initFirebaseCloudSync();
+
+            if (state.cloudConnected) {
+                cloudModal.classList.add('hidden');
+                triggerHaptic('success');
+                showToast(`Облако подключено: ${parsed.projectId}`);
+            } else {
+                triggerHaptic('error');
+                setCloudFeedback('Ключи сохранены, но Firestore не ответил. Проверьте, что в Firebase включён Anonymous Auth или тестовые правила Firestore.', true);
+            }
+        });
+
+        document.getElementById('clear-cloud-config-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEYS.FB_CFG);
+            updateCloudIndicator(false);
+            cloudFeedbackEl.classList.add('hidden');
+            cloudModal.classList.add('hidden');
+            showToast('Облако отключено, включён локальный режим');
         });
         document.getElementById('close-cloud-modal-btn').addEventListener('click', () => {
             cloudModal.classList.add('hidden');
