@@ -40,7 +40,7 @@
   </script>
 
   <style>
-    /* Строгие правила адаптивности для мобильных экранов и Telegram WebView */
+    /* Адаптивная вёрстка без горизонтального выхода за экран */
     *, *::before, *::after {
       box-sizing: border-box;
       min-width: 0;
@@ -81,6 +81,16 @@
       min-height: 44px;
     }
 
+    /* Скрытие input[type="file"] за пределами экрана без display:none (корректно для iOS WebView) */
+    .offscreen-file-input {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+    }
+
     /* Ползунки настроек */
     input[type="range"] {
       -webkit-appearance: none;
@@ -103,7 +113,7 @@
       cursor: pointer;
     }
 
-    /* Живой холст предпросмотра макета */
+    /* Холст предпросмотра макета */
     #post-canvas {
       display: block;
       width: 100%;
@@ -132,6 +142,14 @@
   </style>
 </head>
 <body class="min-h-screen w-full max-w-full overflow-x-hidden bg-brand-dark text-brand-sand selection:bg-brand-olive selection:text-brand-sand">
+
+  <!-- Offscreen файловый инпут для выбора фото из галереи/файлов в iOS и Android WebView -->
+  <input
+    id="photo-upload"
+    type="file"
+    accept="image/*"
+    class="offscreen-file-input"
+  />
 
   <!-- Тост-уведомления (без alert/confirm) -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 w-[92%] max-w-md">
@@ -382,7 +400,29 @@
         </div>
       </div>
 
-      <footer class="mt-10 pt-6 border-t border-brand-sand/10 text-center">
+      <!-- Блок встроенной самопроверки -->
+      <div class="mt-6 bg-brand-card/70 border border-brand-sand/15 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="diag-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="diag-summary" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
+              САМОПРОВЕРКА: ВЫПОЛНЯЕТСЯ...
+            </span>
+          </div>
+          <button
+            type="button"
+            onclick="toggleDiagnosticsPanel()"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-brand-input border border-brand-sand/20 text-[11px] font-medium text-brand-sand"
+          >
+            Отчёт
+          </button>
+        </div>
+        <div id="diag-details-panel" class="hidden mt-3 pt-3 border-t border-brand-sand/10 space-y-1.5 text-[11px] font-mono">
+          <!-- Результаты проверки -->
+        </div>
+      </div>
+
+      <footer class="mt-8 pt-6 border-t border-brand-sand/10 text-center">
         <p class="font-display font-bold text-[11px] tracking-[0.2em] uppercase text-brand-earth">
           ADVENTURE CLUB KZ
         </p>
@@ -642,10 +682,10 @@
         </div>
       </div>
 
-      <!-- ПОДВКЛАДКА 2: ПОСТ IG / TG (ИСПРАВЛЕНЫ ВЕРСТКА, ПРЕДПРОСМОТР, ГАЛЕРЕЯ И СКАЧИВАНИЕ PNG) -->
+      <!-- ПОДВКЛАДКА 2: ПОСТ IG / TG -->
       <div id="admin-tab-post" class="tab-panel space-y-4">
 
-        <!-- Формат + Кнопки Загрузить фото и Скачать PNG в аккуратной сетке -->
+        <!-- Формат + Кнопки загрузки фото/файла/сброса и скачивания PNG -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <span class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
@@ -675,11 +715,13 @@
             </button>
           </div>
 
-          <!-- Чёткая двухколоночная панель: «ЗАГРУЗИТЬ ФОТО» и «СКАЧАТЬ PNG» -->
+          <!-- Прямой вызов через input.click() без перекрывающих слоёв -->
           <div class="grid grid-cols-2 gap-2.5">
-            <label
-              for="photo-upload"
-              class="relative flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-input border border-brand-sand/25 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99] transition select-none"
+            <button
+              id="upload-photo-btn"
+              type="button"
+              onclick="openGalleryPicker('image/*')"
+              class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-input border border-brand-sand/25 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99] transition select-none"
             >
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -687,14 +729,7 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
               <span class="truncate">ЗАГРУЗИТЬ ФОТО</span>
-              <input
-                id="photo-upload"
-                type="file"
-                accept="image/*,image/jpeg,image/png,image/webp,image/heic"
-                onchange="handlePhotoUpload(event)"
-                style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;"
-              />
-            </label>
+            </button>
 
             <button
               type="button"
@@ -708,6 +743,29 @@
               </svg>
               <span class="truncate">СКАЧАТЬ PNG</span>
             </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-2.5">
+            <button
+              type="button"
+              onclick="openGalleryPicker('image/jpeg,image/png,image/webp')"
+              class="text-[11px] text-brand-earth underline"
+            >
+              Выбрать файл
+            </button>
+            <button
+              id="reset-photo-btn"
+              type="button"
+              onclick="resetUploadedPhoto()"
+              class="hidden text-[11px] text-rose-300 underline"
+            >
+              Сбросить фото
+            </button>
+          </div>
+
+          <!-- Видимый статус загрузки фото и возможных ошибок WebView -->
+          <div id="photo-upload-status" class="mt-2 text-[11px] text-brand-earth leading-snug break-words">
+            Нажмите «ЗАГРУЗИТЬ ФОТО», чтобы открыть медиатеку или файлы.
           </div>
         </div>
 
@@ -1278,6 +1336,7 @@
         updateSyncBadge("local", "Локально");
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
+        runSelfDiagnostics();
         return;
       }
 
@@ -1360,12 +1419,14 @@
         });
 
         await registerOrSyncTelegramUser(tgRawUser);
+        runSelfDiagnostics();
       } catch (err) {
         console.error(err);
         updateSyncBadge("local", "Локально");
         loadFromLocalFallback();
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
+        runSelfDiagnostics();
       }
     }
 
@@ -1524,7 +1585,7 @@
 
       if (!u) {
         nameEl.textContent = "Гость Adventure Club";
-        metaEl.textContent = "Откройте через Telegram для авто-регистрации";
+        metaEl.textContent = "Telegram ID не определён (браузер)";
         return;
       }
 
@@ -1568,7 +1629,7 @@
     window.saveUserProfileExtras = async function(e) {
       e.preventDefault();
       if (!state.currentUser) {
-        showToast("Сначала войдите через Telegram");
+        showToast("Сначала выполните вход в ТГ");
         return;
       }
       state.currentUser.phone = document.getElementById("profile-phone-input").value.trim();
@@ -2311,8 +2372,94 @@
     };
 
     // =========================================================================
-    // ГЕНЕРАТОР ПОСТОВ IG / TG: ЗАГРУЗКА ФОТО, ЖИВОЙ ПРЕДПРОСМОТР, СКАЧИВАНИЕ PNG
+    // ГЕНЕРАТОР ПОСТОВ IG / TG: ЗАГРУЗКА ФОТО, ПРЕДПРОСМОТР, СКАЧИВАНИЕ PNG
     // =========================================================================
+    function setPhotoStatus(msg, isError) {
+      const el = document.getElementById("photo-upload-status");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "mt-2 text-[11px] leading-snug break-words " + (isError ? "text-rose-300 font-medium" : "text-brand-earth");
+    }
+
+    window.openGalleryPicker = function(acceptAttr) {
+      const input = document.getElementById("photo-upload");
+      if (!input) return;
+      try {
+        input.setAttribute("accept", acceptAttr || "image/*");
+        input.value = "";
+        input.click();
+        setPhotoStatus("Открыто меню выбора фото/файла...");
+      } catch (err) {
+        setPhotoStatus("Ошибка вызова выбора файла: " + (err?.message || "проверьте доступ к фото"), true);
+      }
+    };
+
+    window.resetUploadedPhoto = function() {
+      state.uploadedImage = null;
+      const input = document.getElementById("photo-upload");
+      if (input) input.value = "";
+      document.getElementById("reset-photo-btn")?.classList.add("hidden");
+      setPhotoStatus("Фото сброшено. Используется фон Brandbook 2026.");
+      renderCanvas();
+    };
+
+    function bindPhotoFileInput() {
+      const input = document.getElementById("photo-upload");
+      if (!input) return;
+
+      input.onerror = function() {
+        setPhotoStatus("Ошибка файлового поля в WebView. Попробуйте «Выбрать файл» или обновите Telegram.", true);
+      };
+
+      input.onchange = function(e) {
+        const files = e.target && e.target.files ? e.target.files : null;
+        if (!files || files.length === 0) {
+          setPhotoStatus("Файл не выбран или iOS не передал файл из галереи. Попробуйте «Выбрать файл».");
+          return;
+        }
+
+        const file = files[0];
+        if (file.type && !file.type.startsWith("image/") && !/\.(jpg|jpeg|png|webp|heic|heif|gif)$/i.test(file.name || "")) {
+          setPhotoStatus(`Формат "${file.type || file.name}" не поддерживается. Выберите JPG или PNG.`, true);
+          return;
+        }
+
+        setPhotoStatus(`Чтение "${file.name || "фото"}"...`);
+
+        const reader = new FileReader();
+        reader.onerror = function() {
+          setPhotoStatus("Не удалось прочитать файл (возможно, фото только в iCloud и не скачано на телефон).", true);
+        };
+
+        reader.onload = function(evt) {
+          const resultUrl = evt.target && evt.target.result ? evt.target.result : "";
+          if (!resultUrl) {
+            setPhotoStatus("Пустой результат чтения файла.", true);
+            return;
+          }
+
+          const img = new Image();
+          img.onerror = function() {
+            setPhotoStatus("Формат фото не декодируется браузером WebView. Сохраните кадр как JPG/PNG и выберите снова.", true);
+          };
+          img.onload = function() {
+            state.uploadedImage = img;
+            document.getElementById("reset-photo-btn")?.classList.remove("hidden");
+            setPhotoStatus(`Загружено: ${file.name || "изображение"} (${img.width}×${img.height})`);
+            renderCanvas();
+            showToast("Фото загружено в макет");
+          };
+          img.src = resultUrl;
+        };
+
+        try {
+          reader.readAsDataURL(file);
+        } catch (err) {
+          setPhotoStatus("Ошибка FileReader: " + (err?.message || "неизвестная ошибка"), true);
+        }
+      };
+    }
+
     function populatePostTripSelect() {
       const select = document.getElementById("post-trip-select");
       if (!select) return;
@@ -2404,23 +2551,6 @@
       });
       document.getElementById("watermark-opacity-wrap").classList.toggle("hidden", mode !== "watermark");
       renderCanvas();
-    };
-
-    window.handlePhotoUpload = function(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const img = new Image();
-        img.onload = function() {
-          state.uploadedImage = img;
-          renderCanvas();
-          showToast("Фото загружено в предпросмотр");
-        };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-      e.target.value = "";
     };
 
     function drawBrandLogoOnCanvas(ctx, x, y, width, color, alpha) {
@@ -2611,7 +2741,6 @@
       document.getElementById("preview-modal").classList.remove("flex");
     };
 
-    // Нажатие «СКАЧАТЬ PNG»: запускает скачивание и открывает окно предпросмотра для сохранения
     window.handleDownloadPngClick = function() {
       renderCanvas();
       const canvas = document.getElementById("post-canvas");
@@ -2676,6 +2805,60 @@
       }
     };
 
+    // =========================================================================
+    // ВСТРОЕННАЯ САМОПРОВЕРКА (ДИАГНОСТИКА)
+    // =========================================================================
+    window.toggleDiagnosticsPanel = function() {
+      const panel = document.getElementById("diag-details-panel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) runSelfDiagnostics();
+    };
+
+    function runSelfDiagnostics() {
+      const dateInput = document.getElementById("trip-date");
+      const timeInput = document.getElementById("trip-time");
+      const fileInput = document.getElementById("photo-upload");
+      const canvas = document.getElementById("post-canvas");
+      const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1;
+
+      let storageOk = false;
+      try {
+        localStorage.setItem("ackz_diag_ping", "1");
+        storageOk = localStorage.getItem("ackz_diag_ping") === "1";
+        localStorage.removeItem("ackz_diag_ping");
+      } catch (e) {
+        storageOk = false;
+      }
+
+      const checks = [
+        { name: "DOM и выезды", ok: Array.isArray(state.trips) && state.trips.length > 0, detail: `${state.trips.length} маршрутов` },
+        { name: "Хранилище", ok: storageOk, detail: state.cloudEnabled ? "Firestore + localStorage" : "localStorage активен" },
+        { name: "Календарь и время", ok: dateInput?.type === "date" && timeInput?.type === "time", detail: "type=date / type=time" },
+        { name: "Галерея и холст", ok: Boolean(fileInput && canvas && canvas.width > 0), detail: `Canvas ${canvas?.width || 0}×${canvas?.height || 0}` },
+        { name: "WhatsApp +77054127588", ok: WHATSAPP_PHONE === "77054127588", detail: "Очередь заявок готова" },
+        { name: "Горизонтальный скролл", ok: !overflowX, detail: overflowX ? "Обнаружен перехлёст" : "В норме" }
+      ];
+
+      const passed = checks.filter((c) => c.ok).length;
+      const allOk = passed === checks.length;
+
+      const dot = document.getElementById("diag-status-dot");
+      const summary = document.getElementById("diag-summary");
+      const details = document.getElementById("diag-details-panel");
+
+      if (dot) dot.className = "w-2 h-2 rounded-full shrink-0 " + (allOk ? "bg-emerald-400" : "bg-amber-400");
+      if (summary) summary.textContent = `САМОПРОВЕРКА: ${passed}/${checks.length} ОК`;
+      if (details) {
+        details.innerHTML = checks.map((c) => `
+          <div class="flex items-center justify-between gap-2 py-0.5">
+            <span class="${c.ok ? "text-emerald-300" : "text-rose-300"}">${c.ok ? "✓" : "✕"} ${escapeHtml(c.name)}</span>
+            <span class="text-brand-earth truncate">${escapeHtml(c.detail)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
     function renderAll() {
       renderPublicTrips();
       renderProfileView();
@@ -2693,13 +2876,18 @@
     }
 
     window.addEventListener("load", () => {
+      bindPhotoFileInput();
       const d = document.getElementById("trip-date");
       if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
       initDataLayer();
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => renderCanvas());
+        document.fonts.ready.then(() => {
+          renderCanvas();
+          runSelfDiagnostics();
+        });
       } else {
         renderCanvas();
+        runSelfDiagnostics();
       }
     });
   </script>
