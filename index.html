@@ -1160,16 +1160,18 @@
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /**
-     * Вставьте ключи вашего Firebase проекта в MANUAL_FIREBASE_CONFIG для облачной синхронизации.
-     * Пока указан плейсхолдер "YOUR_API_KEY", приложение мгновенно работает в локальном режиме.
+     * Конфигурация Firebase проекта ADVENTURE CLUB KZ для облачной синхронизации
+     * через Firestore с автоматическим резервным сохранением в localStorage.
      */
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
+      apiKey: "AIzaSyBnJCXh3zcybyqQl4ko9SEjjaxkrNRy7tk",
+      authDomain: "adventure-club-kz.firebaseapp.com",
+      databaseURL: "https://adventure-club-kz-default-rtdb.firebaseio.com",
+      projectId: "adventure-club-kz",
+      storageBucket: "adventure-club-kz.firebasestorage.app",
+      messagingSenderId: "545062920685",
+      appId: "1:545062920685:web:0c602fb8c9ed98738c87e4",
+      measurementId: "G-NRRP9YLGXZ"
     };
 
     const WHATSAPP_PHONE = "77054127588";
@@ -2822,6 +2824,13 @@
       const canvas = document.getElementById("post-canvas");
       const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1;
 
+      const hasValidFirebaseConfig = Boolean(
+        MANUAL_FIREBASE_CONFIG &&
+        MANUAL_FIREBASE_CONFIG.apiKey &&
+        MANUAL_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY" &&
+        MANUAL_FIREBASE_CONFIG.projectId
+      );
+
       let storageOk = false;
       try {
         localStorage.setItem("ackz_diag_ping", "1");
@@ -2831,13 +2840,51 @@
         storageOk = false;
       }
 
+      const tgUserStatus = tgRawUser
+        ? `ID ${tgRawUser.id}${tgRawUser.username ? " (@" + tgRawUser.username.replace(/^@/, "") + ")" : ""}`
+        : (state.currentUser ? `Тест ID ${state.currentUser.tgId}` : "Браузер / не передан");
+
       const checks = [
-        { name: "DOM и выезды", ok: Array.isArray(state.trips) && state.trips.length > 0, detail: `${state.trips.length} маршрутов` },
-        { name: "Хранилище", ok: storageOk, detail: state.cloudEnabled ? "Firestore + localStorage" : "localStorage активен" },
-        { name: "Календарь и время", ok: dateInput?.type === "date" && timeInput?.type === "time", detail: "type=date / type=time" },
-        { name: "Галерея и холст", ok: Boolean(fileInput && canvas && canvas.width > 0), detail: `Canvas ${canvas?.width || 0}×${canvas?.height || 0}` },
-        { name: "WhatsApp +77054127588", ok: WHATSAPP_PHONE === "77054127588", detail: "Очередь заявок готова" },
-        { name: "Горизонтальный скролл", ok: !overflowX, detail: overflowX ? "Обнаружен перехлёст" : "В норме" }
+        {
+          name: "Конфиг Firebase",
+          ok: hasValidFirebaseConfig,
+          detail: hasValidFirebaseConfig ? `Проект: ${MANUAL_FIREBASE_CONFIG.projectId}` : "Не задан"
+        },
+        {
+          name: "Связь Firestore",
+          ok: state.cloudEnabled,
+          detail: state.cloudEnabled ? "Подключено (облако)" : "Резерв localStorage"
+        },
+        {
+          name: "Пользователь TG",
+          ok: Boolean(tgRawUser || state.currentUser),
+          detail: tgUserStatus
+        },
+        {
+          name: "Хранилище",
+          ok: storageOk,
+          detail: storageOk ? (state.cloudEnabled ? "Firestore + localStorage" : "localStorage активен") : "Недоступно"
+        },
+        {
+          name: "Календарь и время",
+          ok: dateInput?.type === "date" && timeInput?.type === "time",
+          detail: "type=date / type=time"
+        },
+        {
+          name: "Галерея и холст",
+          ok: Boolean(fileInput && canvas && canvas.width > 0),
+          detail: `Canvas ${canvas?.width || 0}×${canvas?.height || 0}`
+        },
+        {
+          name: "WhatsApp +77054127588",
+          ok: WHATSAPP_PHONE === "77054127588",
+          detail: "Очередь заявок готова"
+        },
+        {
+          name: "Горизонтальный скролл",
+          ok: !overflowX,
+          detail: overflowX ? "Обнаружен перехлёст" : "В норме"
+        }
       ];
 
       const passed = checks.filter((c) => c.ok).length;
@@ -2852,7 +2899,7 @@
       if (details) {
         details.innerHTML = checks.map((c) => `
           <div class="flex items-center justify-between gap-2 py-0.5">
-            <span class="${c.ok ? "text-emerald-300" : "text-rose-300"}">${c.ok ? "✓" : "✕"} ${escapeHtml(c.name)}</span>
+            <span class="${c.ok ? "text-emerald-300" : "text-amber-300"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.name)}</span>
             <span class="text-brand-earth truncate">${escapeHtml(c.detail)}</span>
           </div>
         `).join("");
