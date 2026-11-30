@@ -251,10 +251,15 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-card border border-brand-sand/15 text-[10px] text-brand-earth shrink-0">
+        <button
+          type="button"
+          id="sync-badge"
+          onclick="toggleDiagnosticsPanel(true)"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-card border border-brand-sand/15 text-[10px] text-brand-earth shrink-0 active:scale-[0.98]"
+        >
           <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="sync-label">Синхр...</span>
-        </div>
+        </button>
 
         <button
           id="admin-lock-btn"
@@ -400,25 +405,55 @@
         </div>
       </div>
 
-      <!-- Блок встроенной самопроверки -->
-      <div class="mt-6 bg-brand-card/70 border border-brand-sand/15 rounded-2xl p-3.5">
+      <!-- Блок встроенной самопроверки и технической диагностики синхронизации -->
+      <div id="diag-card" class="mt-6 bg-brand-card/90 border border-brand-sand/20 rounded-2xl p-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="diag-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="diag-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="diag-summary" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
-              САМОПРОВЕРКА: ВЫПОЛНЯЕТСЯ...
+              САМОПРОВЕРКА: ЗАГРУЗКА МОДУЛЕЙ...
             </span>
           </div>
           <button
+            id="diag-toggle-btn"
             type="button"
             onclick="toggleDiagnosticsPanel()"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-brand-input border border-brand-sand/20 text-[11px] font-medium text-brand-sand"
+            class="shrink-0 px-3 py-1.5 rounded-lg bg-brand-input border border-brand-sand/25 text-[11px] font-semibold text-brand-sand active:scale-[0.98]"
           >
             Отчёт
           </button>
         </div>
-        <div id="diag-details-panel" class="hidden mt-3 pt-3 border-t border-brand-sand/10 space-y-1.5 text-[11px] font-mono">
-          <!-- Результаты проверки -->
+
+        <div id="diag-details-panel" class="hidden mt-3 pt-3 border-t border-brand-sand/15 space-y-3 text-[11px]">
+          <div id="diag-checks-list" class="space-y-1.5 font-mono">
+            <div class="text-brand-earth">Инициализация диагностики...</div>
+          </div>
+
+          <div id="diag-sync-box" class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-1.5">
+            <div class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand">
+              ДИАГНОСТИКА СИНХРОНИЗАЦИИ FIREBASE / FIRESTORE
+            </div>
+            <div id="diag-sync-content" class="text-[11px] text-brand-earth leading-relaxed break-words">
+              Ожидание ответа от модульного скрипта Firebase SDK...
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onclick="recheckCloudSync()"
+              class="py-2.5 px-2.5 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.08em] uppercase active:scale-[0.98]"
+            >
+              ПЕРЕПРОВЕРИТЬ
+            </button>
+            <button
+              type="button"
+              onclick="copyDiagnosticReport()"
+              class="py-2.5 px-2.5 rounded-xl bg-brand-input text-brand-sand border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.08em] uppercase active:scale-[0.98]"
+            >
+              СКОПИРОВАТЬ ЛОГ
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1154,10 +1189,176 @@
 
   </div>
 
+  <!-- Синхронный скрипт диагностики: гарантирует работу кнопки «Отчёт» даже до/без загрузки Firebase SDK -->
+  <script>
+    window.__ackzModuleLoaded = false;
+    window.__ackzDiagState = {
+      online: typeof navigator !== "undefined" ? navigator.onLine : true,
+      sdkLoaded: false,
+      stage: "Загрузка модульного скрипта Firebase SDK...",
+      authOk: false,
+      authUid: "",
+      firestoreReadOk: false,
+      firestoreWriteOk: false,
+      errorCode: "",
+      errorMessage: "",
+      hint: "Ожидаем ответ от https://www.gstatic.com/firebasejs/11.6.1/...",
+      path: "artifacts/adventure-club-kz/public/data/...",
+      collections: { trips: 0, guides: 0, users: 0, bookings: 0 },
+      lastCheckedAt: new Date().toLocaleTimeString()
+    };
+
+    window.renderDiagnosticsUI = function(customChecks) {
+      var d = window.__ackzDiagState;
+      var dot = document.getElementById("diag-status-dot");
+      var summary = document.getElementById("diag-summary");
+      var checksEl = document.getElementById("diag-checks-list");
+      var syncEl = document.getElementById("diag-sync-content");
+
+      var checks = customChecks || [
+        { name: "Сеть устройства", ok: d.online, detail: d.online ? "Онлайн" : "Нет интернета" },
+        { name: "Firebase SDK (gstatic)", ok: d.sdkLoaded, detail: d.sdkLoaded ? "Загружен" : "Ожидание / блок CDN" },
+        { name: "Firebase Auth", ok: d.authOk, detail: d.authOk ? ("UID: " + d.authUid.slice(0, 8) + "...") : (d.errorCode || "Не авторизован") },
+        { name: "Firestore чтение", ok: d.firestoreReadOk, detail: d.firestoreReadOk ? "Подписка активна" : "Нет связи" },
+        { name: "Firestore запись", ok: d.firestoreWriteOk, detail: d.firestoreWriteOk ? "Запись разрешена" : "Не проверено / отказ" }
+      ];
+
+      var passed = checks.filter(function(c) { return c.ok; }).length;
+      var allOk = passed === checks.length && d.firestoreReadOk;
+
+      if (dot) {
+        dot.className = "w-2 h-2 rounded-full shrink-0 " + (allOk ? "bg-emerald-400" : "bg-amber-400");
+      }
+      if (summary) {
+        summary.textContent = "САМОПРОВЕРКА: " + passed + "/" + checks.length + " ОК";
+      }
+
+      if (checksEl) {
+        checksEl.innerHTML = checks.map(function(c) {
+          var cls = c.ok ? "text-emerald-300" : "text-amber-300";
+          var mark = c.ok ? "✓" : "•";
+          return '<div class="flex items-center justify-between gap-2 py-0.5">' +
+            '<span class="' + cls + '">' + mark + ' ' + c.name + '</span>' +
+            '<span class="text-brand-earth truncate">' + c.detail + '</span>' +
+          '</div>';
+        }).join("");
+      }
+
+      if (syncEl) {
+        var html = '<div class="space-y-1.5">' +
+          '<div><span class="text-brand-sand font-semibold">Этап:</span> ' + d.stage + '</div>' +
+          '<div><span class="text-brand-sand font-semibold">Путь БД:</span> <span class="font-mono text-[10px]">' + d.path + '</span></div>' +
+          '<div><span class="text-brand-sand font-semibold">Документы:</span> выезды=' + d.collections.trips + ', гиды=' + d.collections.guides + ', юзеры=' + d.collections.users + ', заявки=' + d.collections.bookings + '</div>';
+
+        if (d.errorCode || d.errorMessage) {
+          html += '<div class="p-2 rounded-lg bg-rose-950/70 border border-rose-500/30 text-rose-200">' +
+            '<div class="font-bold">Код ошибки: ' + (d.errorCode || "unknown") + '</div>' +
+            '<div class="text-[10px] mt-0.5 opacity-90">' + d.errorMessage + '</div>' +
+          '</div>';
+        }
+
+        if (d.hint) {
+          html += '<div class="p-2 rounded-lg bg-brand-card border border-brand-sand/15 text-brand-sand/90">' +
+            '<span class="font-semibold text-amber-300">Что сделать:</span> ' + d.hint +
+          '</div>';
+        }
+
+        html += '<div class="text-[10px] text-brand-earth/80">Обновлено: ' + d.lastCheckedAt + '</div></div>';
+        syncEl.innerHTML = html;
+      }
+    };
+
+    window.toggleDiagnosticsPanel = function(forceOpen) {
+      var panel = document.getElementById("diag-details-panel");
+      var btn = document.getElementById("diag-toggle-btn");
+      var card = document.getElementById("diag-card");
+      if (!panel) return;
+
+      var shouldOpen = forceOpen === true ? true : panel.classList.contains("hidden");
+      if (shouldOpen) {
+        panel.classList.remove("hidden");
+        if (btn) btn.textContent = "Скрыть";
+        if (typeof window.runSelfDiagnostics === "function") {
+          window.runSelfDiagnostics();
+        } else {
+          window.renderDiagnosticsUI();
+        }
+        if (card && card.scrollIntoView) {
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else {
+        panel.classList.add("hidden");
+        if (btn) btn.textContent = "Отчёт";
+      }
+    };
+
+    window.recheckCloudSync = function() {
+      if (typeof window.__ackzRunCloudSync === "function") {
+        window.__ackzRunCloudSync(true);
+      } else {
+        window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
+        window.__ackzDiagState.errorCode = "sdk-not-loaded";
+        window.__ackzDiagState.hint = "Модульный скрипт Firebase ещё не загрузился. Проверьте интернет или доступность gstatic.com в сети.";
+        window.renderDiagnosticsUI();
+      }
+    };
+
+    window.copyDiagnosticReport = function() {
+      var d = window.__ackzDiagState;
+      var text = [
+        "ADVENTURE CLUB KZ — ОТЧЁТ ДИАГНОСТИКИ",
+        "Время: " + d.lastCheckedAt,
+        "Сеть: " + (d.online ? "Онлайн" : "Офлайн"),
+        "Firebase SDK загружен: " + (d.sdkLoaded ? "Да" : "Нет"),
+        "Этап: " + d.stage,
+        "Auth OK: " + d.authOk + (d.authUid ? " (UID: " + d.authUid + ")" : ""),
+        "Firestore Read OK: " + d.firestoreReadOk,
+        "Firestore Write OK: " + d.firestoreWriteOk,
+        "Путь: " + d.path,
+        "Коллекции: " + JSON.stringify(d.collections),
+        d.errorCode ? ("Ошибка: " + d.errorCode + " — " + d.errorMessage) : "Ошибок нет",
+        "Рекомендация: " + d.hint,
+        "UserAgent: " + navigator.userAgent
+      ].join("\n");
+
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        if (typeof window.showToast === "function") window.showToast("Технический лог скопирован");
+      } catch (e) {}
+      document.body.removeChild(ta);
+    };
+
+    // Таймер контроля загрузки модульного Firebase SDK (4 сек)
+    setTimeout(function() {
+      if (!window.__ackzModuleLoaded) {
+        window.__ackzDiagState.sdkLoaded = false;
+        window.__ackzDiagState.stage = "Таймаут загрузки Firebase SDK с gstatic.com";
+        window.__ackzDiagState.errorCode = "cdn/timeout-or-blocked";
+        window.__ackzDiagState.errorMessage = "Браузер/WebView не смог загрузить модули https://www.gstatic.com/firebasejs/11.6.1/";
+        window.__ackzDiagState.hint = "Проверьте интернет-соединение или убедитесь, что домен gstatic.com не заблокирован провайдером/VPN.";
+        window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
+        window.renderDiagnosticsUI();
+      }
+    }, 4000);
+  </script>
+
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__ackzModuleLoaded = true;
+    window.__ackzDiagState.sdkLoaded = true;
+    window.__ackzDiagState.stage = "Firebase SDK загружен, инициализация...";
+    window.__ackzDiagState.hint = "Выполняется вход в Firebase Auth и подключение к Firestore...";
+    window.renderDiagnosticsUI();
 
     /**
      * Конфигурация Firebase проекта ADVENTURE CLUB KZ для облачной синхронизации
@@ -1263,6 +1464,8 @@
       lastPngDataUrl: ""
     };
 
+    let activeUnsubscribers = [];
+
     let tgRawUser = null;
     try {
       if (window.Telegram && window.Telegram.WebApp) {
@@ -1298,6 +1501,59 @@
       dot.className = "w-1.5 h-1.5 rounded-full " + (mode === "cloud" ? "bg-emerald-400" : "bg-amber-400");
     }
 
+    function explainFirebaseError(err) {
+      const code = err?.code || err?.name || "unknown-error";
+      const message = err?.message || String(err);
+
+      if (code === "auth/operation-not-allowed") {
+        return {
+          code,
+          message,
+          hint: "В Firebase Console откройте Authentication → Sign-in method и включите «Anonymous» (Анонимный вход)."
+        };
+      }
+      if (code === "auth/unauthorized-domain") {
+        return {
+          code,
+          message,
+          hint: "В Firebase Console → Authentication → Settings → Authorized domains добавьте домен вашего мини-приложения."
+        };
+      }
+      if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") {
+        return {
+          code,
+          message,
+          hint: "Проверьте apiKey в конфигурации Firebase (Project Settings → General)."
+        };
+      }
+      if (code === "permission-denied" || message.toLowerCase().includes("missing or insufficient permissions")) {
+        return {
+          code: "permission-denied",
+          message,
+          hint: "Правила безопасности Firestore запрещают доступ. В Firebase Console → Firestore Database → Rules разрешите чтение/запись для авторизованных пользователей (request.auth != null) по пути /artifacts/{appId}/public/data/{document=**}."
+        };
+      }
+      if (code === "unavailable" || message.toLowerCase().includes("offline") || message.toLowerCase().includes("network")) {
+        return {
+          code: "unavailable",
+          message,
+          hint: "Нет соединения с серверами Google Firestore. Проверьте интернет или отключите блокировщик/VPN."
+        };
+      }
+      if (code === "failed-precondition") {
+        return {
+          code,
+          message,
+          hint: "База Firestore ещё не создана в проекте. Откройте Firebase Console → Firestore Database и нажмите «Create database»."
+        };
+      }
+      return {
+        code,
+        message,
+        hint: "Проверьте в Firebase Console: 1) Создана ли Firestore Database, 2) Включён ли Anonymous Auth, 3) Разрешены ли правила чтения/записи."
+      };
+    }
+
     function formatTripDate(dateStr) {
       if (!dateStr) return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
@@ -1319,9 +1575,18 @@
     }
 
     // =========================================================================
-    // ДАННЫЕ: FIREBASE FIRESTORE + LOCALSTORAGE FALLBACK
+    // ДАННЫЕ: FIREBASE FIRESTORE + LOCALSTORAGE FALLBACK + ДИАГНОСТИКА
     // =========================================================================
-    async function initDataLayer() {
+    async function initDataLayer(isRecheck = false) {
+      const diag = window.__ackzDiagState;
+      diag.online = navigator.onLine;
+      diag.lastCheckedAt = new Date().toLocaleTimeString();
+
+      activeUnsubscribers.forEach((unsub) => {
+        try { unsub(); } catch (e) {}
+      });
+      activeUnsubscribers = [];
+
       let configToUse = null;
       if (typeof __firebase_config !== "undefined" && __firebase_config) {
         try { configToUse = JSON.parse(__firebase_config); } catch (e) {}
@@ -1333,7 +1598,12 @@
         state.appId = __app_id;
       }
 
+      diag.path = `artifacts/${state.appId}/public/data/...`;
+
       if (!configToUse) {
+        diag.stage = "Конфиг Firebase не задан";
+        diag.errorCode = "config/missing";
+        diag.hint = "Укажите рабочие ключи Firebase в MANUAL_FIREBASE_CONFIG.";
         loadFromLocalFallback();
         updateSyncBadge("local", "Локально");
         await registerOrSyncTelegramUser(tgRawUser);
@@ -1343,19 +1613,26 @@
       }
 
       try {
-        const app = initializeApp(configToUse);
+        diag.stage = "Шаг 1/3: Авторизация Firebase Auth...";
+        runSelfDiagnostics();
+
+        const app = getApps().length ? getApp() : initializeApp(configToUse);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        let userCred;
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+          userCred = await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          await signInAnonymously(auth);
+          userCred = await signInAnonymously(auth);
         }
 
+        diag.authOk = true;
+        diag.authUid = userCred?.user?.uid || auth.currentUser?.uid || "";
+        diag.stage = "Шаг 2/3: Подключение к коллекциям Firestore...";
+        runSelfDiagnostics();
+
         state.db = db;
-        state.cloudEnabled = true;
-        updateSyncBadge("cloud", "Облако");
 
         const tripsCol = collection(db, "artifacts", state.appId, "public", "data", "trips");
         const bookingsCol = collection(db, "artifacts", state.appId, "public", "data", "bookings");
@@ -1363,52 +1640,92 @@
         const usersCol = collection(db, "artifacts", state.appId, "public", "data", "users");
         const settingsCol = collection(db, "artifacts", state.appId, "public", "data", "settings");
 
-        onSnapshot(tripsCol, async (snap) => {
+        const handleSnapshotError = (colName) => (err) => {
+          console.error(`Firestore [${colName}] error:`, err);
+          const info = explainFirebaseError(err);
+          state.cloudEnabled = false;
+          diag.firestoreReadOk = false;
+          diag.stage = `Ошибка чтения коллекции "${colName}"`;
+          diag.errorCode = info.code;
+          diag.errorMessage = info.message;
+          diag.hint = info.hint;
+          diag.lastCheckedAt = new Date().toLocaleTimeString();
+          updateSyncBadge("local", "Локально");
+          if (state.trips.length === 0) loadFromLocalFallback();
+          runSelfDiagnostics();
+        };
+
+        const unsubTrips = onSnapshot(tripsCol, async (snap) => {
+          state.cloudEnabled = true;
+          diag.firestoreReadOk = true;
+          diag.errorCode = "";
+          diag.errorMessage = "";
+          diag.stage = "Шаг 3/3: Синхронизация Firestore активна";
+          diag.hint = "Облачная база подключена. Изменения синхронизируются между всеми устройствами.";
+          diag.lastCheckedAt = new Date().toLocaleTimeString();
+          updateSyncBadge("cloud", "Облако");
+
           if (snap.empty) {
-            for (const t of DEFAULT_TRIPS) await setDoc(doc(tripsCol, t.id), t);
+            try {
+              for (const t of DEFAULT_TRIPS) await setDoc(doc(tripsCol, t.id), t);
+            } catch (writeErr) {
+              const info = explainFirebaseError(writeErr);
+              diag.firestoreWriteOk = false;
+              diag.errorCode = info.code;
+              diag.errorMessage = info.message;
+              diag.hint = info.hint;
+              runSelfDiagnostics();
+            }
             return;
           }
           const arr = [];
           snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
           arr.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
           state.trips = arr;
+          diag.collections.trips = arr.length;
           renderAll();
-        });
+          runSelfDiagnostics();
+        }, handleSnapshotError("trips"));
 
-        onSnapshot(bookingsCol, (snap) => {
+        const unsubBookings = onSnapshot(bookingsCol, (snap) => {
           const arr = [];
           snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
           arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.bookings = arr;
+          diag.collections.bookings = arr.length;
           renderAll();
-        });
+        }, handleSnapshotError("bookings"));
 
-        onSnapshot(guidesCol, async (snap) => {
+        const unsubGuides = onSnapshot(guidesCol, async (snap) => {
           if (snap.empty) {
-            for (const g of DEFAULT_GUIDES) await setDoc(doc(guidesCol, g.id), g);
+            try {
+              for (const g of DEFAULT_GUIDES) await setDoc(doc(guidesCol, g.id), g);
+            } catch (e) {}
             return;
           }
           const arr = [];
           snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
           state.guides = arr;
+          diag.collections.guides = arr.length;
           checkAutoRoleLogin();
           renderAll();
-        });
+        }, handleSnapshotError("guides"));
 
-        onSnapshot(usersCol, (snap) => {
+        const unsubUsers = onSnapshot(usersCol, (snap) => {
           const arr = [];
           snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
           arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
           state.users = arr;
+          diag.collections.users = arr.length;
           if (state.currentUser) {
             const me = arr.find((u) => String(u.tgId) === String(state.currentUser.tgId));
             if (me) state.currentUser = me;
           }
           renderProfileView();
           if (state.staffRole === "owner") renderUsersDatabase();
-        });
+        }, handleSnapshotError("users"));
 
-        onSnapshot(settingsCol, (snap) => {
+        const unsubSettings = onSnapshot(settingsCol, (snap) => {
           snap.forEach((d) => {
             if (d.id === "security") {
               const data = d.data();
@@ -1418,19 +1735,60 @@
               renderOwnerSecurityBox();
             }
           });
-        });
+        }, handleSnapshotError("settings"));
+
+        activeUnsubscribers = [unsubTrips, unsubBookings, unsubGuides, unsubUsers, unsubSettings];
+
+        // Тестовая запись для точной проверки прав Firestore Rules
+        try {
+          await setDoc(doc(db, "artifacts", state.appId, "public", "data", "diagnostics", "ping"), {
+            lastPingAt: Date.now(),
+            uid: diag.authUid
+          });
+          diag.firestoreWriteOk = true;
+          state.cloudEnabled = true;
+          diag.firestoreReadOk = true;
+          diag.errorCode = "";
+          diag.errorMessage = "";
+          diag.stage = "Синхронизация Firestore подтверждена (чтение и запись ОК)";
+          diag.hint = "Облачная синхронизация работает штатно.";
+          updateSyncBadge("cloud", "Облако");
+        } catch (pingErr) {
+          const info = explainFirebaseError(pingErr);
+          diag.firestoreWriteOk = false;
+          diag.stage = "Ошибка тестовой записи в Firestore";
+          diag.errorCode = info.code;
+          diag.errorMessage = info.message;
+          diag.hint = info.hint;
+          if (state.trips.length === 0) loadFromLocalFallback();
+        }
 
         await registerOrSyncTelegramUser(tgRawUser);
         runSelfDiagnostics();
+        if (isRecheck) showToast(diag.firestoreWriteOk ? "Облако подключено" : "Ошибка облака — см. отчёт");
       } catch (err) {
-        console.error(err);
+        console.error("Firebase init error:", err);
+        const info = explainFirebaseError(err);
+        state.cloudEnabled = false;
+        diag.authOk = false;
+        diag.firestoreReadOk = false;
+        diag.firestoreWriteOk = false;
+        diag.stage = "Сбой подключения к Firebase";
+        diag.errorCode = info.code;
+        diag.errorMessage = info.message;
+        diag.hint = info.hint;
+        diag.lastCheckedAt = new Date().toLocaleTimeString();
+
         updateSyncBadge("local", "Локально");
         loadFromLocalFallback();
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
         runSelfDiagnostics();
+        if (isRecheck) showToast("Ошибка подключения — проверьте отчёт");
       }
     }
+
+    window.__ackzRunCloudSync = initDataLayer;
 
     function loadFromLocalFallback() {
       try {
@@ -2810,19 +3168,13 @@
     // =========================================================================
     // ВСТРОЕННАЯ САМОПРОВЕРКА (ДИАГНОСТИКА)
     // =========================================================================
-    window.toggleDiagnosticsPanel = function() {
-      const panel = document.getElementById("diag-details-panel");
-      if (!panel) return;
-      panel.classList.toggle("hidden");
-      if (!panel.classList.contains("hidden")) runSelfDiagnostics();
-    };
-
-    function runSelfDiagnostics() {
+    window.runSelfDiagnostics = function() {
       const dateInput = document.getElementById("trip-date");
       const timeInput = document.getElementById("trip-time");
       const fileInput = document.getElementById("photo-upload");
       const canvas = document.getElementById("post-canvas");
       const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1;
+      const diag = window.__ackzDiagState;
 
       const hasValidFirebaseConfig = Boolean(
         MANUAL_FIREBASE_CONFIG &&
@@ -2851,9 +3203,14 @@
           detail: hasValidFirebaseConfig ? `Проект: ${MANUAL_FIREBASE_CONFIG.projectId}` : "Не задан"
         },
         {
+          name: "Firebase Auth",
+          ok: diag.authOk,
+          detail: diag.authOk ? `UID: ${diag.authUid.slice(0, 8)}...` : (diag.errorCode || "Ошибка входа")
+        },
+        {
           name: "Связь Firestore",
-          ok: state.cloudEnabled,
-          detail: state.cloudEnabled ? "Подключено (облако)" : "Резерв localStorage"
+          ok: state.cloudEnabled && diag.firestoreReadOk,
+          detail: state.cloudEnabled ? (diag.firestoreWriteOk ? "Чтение + Запись ОК" : "Только чтение / отказ записи") : "Резерв localStorage"
         },
         {
           name: "Пользователь TG",
@@ -2876,35 +3233,14 @@
           detail: `Canvas ${canvas?.width || 0}×${canvas?.height || 0}`
         },
         {
-          name: "WhatsApp +77054127588",
-          ok: WHATSAPP_PHONE === "77054127588",
-          detail: "Очередь заявок готова"
-        },
-        {
           name: "Горизонтальный скролл",
           ok: !overflowX,
           detail: overflowX ? "Обнаружен перехлёст" : "В норме"
         }
       ];
 
-      const passed = checks.filter((c) => c.ok).length;
-      const allOk = passed === checks.length;
-
-      const dot = document.getElementById("diag-status-dot");
-      const summary = document.getElementById("diag-summary");
-      const details = document.getElementById("diag-details-panel");
-
-      if (dot) dot.className = "w-2 h-2 rounded-full shrink-0 " + (allOk ? "bg-emerald-400" : "bg-amber-400");
-      if (summary) summary.textContent = `САМОПРОВЕРКА: ${passed}/${checks.length} ОК`;
-      if (details) {
-        details.innerHTML = checks.map((c) => `
-          <div class="flex items-center justify-between gap-2 py-0.5">
-            <span class="${c.ok ? "text-emerald-300" : "text-amber-300"}">${c.ok ? "✓" : "•"} ${escapeHtml(c.name)}</span>
-            <span class="text-brand-earth truncate">${escapeHtml(c.detail)}</span>
-          </div>
-        `).join("");
-      }
-    }
+      window.renderDiagnosticsUI(checks);
+    };
 
     function renderAll() {
       renderPublicTrips();
