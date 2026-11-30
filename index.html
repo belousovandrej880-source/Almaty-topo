@@ -40,19 +40,35 @@
   </script>
 
   <style>
-    * {
+    *, *::before, *::after {
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      min-width: 0;
     }
 
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100vw;
       background-color: #17201D;
       color: #D8CDBE;
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Жёсткая защита от вылета select и input за границы экрана в iOS Safari / TG WebView */
+    select, input, textarea {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    select {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     /* Скрытие скроллбара для горизонтальных фильтров */
@@ -68,6 +84,7 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
+      width: 100%;
       background: #121916;
       height: 6px;
       border-radius: 999px;
@@ -93,7 +110,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-brand-dark text-brand-sand selection:bg-brand-olive selection:text-brand-sand">
+<body class="min-h-screen w-full max-w-full overflow-x-hidden bg-brand-dark text-brand-sand selection:bg-brand-olive selection:text-brand-sand">
 
   <!-- Toast уведомление (вместо alert) -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 w-[92%] max-w-md">
@@ -102,7 +119,7 @@
     </div>
   </div>
 
-  <!-- Модальное окно доступа организатора (PIN) -->
+  <!-- Модальное окно доступа команды: Владелец или Гид (PIN) -->
   <div id="pin-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 p-4">
     <div class="w-full max-w-sm bg-brand-card border border-brand-sand/15 rounded-2xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -112,7 +129,7 @@
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           <h2 class="font-display font-bold text-xs tracking-[0.16em] uppercase text-brand-sand">
-            ДОСТУП ОРГАНИЗАТОРА
+            ВХОД ДЛЯ КОМАНДЫ
           </h2>
         </div>
         <button type="button" onclick="closePinModal()" class="w-8 h-8 rounded-full bg-brand-dark/80 border border-brand-sand/15 flex items-center justify-center text-brand-earth hover:text-brand-sand">
@@ -121,7 +138,7 @@
       </div>
 
       <p class="text-xs text-brand-earth leading-relaxed mb-4">
-        Введите код доступа команды для управления расписанием и генератором публикаций Instagram / Telegram.
+        Введите PIN-код <span class="text-brand-sand">владельца</span> или личный PIN-код <span class="text-brand-sand">гида</span> для входа в рабочий кабинет.
       </p>
 
       <input
@@ -134,7 +151,7 @@
         class="w-full bg-brand-input border border-brand-sand/20 rounded-xl px-4 py-3.5 text-center font-display font-bold text-xl tracking-[0.4em] text-brand-sand focus:outline-none focus:border-brand-sand mb-2"
       />
       <p class="text-[11px] text-center text-brand-earth mb-5">
-        Код доступа по умолчанию: <span class="text-brand-sand font-semibold">2026</span>
+        Мастер-PIN владельца по умолчанию: <span class="text-brand-sand font-semibold">2026</span>
       </p>
 
       <button
@@ -142,7 +159,7 @@
         onclick="submitPin()"
         class="w-full bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.16em] uppercase py-3.5 rounded-xl active:scale-[0.99] transition"
       >
-        ВОЙТИ
+        ВОЙТИ В КАБИНЕТ
       </button>
     </div>
   </div>
@@ -177,42 +194,40 @@
   </div>
 
   <!-- Главный контейнер приложения -->
-  <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-10">
+  <div class="w-full max-w-lg mx-auto min-h-screen flex flex-col pb-12 overflow-x-hidden">
 
     <!-- Шапка с фирменным логотипом из Брендбука 2026 -->
-    <header class="sticky top-0 z-30 bg-brand-dark/95 backdrop-blur-md border-b border-brand-sand/10 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
+    <header class="sticky top-0 z-30 w-full bg-brand-dark/95 backdrop-blur-md border-b border-brand-sand/10 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
         <!-- Точный векторный логотип Adventure Club KZ (Силуэт горы А + извилистая тропа) -->
-        <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Adventure Club KZ">
-          <!-- Левая и верхняя часть горы А -->
+        <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Adventure Club KZ">
           <path d="M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z" fill="#D8CDBE"/>
-          <!-- Правая часть горы А (отделена извилистым маршрутом) -->
           <path d="M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z" fill="#D8CDBE"/>
         </svg>
         <div>
-          <div class="font-display font-extrabold text-sm tracking-[0.22em] text-brand-sand leading-none">
+          <div class="font-display font-extrabold text-xs sm:text-sm tracking-[0.2em] text-brand-sand leading-none">
             ADVENTURE
           </div>
-          <div class="font-display font-semibold text-[10px] tracking-[0.34em] text-brand-earth mt-1 leading-none">
+          <div class="font-display font-semibold text-[9px] sm:text-[10px] tracking-[0.32em] text-brand-earth mt-1 leading-none">
             CLUB KZ
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- Индикатор облачной синхронизации -->
-        <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-card border border-brand-sand/10 text-[10px] text-brand-earth">
+        <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-card border border-brand-sand/10 text-[10px] text-brand-earth shrink-0">
           <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="sync-label">Синхр...</span>
         </div>
 
-        <!-- Кнопка входа в режим организатора -->
+        <!-- Кнопка входа/выхода из кабинета команды -->
         <button
           id="admin-lock-btn"
           type="button"
           onclick="handleAdminToggle()"
-          title="Режим организатора"
-          class="w-9 h-9 rounded-full bg-brand-card border border-brand-sand/15 flex items-center justify-center text-brand-sand/80 hover:border-brand-sand/40 transition"
+          title="Кабинет команды"
+          class="w-9 h-9 shrink-0 rounded-full bg-brand-card border border-brand-sand/15 flex items-center justify-center text-brand-sand/80 hover:border-brand-sand/40 transition"
         >
           <svg id="lock-icon-closed" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -227,44 +242,162 @@
     </header>
 
     <!-- =========================================================
-         РЕЖИМ УЧАСТНИКА: РАСПИСАНИЕ ВЫЕЗДОВ + WHATSAPP ЗАПИСЬ
+         РЕЖИМ УЧАСТНИКА: РАСПИСАНИЕ + ЛИЧНЫЙ ПРОФИЛЬ ТГ
     ========================================================== -->
-    <main id="public-view" class="px-4 pt-5 flex-1">
-      <!-- Слоган из брендбука -->
-      <div class="mb-5">
-        <p class="font-display font-semibold text-[10px] tracking-[0.22em] uppercase text-brand-earth mb-1.5">
-          ПРИРОДА • ЛЮДИ • МАРШРУТЫ
-        </p>
-        <h1 class="font-display font-extrabold text-xl tracking-[0.06em] uppercase text-brand-sand">
-          БЛИЖАЙШИЕ ВЫЕЗДЫ
-        </h1>
-        <p class="text-xs text-brand-earth mt-1 leading-relaxed">
-          Выберите маршрут в горах Алматы и забронируйте место напрямую в WhatsApp.
-        </p>
-      </div>
-
-      <!-- Фильтры маршрутов -->
-      <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
-        <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-pill active shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition">
-          Все выезды
+    <main id="public-view" class="w-full px-4 pt-4 flex-1">
+      <!-- Переключатель Участника: Расписание / Мой профиль -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5">
+        <button
+          id="pub-tab-btn-schedule"
+          type="button"
+          onclick="switchPublicTab('schedule')"
+          class="py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
+        >
+          РАСПИСАНИЕ
         </button>
-        <button type="button" data-filter="available" onclick="setFilter('available')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
-          Есть места
-        </button>
-        <button type="button" data-filter="Новичок" onclick="setFilter('Новичок')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
-          Новичок
-        </button>
-        <button type="button" data-filter="Средний" onclick="setFilter('Средний')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
-          Средний
-        </button>
-        <button type="button" data-filter="Сложный" onclick="setFilter('Сложный')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
-          Сложный
+        <button
+          id="pub-tab-btn-profile"
+          type="button"
+          onclick="switchPublicTab('profile')"
+          class="py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition"
+        >
+          ПРОФИЛЬ ТГ
         </button>
       </div>
 
-      <!-- Список карточек выездов -->
-      <div id="trips-list" class="space-y-4">
-        <!-- Карточки рендерятся из JS -->
+      <!-- ПОДВКЛАДКА 1: РАСПИСАНИЕ ВЫЕЗДОВ -->
+      <div id="pub-tab-schedule" class="tab-panel active">
+        <div class="mb-4">
+          <p class="font-display font-semibold text-[10px] tracking-[0.22em] uppercase text-brand-earth mb-1">
+            ПРИРОДА • ЛЮДИ • МАРШРУТЫ
+          </p>
+          <h1 class="font-display font-extrabold text-xl tracking-[0.06em] uppercase text-brand-sand">
+            БЛИЖАЙШИЕ ВЫЕЗДЫ
+          </h1>
+          <p class="text-xs text-brand-earth mt-1 leading-relaxed">
+            Выберите маршрут в горах Алматы и забронируйте место напрямую в WhatsApp.
+          </p>
+        </div>
+
+        <!-- Фильтры маршрутов -->
+        <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-pill active shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition">
+            Все выезды
+          </button>
+          <button type="button" data-filter="available" onclick="setFilter('available')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Есть места
+          </button>
+          <button type="button" data-filter="Новичок" onclick="setFilter('Новичок')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Новичок
+          </button>
+          <button type="button" data-filter="Средний" onclick="setFilter('Средний')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Средний
+          </button>
+          <button type="button" data-filter="Сложный" onclick="setFilter('Сложный')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Сложный
+          </button>
+        </div>
+
+        <!-- Список карточек выездов -->
+        <div id="trips-list" class="space-y-4">
+          <!-- Карточки рендерятся из JS -->
+        </div>
+      </div>
+
+      <!-- ПОДВКЛАДКА 2: ПРОФИЛЬ УЧАСТНИКА TELEGRAM -->
+      <div id="pub-tab-profile" class="tab-panel space-y-4">
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
+          <div class="flex items-center gap-3.5 mb-4">
+            <div id="user-avatar-box" class="w-14 h-14 rounded-2xl bg-brand-olive border border-brand-sand/20 flex items-center justify-center font-display font-extrabold text-lg text-brand-sand overflow-hidden shrink-0">
+              AC
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="user-display-name" class="font-display font-bold text-base text-brand-sand truncate">
+                  Гость Adventure Club
+                </h2>
+                <span id="user-role-badge" class="px-2 py-0.5 rounded-md bg-brand-dark border border-brand-sand/15 text-[10px] font-display font-semibold uppercase text-brand-earth">
+                  Участник
+                </span>
+              </div>
+              <p id="user-tg-meta" class="text-xs text-brand-earth mt-0.5 truncate">
+                Telegram ID не определён (браузер)
+              </p>
+            </div>
+          </div>
+
+          <!-- Если открыто вне Telegram — кнопка тестовой авторизации для проверки -->
+          <div id="browser-demo-login-box" class="hidden bg-brand-input border border-brand-sand/15 rounded-xl p-3 mb-4">
+            <p class="text-xs text-brand-earth mb-2.5 leading-relaxed">
+              Вы открыли Mini App в обычном браузере. В Telegram профиль создаётся автоматически, но для проверки можно войти как тестовый участник:
+            </p>
+            <button type="button" onclick="simulateTelegramUser()" class="w-full py-2.5 px-3 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/20 font-display font-bold text-[11px] tracking-[0.1em] uppercase">
+              ТЕСТОВЫЙ ВХОД КАК УЧАСТНИК ТГ
+            </button>
+          </div>
+
+          <!-- Статистика пользователя -->
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3">
+              <div class="text-[11px] text-brand-earth">Заявок в WhatsApp</div>
+              <div id="user-stat-clicks" class="font-display font-extrabold text-lg text-brand-sand mt-0.5">0</div>
+            </div>
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3">
+              <div class="text-[11px] text-brand-earth">В клубе с</div>
+              <div id="user-stat-joined" class="font-display font-bold text-xs text-brand-sand mt-1.5">—</div>
+            </div>
+          </div>
+
+          <!-- Дополнительные данные участника (синхронизируются в Firestore users/{tg_id}) -->
+          <form onsubmit="saveUserProfileExtras(event)" class="space-y-3 pt-3 border-t border-brand-sand/10">
+            <div>
+              <label class="block text-xs text-brand-sand/80 mb-1">Контактный телефон (для связи в WhatsApp)</label>
+              <input
+                id="profile-phone-input"
+                type="tel"
+                placeholder="+7 700 000 0000"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs text-brand-sand/80 mb-1">Уровень подготовки в горах</label>
+              <select
+                id="profile-level-select"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
+              >
+                <option value="Новичок">Новичок (первые выходы)</option>
+                <option value="Средний">Средний (уверенный треккинг)</option>
+                <option value="Сложный">Сложный (высокогорье / альпинизм)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+              СОХРАНИТЬ ДАННЫЕ ПРОФИЛЯ
+            </button>
+          </form>
+        </div>
+
+        <!-- Отмеченные маршруты пользователя -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
+          <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand mb-2">
+            МОИ ИНТЕРЕСЫ И ЗАПИСИ
+          </h3>
+          <div id="user-interests-list" class="space-y-2 text-xs text-brand-earth">
+            Вы ещё не переходили к записи на маршруты.
+          </div>
+        </div>
+
+        <!-- Быстрый переход в кабинет команды -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-xs uppercase text-brand-sand">ДЛЯ ГИДОВ И КОМАНДЫ</div>
+            <div class="text-[11px] text-brand-earth mt-0.5">Вход в личный кабинет по PIN или TG ID</div>
+          </div>
+          <button type="button" onclick="handleAdminToggle()" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/20 font-display font-bold text-[11px] tracking-[0.1em] uppercase">
+            ВОЙТИ
+          </button>
+        </div>
       </div>
 
       <!-- Подвал брендбука -->
@@ -279,44 +412,76 @@
     </main>
 
     <!-- =========================================================
-         РЕЖИМ ОРГАНИЗАТОРА (УПРАВЛЕНИЕ РАСПИСАНИЕМ + ГЕНЕРАТОР ПОСТОВ)
+         КАБИНЕТ КОМАНДЫ: ВЛАДЕЛЕЦ (OWNER) И ГИДЫ (GUIDE)
     ========================================================== -->
-    <section id="admin-view" class="hidden px-4 pt-4 flex-1">
-      <!-- Верхняя панель статуса организатора -->
-      <div class="flex items-center justify-between bg-brand-olive/35 border border-brand-sand/15 rounded-xl px-3.5 py-2.5 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-sand">
-            РЕЖИМ ОРГАНИЗАТОРА
+    <section id="admin-view" class="hidden w-full px-4 pt-4 flex-1">
+      <!-- Верхняя панель статуса роли -->
+      <div class="flex items-center justify-between gap-2 bg-brand-olive/35 border border-brand-sand/15 rounded-xl px-3.5 py-2.5 mb-4">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="staff-role-banner" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
+            КАБИНЕТ ВЛАДЕЛЬЦА
           </span>
         </div>
-        <button type="button" onclick="exitAdminMode()" class="text-xs font-medium text-brand-sand underline underline-offset-4">
-          Выйти в расписание
+        <button type="button" onclick="exitAdminMode()" class="shrink-0 text-xs font-medium text-brand-sand underline underline-offset-4">
+          В расписание
         </button>
       </div>
 
-      <!-- Вкладки организатора (без анкет и заявок, так как запись идёт в WhatsApp) -->
-      <div class="grid grid-cols-2 gap-2 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5">
+      <!-- Навигационные вкладки кабинета (3-я вкладка видна только владельцу) -->
+      <div id="staff-tabs-grid" class="grid grid-cols-3 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5">
         <button
           id="tab-btn-schedule"
           type="button"
           onclick="switchAdminTab('schedule')"
-          class="py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
+          class="py-2.5 px-1 rounded-lg font-display font-bold text-[11px] tracking-[0.08em] uppercase bg-brand-sand text-brand-dark transition truncate"
         >
-          ВЫСТАВИТЬ
+          ВЫЕЗДЫ
         </button>
         <button
           id="tab-btn-post"
           type="button"
           onclick="switchAdminTab('post')"
-          class="py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition"
+          class="py-2.5 px-1 rounded-lg font-display font-bold text-[11px] tracking-[0.08em] uppercase text-brand-sand/80 transition truncate"
         >
-          ПОСТ IG / TG
+          ПОСТ IG/TG
+        </button>
+        <button
+          id="tab-btn-team"
+          type="button"
+          onclick="switchAdminTab('team')"
+          class="py-2.5 px-1 rounded-lg font-display font-bold text-[11px] tracking-[0.08em] uppercase text-brand-sand/80 transition truncate"
+        >
+          КОМАНДА И БАЗА
         </button>
       </div>
 
-      <!-- ВКЛАДКА 1: УПРАВЛЕНИЕ РАСПИСАНИЕМ -->
-      <div id="admin-tab-schedule" class="tab-panel active space-y-6">
+      <!-- =========================================================
+           ВКЛАДКА 1: УПРАВЛЕНИЕ ВЫЕЗДАМИ (ДЛЯ ВЛАДЕЛЬЦА И ГИДА)
+      ========================================================== -->
+      <div id="admin-tab-schedule" class="tab-panel active space-y-5">
+        <!-- Карточка личного кабинета гида (отображается, когда вошёл Гид) -->
+        <div id="guide-cabinet-card" class="hidden bg-brand-card border border-brand-sand/20 rounded-2xl p-4">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
+                ЛИЧНЫЙ КАБИНЕТ ГИДА
+              </p>
+              <h2 id="guide-cabinet-name" class="font-display font-extrabold text-base text-brand-sand mt-0.5">
+                Имя Гида
+              </h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 text-[10px] font-display font-bold uppercase text-brand-sand">
+              Гид клуба
+            </span>
+          </div>
+          <p id="guide-cabinet-spec" class="text-xs text-brand-earth mb-2"></p>
+          <div class="text-[11px] text-brand-sand/80 bg-brand-input rounded-xl px-3 py-2 border border-brand-sand/10">
+            Вы можете публиковать свои маршруты, менять свободные места после записи в WhatsApp и создавать фирменные посты для соцсетей.
+          </div>
+        </div>
+
+        <!-- Форма добавления / редактирования выезда -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
           <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth mb-1">
             УПРАВЛЕНИЕ РАСПИСАНИЕМ
@@ -337,6 +502,17 @@
                 placeholder="Например: Ледник Туюксу и ворота Туюксу"
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
               />
+            </div>
+
+            <!-- Выбор гида маршрута -->
+            <div id="trip-guide-select-wrap">
+              <label class="block text-xs text-brand-sand/80 mb-1">Ответственный гид</label>
+              <select
+                id="trip-guide-id"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
+              >
+                <option value="">Команда Adventure Club KZ</option>
+              </select>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -386,7 +562,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[11px] text-brand-sand/80 mb-1">Свободно</label>
                 <input
@@ -396,11 +572,11 @@
                   max="100"
                   value="8"
                   required
-                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-2.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 />
               </div>
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Лимит мест</label>
+                <label class="block text-[11px] text-brand-sand/80 mb-1">Лимит</label>
                 <input
                   id="trip-spots-total"
                   type="number"
@@ -408,7 +584,7 @@
                   max="100"
                   value="12"
                   required
-                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-2.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 />
               </div>
               <div>
@@ -418,7 +594,7 @@
                   type="text"
                   value="16 000 ₸"
                   required
-                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-2.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 />
               </div>
             </div>
@@ -454,10 +630,10 @@
           </form>
         </div>
 
-        <!-- Активные выезды в расписании -->
+        <!-- Список активных выездов (для гида показываются его выезды, для владельца — все) -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
+            <h3 id="admin-trips-heading" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
               АКТИВНЫЕ ВЫЕЗДЫ
             </h3>
             <span id="admin-trips-count" class="text-xs text-brand-earth">0 выездов</span>
@@ -466,44 +642,19 @@
             <!-- Рендер из JS -->
           </div>
         </div>
-
-        <!-- Смена PIN-кода команды -->
-        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
-          <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand mb-1">
-            КОД ДОСТУПА КОМАНДЫ (PIN)
-          </h3>
-          <p class="text-xs text-brand-earth mb-3">
-            Синхронизируется для всех организаторов клуба.
-          </p>
-          <div class="flex gap-2">
-            <input
-              id="new-pin-input"
-              type="text"
-              inputmode="numeric"
-              maxlength="8"
-              placeholder="Новый PIN (мин. 4 цифры)"
-              class="flex-1 bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
-            />
-            <button
-              type="button"
-              onclick="updateTeamPin()"
-              class="px-4 py-2.5 rounded-xl bg-brand-olive text-brand-sand font-display font-bold text-xs tracking-[0.1em] uppercase border border-brand-sand/20"
-            >
-              СМЕНИТЬ
-            </button>
-          </div>
-        </div>
       </div>
 
-      <!-- ВКЛАДКА 2: ГЕНЕРАТОР ПОСТОВ IG / TG ПО БРЕНДБУКУ 2026 -->
+      <!-- =========================================================
+           ВКЛАДКА 2: ГЕНЕРАТОР ПОСТОВ IG / TG ПО БРЕНДБУКУ 2026
+      ========================================================== -->
       <div id="admin-tab-post" class="tab-panel space-y-4">
         <!-- Выбор формата публикации -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
             <span class="font-display font-bold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
               ФОРМАТ ПУБЛИКАЦИИ
             </span>
-            <span id="canvas-size-badge" class="text-[11px] font-medium text-brand-sand bg-brand-input px-2.5 py-0.5 rounded-md border border-brand-sand/15">
+            <span id="canvas-size-badge" class="text-[11px] font-medium text-brand-sand bg-brand-input px-2.5 py-0.5 rounded-md border border-brand-sand/15 shrink-0">
               1080 × 1350 (IG 4:5)
             </span>
           </div>
@@ -529,35 +680,35 @@
 
           <!-- Живой холст предпросмотра -->
           <div class="w-full bg-brand-input rounded-xl border border-brand-sand/15 p-2 flex items-center justify-center overflow-hidden">
-            <canvas id="post-canvas" class="max-h-[380px] w-auto max-w-full rounded-lg shadow-lg cursor-pointer" onclick="openPreviewModal()"></canvas>
+            <canvas id="post-canvas" class="max-h-[360px] w-auto max-w-full rounded-lg shadow-lg cursor-pointer" onclick="openPreviewModal()"></canvas>
           </div>
 
           <!-- Кнопки загрузки фото и скачивания PNG -->
           <div class="grid grid-cols-2 gap-2.5 mt-3">
-            <label class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-brand-input border border-brand-sand/20 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99]">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <label class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-input border border-brand-sand/20 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99]">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span>Загрузить фото</span>
+              <span class="truncate">Загрузить фото</span>
               <input id="photo-upload" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
             </label>
 
-            <button type="button" onclick="openPreviewModal()" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-[11px] tracking-[0.08em] uppercase active:scale-[0.99]">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button type="button" onclick="openPreviewModal()" class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-[11px] tracking-[0.06em] uppercase active:scale-[0.99]">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Скачать PNG</span>
+              <span class="truncate">Скачать PNG</span>
             </button>
           </div>
         </div>
 
-        <!-- Типографика Brandbook 2026: Текст поверх фото -->
-        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
+        <!-- Типографика Brandbook 2026: Текст поверх фото (ИСПРАВЛЕНА ШИРИНА SELECT) -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
             <div>
               <p class="font-display font-bold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
                 ТИПОГРАФИКА BRANDBOOK 2026
@@ -566,17 +717,17 @@
                 ТЕКСТ ПОВЕРХ ФОТО
               </h3>
             </div>
-            <button type="button" onclick="clearOverlayText()" class="text-xs text-brand-earth underline">
-              Очистить текст
+            <button type="button" onclick="clearOverlayText()" class="shrink-0 text-xs text-brand-earth underline">
+              Очистить
             </button>
           </div>
 
-          <!-- Автоподстановка из расписания -->
-          <div class="flex gap-2">
-            <select id="post-trip-select" onchange="fillFromSelectedTrip()" class="flex-1 bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-xs text-brand-sand focus:outline-none">
+          <!-- Автоподстановка из расписания (жёстко ограничена ширина select) -->
+          <div class="flex items-center gap-2 w-full">
+            <select id="post-trip-select" onchange="fillFromSelectedTrip()" class="flex-1 w-full min-w-0 bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-xs text-brand-sand focus:outline-none truncate">
               <option value="">Выберите маршрут из расписания...</option>
             </select>
-            <button type="button" onclick="fillFromSelectedTrip()" class="px-3.5 py-2.5 rounded-xl bg-brand-olive text-brand-sand font-display font-bold text-[11px] tracking-[0.1em] uppercase border border-brand-sand/20">
+            <button type="button" onclick="fillFromSelectedTrip()" class="shrink-0 px-3 py-2.5 rounded-xl bg-brand-olive text-brand-sand font-display font-bold text-[10px] tracking-[0.08em] uppercase border border-brand-sand/20">
               ЗАПОЛНИТЬ
             </button>
           </div>
@@ -603,20 +754,20 @@
           </div>
 
           <!-- Положение и выравнивание -->
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] text-brand-earth mb-1">Положение текста</label>
               <div class="grid grid-cols-3 gap-1 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
-                <button type="button" data-pos="bottom" onclick="setTextPos('bottom')" class="pos-btn py-1.5 rounded-lg text-[11px] font-medium bg-brand-sand text-brand-dark">Снизу</button>
-                <button type="button" data-pos="center" onclick="setTextPos('center')" class="pos-btn py-1.5 rounded-lg text-[11px] font-medium text-brand-sand/80">Центр</button>
-                <button type="button" data-pos="top" onclick="setTextPos('top')" class="pos-btn py-1.5 rounded-lg text-[11px] font-medium text-brand-sand/80">Сверху</button>
+                <button type="button" data-pos="bottom" onclick="setTextPos('bottom')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Снизу</button>
+                <button type="button" data-pos="center" onclick="setTextPos('center')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Центр</button>
+                <button type="button" data-pos="top" onclick="setTextPos('top')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Сверху</button>
               </div>
             </div>
             <div>
               <label class="block text-[11px] text-brand-earth mb-1">Выравнивание</label>
               <div class="grid grid-cols-2 gap-1 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
-                <button type="button" data-align="left" onclick="setTextAlign('left')" class="align-btn py-1.5 rounded-lg text-[11px] font-medium bg-brand-sand text-brand-dark">Слева</button>
-                <button type="button" data-align="center" onclick="setTextAlign('center')" class="align-btn py-1.5 rounded-lg text-[11px] font-medium text-brand-sand/80">По центру</button>
+                <button type="button" data-align="left" onclick="setTextAlign('left')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Слева</button>
+                <button type="button" data-align="center" onclick="setTextAlign('center')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">По центру</button>
               </div>
             </div>
           </div>
@@ -624,18 +775,18 @@
           <!-- Цвет текста по палитре брендбука -->
           <div>
             <label class="block text-[11px] text-brand-earth mb-1.5">Цвет текста на фото (Палитра 2026)</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-tcolor="#D8CDBE" onclick="setTextColor('#D8CDBE')" class="tcolor-btn flex items-center justify-center gap-2 py-2 rounded-xl bg-brand-input border border-brand-sand text-xs text-brand-sand">
-                <span class="w-3 h-3 rounded-full bg-[#D8CDBE] border border-white/20"></span>
-                <span>Свобода</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-tcolor="#D8CDBE" onclick="setTextColor('#D8CDBE')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand text-xs text-brand-sand">
+                <span class="w-3 h-3 rounded-full bg-[#D8CDBE] border border-white/20 shrink-0"></span>
+                <span class="truncate">Свобода</span>
               </button>
-              <button type="button" data-tcolor="#FFFFFF" onclick="setTextColor('#FFFFFF')" class="tcolor-btn flex items-center justify-center gap-2 py-2 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
-                <span class="w-3 h-3 rounded-full bg-white"></span>
-                <span>Белый</span>
+              <button type="button" data-tcolor="#FFFFFF" onclick="setTextColor('#FFFFFF')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
+                <span class="w-3 h-3 rounded-full bg-white shrink-0"></span>
+                <span class="truncate">Белый</span>
               </button>
-              <button type="button" data-tcolor="#17201D" onclick="setTextColor('#17201D')" class="tcolor-btn flex items-center justify-center gap-2 py-2 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
-                <span class="w-3 h-3 rounded-full bg-[#17201D] border border-brand-sand/40"></span>
-                <span>Горы</span>
+              <button type="button" data-tcolor="#17201D" onclick="setTextColor('#17201D')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
+                <span class="w-3 h-3 rounded-full bg-[#17201D] border border-brand-sand/40 shrink-0"></span>
+                <span class="truncate">Горы</span>
               </button>
             </div>
           </div>
@@ -647,20 +798,20 @@
                 <span class="text-brand-earth">Размер текста</span>
                 <span id="font-scale-val" class="text-brand-sand font-medium">100%</span>
               </div>
-              <input id="font-scale" type="range" min="70" max="140" value="100" oninput="document.getElementById('font-scale-val').textContent=this.value+'%'; renderCanvas()" class="w-full" />
+              <input id="font-scale" type="range" min="70" max="140" value="100" oninput="document.getElementById('font-scale-val').textContent=this.value+'%'; renderCanvas()" />
             </div>
             <div>
               <div class="flex justify-between text-[11px] mb-1">
                 <span class="text-brand-earth">Подложка</span>
                 <span id="scrim-val" class="text-brand-sand font-medium">55%</span>
               </div>
-              <input id="scrim-opacity" type="range" min="0" max="90" value="55" oninput="document.getElementById('scrim-val').textContent=this.value+'%'; renderCanvas()" class="w-full" />
+              <input id="scrim-opacity" type="range" min="0" max="90" value="55" oninput="document.getElementById('scrim-val').textContent=this.value+'%'; renderCanvas()" />
             </div>
           </div>
         </div>
 
-        <!-- Фирменный знак на фото (включая режим полупрозрачного водяного знака) -->
-        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
+        <!-- Фирменный знак на фото -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5 overflow-hidden">
           <div class="flex items-center justify-between">
             <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
               ФИРМЕННЫЙ ЗНАК НА ФОТО
@@ -680,13 +831,12 @@
             </button>
           </div>
 
-          <!-- Ползунок прозрачности водяного знака -->
           <div id="watermark-opacity-wrap" class="hidden">
             <div class="flex justify-between text-[11px] mb-1">
               <span class="text-brand-earth">Прозрачность водяного знака</span>
               <span id="wm-opacity-val" class="text-brand-sand font-medium">35%</span>
             </div>
-            <input id="wm-opacity" type="range" min="10" max="85" value="35" oninput="document.getElementById('wm-opacity-val').textContent=this.value+'%'; renderCanvas()" class="w-full" />
+            <input id="wm-opacity" type="range" min="10" max="85" value="35" oninput="document.getElementById('wm-opacity-val').textContent=this.value+'%'; renderCanvas()" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -704,7 +854,7 @@
                 <span class="text-brand-earth">Масштаб лого</span>
                 <span id="logo-scale-val" class="text-brand-sand font-medium">100%</span>
               </div>
-              <input id="logo-scale" type="range" min="65" max="150" value="100" oninput="document.getElementById('logo-scale-val').textContent=this.value+'%'; renderCanvas()" class="w-full mt-1" />
+              <input id="logo-scale" type="range" min="65" max="150" value="100" oninput="document.getElementById('logo-scale-val').textContent=this.value+'%'; renderCanvas()" class="mt-1" />
             </div>
           </div>
         </div>
@@ -732,14 +882,198 @@
 Свободно мест: 4 из 12. Запись в WhatsApp: +7 705 412 7588</textarea>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="copyPostCaption()" class="py-3 px-3 rounded-xl bg-brand-input border border-brand-sand/20 font-display font-bold text-[11px] tracking-[0.08em] uppercase text-brand-sand active:scale-[0.99]">
+            <button type="button" onclick="copyPostCaption()" class="py-3 px-2 rounded-xl bg-brand-input border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99]">
               КОПИРОВАТЬ ТЕКСТ
             </button>
-            <button type="button" onclick="shareToTelegram()" class="py-3 px-3 rounded-xl bg-brand-olive border border-brand-sand/25 font-display font-bold text-[11px] tracking-[0.08em] uppercase text-brand-sand active:scale-[0.99]">
+            <button type="button" onclick="shareToTelegram()" class="py-3 px-2 rounded-xl bg-brand-olive border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99]">
               ПЕРЕДАТЬ В TELEGRAM
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- =========================================================
+           ВКЛАДКА 3: КОМАНДА, БЕЗОПАСНОСТЬ И БАЗА ПОЛЬЗОВАТЕЛЕЙ (ТОЛЬКО ВЛАДЕЛЕЦ)
+      ========================================================== -->
+      <div id="admin-tab-team" class="tab-panel space-y-5">
+
+        <!-- БЛОК 1: БЕЗОПАСНОСТЬ ВЛАДЕЛЬЦА -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
+          <div>
+            <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
+              БЕЗОПАСНОСТЬ ВЛАДЕЛЬЦА
+            </p>
+            <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+              МАСТЕР-PIN И ПРИВЯЗКА TELEGRAM
+            </h3>
+          </div>
+
+          <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-brand-earth">Текущий мастер-PIN:</span>
+              <span id="owner-current-pin-display" class="font-display font-bold text-brand-sand">2026</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-brand-earth">Привязанный TG ID владельца:</span>
+              <span id="owner-tg-id-display" class="font-medium text-brand-sand">Не привязан</span>
+            </div>
+          </div>
+
+          <!-- Смена мастер-PIN -->
+          <div class="flex gap-2">
+            <input
+              id="new-owner-pin-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="Новый PIN (мин. 4 цифры)"
+              class="flex-1 bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+            />
+            <button
+              type="button"
+              onclick="updateOwnerPin()"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.08em] uppercase"
+            >
+              СМЕНИТЬ
+            </button>
+          </div>
+
+          <!-- Привязка текущего Telegram ID владельца -->
+          <button
+            type="button"
+            onclick="bindCurrentTgToOwner()"
+            class="w-full py-2.5 px-3 rounded-xl bg-brand-olive/70 border border-brand-sand/20 text-xs font-medium text-brand-sand active:scale-[0.99]"
+          >
+            Привязать мой текущий Telegram ID для авто-входа
+          </button>
+        </div>
+
+        <!-- БЛОК 2: УПРАВЛЕНИЕ ГИДАМИ (ЛИЧНЫЕ КАБИНЕТЫ ГИДОВ) -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-4">
+          <div>
+            <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
+              ЛИЧНЫЕ КАБИНЕТЫ ГИДОВ
+            </p>
+            <h3 id="guide-form-heading" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+              ДОБАВИТЬ НОВОГО ГИДА
+            </h3>
+          </div>
+
+          <form id="guide-form" onsubmit="saveGuide(event)" class="space-y-3">
+            <input type="hidden" id="edit-guide-id" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-brand-sand/80 mb-1">Имя и фамилия гида *</label>
+                <input
+                  id="guide-name-input"
+                  type="text"
+                  required
+                  placeholder="Например: Илья Жечев"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] text-brand-sand/80 mb-1">Личный PIN гида (4 цифры) *</label>
+                <input
+                  id="guide-pin-input"
+                  type="text"
+                  inputmode="numeric"
+                  required
+                  minlength="4"
+                  maxlength="8"
+                  placeholder="1111"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-brand-sand/80 mb-1">Специализация / регалии *</label>
+              <input
+                id="guide-spec-input"
+                type="text"
+                required
+                placeholder="Инструктор альпинизма, стаж 8 лет"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-brand-sand/80 mb-1">Telegram ID (опц.)</label>
+                <input
+                  id="guide-tgid-input"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="123456789"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] text-brand-sand/80 mb-1">@username ТГ (опц.)</label>
+                <input
+                  id="guide-username-input"
+                  type="text"
+                  placeholder="@guide_kz"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                />
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="submit" id="save-guide-btn" class="flex-1 py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.12em] uppercase">
+                СОЗДАТЬ КАБИНЕТ ГИДА
+              </button>
+              <button type="button" id="cancel-guide-edit-btn" onclick="resetGuideForm()" class="hidden px-3.5 py-3 rounded-xl bg-brand-input border border-brand-sand/20 text-xs text-brand-sand">
+                Отмена
+              </button>
+            </div>
+          </form>
+
+          <!-- Список действующих гидов -->
+          <div class="pt-3 border-t border-brand-sand/10">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="font-display font-bold text-[11px] uppercase text-brand-sand">ДЕЙСТВУЮЩИЕ ГИДЫ</span>
+              <span id="guides-count-badge" class="text-xs text-brand-earth">0 гидов</span>
+            </div>
+            <div id="guides-list" class="space-y-2.5">
+              <!-- Рендер гидов -->
+            </div>
+          </div>
+        </div>
+
+        <!-- БЛОК 3: БАЗА ПОЛЬЗОВАТЕЛЕЙ TELEGRAM -->
+        <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
+                CRM СООБЩЕСТВА
+              </p>
+              <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+                БАЗА ПОЛЬЗОВАТЕЛЕЙ ТГ
+              </h3>
+            </div>
+            <span id="users-total-badge" class="px-2.5 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 font-display font-bold text-xs text-brand-sand shrink-0">
+              0 чел.
+            </span>
+          </div>
+
+          <!-- Поиск по базе пользователей -->
+          <input
+            id="users-search-input"
+            type="text"
+            oninput="renderUsersDatabase()"
+            placeholder="Поиск по имени, @username, ID или телефону..."
+            class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-xs text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+          />
+
+          <!-- Список пользователей -->
+          <div id="users-db-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5">
+            <!-- Рендер пользователей -->
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -768,8 +1102,20 @@
       appId: "1:000000000000:web:000000000000"
     };
 
-    // Номер WhatsApp для мгновенной записи (без анкет и форм)
     const WHATSAPP_PHONE = "77054127588";
+
+    // Стартовые гиды клуба
+    const DEFAULT_GUIDES = [
+      {
+        id: "guide-ilya",
+        name: "Илья Жечев",
+        specialty: "Старший горный гид, альпинизм и ледники",
+        pin: "1111",
+        tgId: "",
+        username: "@adventure_club_kz",
+        active: true
+      }
+    ];
 
     // Стартовые маршруты Adventure Club KZ (Алматы)
     const DEFAULT_TRIPS = [
@@ -783,6 +1129,7 @@
         price: "16 000 ₸",
         spotsFree: 4,
         spotsTotal: 12,
+        guideId: "guide-ilya",
         description: "Уверенный набор высоты до 3450 м по моренному гребню. Виды на пики Молодёжный, Орджоникидзе и ледник Туюксу. Обязательны треккинговые ботинки и тёплый слой."
       },
       {
@@ -795,6 +1142,7 @@
         price: "14 000 ₸",
         spotsFree: 6,
         spotsTotal: 10,
+        guideId: "guide-ilya",
         description: "Практический выезд для знакомства со скальным рельефом, узлами и нижней/верхней страховкой. Всё клубное снаряжение включено."
       },
       {
@@ -807,6 +1155,7 @@
         price: "22 000 ₸",
         spotsFree: 0,
         spotsTotal: 8,
+        guideId: "guide-ilya",
         description: "Техничный выход на высоту 4317 м для участников с опытом горных походов. Ранний старт, фонарики, гамаши и термос обязательны."
       }
     ];
@@ -814,9 +1163,14 @@
     // Глобальное состояние приложения
     const state = {
       trips: [],
-      pin: "2026",
+      guides: [],
+      users: [],
+      ownerPin: "2026",
+      ownerTgId: "",
+      currentUser: null,     // Текущий пользователь из Telegram WebApp
+      staffRole: null,       // null | "owner" | "guide"
+      currentGuide: null,    // Объект гида, если вошёл гид
       filter: "all",
-      isAdmin: false,
       cloudEnabled: false,
       db: null,
       appId: "adventure-club-kz",
@@ -836,7 +1190,8 @@
       tg: { w: 1280, h: 800, label: "1280 × 800 (TG 16:10)" }
     };
 
-    // Инициализация Telegram WebApp
+    // Инициализация Telegram WebApp SDK
+    let tgRawUser = null;
     try {
       if (window.Telegram && window.Telegram.WebApp) {
         const tg = window.Telegram.WebApp;
@@ -844,6 +1199,9 @@
         tg.expand();
         if (tg.setHeaderColor) tg.setHeaderColor("#17201D");
         if (tg.setBackgroundColor) tg.setBackgroundColor("#17201D");
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgRawUser = tg.initDataUnsafe.user;
+        }
       }
     } catch (e) {
       console.warn("Telegram WebApp SDK init skipped:", e);
@@ -864,7 +1222,6 @@
       }, 2500);
     };
 
-    // Обновление бейджа синхронизации
     function updateSyncBadge(mode, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-label");
@@ -872,11 +1229,23 @@
       dot.className = "w-1.5 h-1.5 rounded-full " + (mode === "cloud" ? "bg-emerald-400" : "bg-amber-400");
     }
 
+    function formatDateRu(ts) {
+      if (!ts) return "Сегодня";
+      try {
+        return new Date(ts).toLocaleDateString("ru-RU", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      } catch (e) {
+        return "Сегодня";
+      }
+    }
+
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ FIREBASE FIRESTORE ИЛИ ЛОКАЛЬНОГО РЕЖИМА
+    // ИНИЦИАЛИЗАЦИЯ FIREBASE FIRESTORE И АВТОРЕГИСТРАЦИЯ ПОЛЬЗОВАТЕЛЯ ТГ
     // =========================================================================
     async function initDataLayer() {
-      // Проверяем, передан ли конфиг окружением или заполнен вручную
       let configToUse = null;
       if (typeof __firebase_config !== "undefined" && __firebase_config) {
         try {
@@ -891,9 +1260,10 @@
       }
 
       if (!configToUse) {
-        // Локальный режим (без задержек и ошибок)
         loadFromLocalFallback();
         updateSyncBadge("local", "Локально");
+        await registerOrSyncTelegramUser(tgRawUser);
+        checkAutoRoleLogin();
         return;
       }
 
@@ -902,7 +1272,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Обязательная авторизация перед запросами Firestore
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
@@ -913,64 +1282,98 @@
         state.cloudEnabled = true;
         updateSyncBadge("cloud", "Облако");
 
-        // Путь строго по правилам безопасности: /artifacts/{appId}/public/data/{collection}
         const tripsCol = collection(db, "artifacts", state.appId, "public", "data", "trips");
+        const guidesCol = collection(db, "artifacts", state.appId, "public", "data", "guides");
+        const usersCol = collection(db, "artifacts", state.appId, "public", "data", "users");
         const settingsCol = collection(db, "artifacts", state.appId, "public", "data", "settings");
 
-        // Подписка в реальном времени на выезды
-        onSnapshot(
-          tripsCol,
-          async (snapshot) => {
-            if (snapshot.empty) {
-              // Первичное наполнение базы стартовыми выездами
-              for (const t of DEFAULT_TRIPS) {
-                await setDoc(doc(tripsCol, t.id), t);
-              }
-              return;
+        // 1. Синхронизация выездов
+        onSnapshot(tripsCol, async (snapshot) => {
+          if (snapshot.empty) {
+            for (const t of DEFAULT_TRIPS) {
+              await setDoc(doc(tripsCol, t.id), t);
             }
-            const loaded = [];
-            snapshot.forEach((docSnap) => {
-              loaded.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            // Сортируем в памяти
-            loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            state.trips = loaded;
-            renderAll();
-          },
-          (err) => {
-            console.error("Firestore trips error:", err);
-            updateSyncBadge("local", "Офлайн");
-            loadFromLocalFallback();
+            return;
           }
-        );
+          const loaded = [];
+          snapshot.forEach((d) => loaded.push({ id: d.id, ...d.data() }));
+          loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.trips = loaded;
+          renderAll();
+        });
 
-        // Подписка в реальном времени на PIN организатора
-        onSnapshot(
-          settingsCol,
-          (snapshot) => {
-            snapshot.forEach((docSnap) => {
-              if (docSnap.id === "access" && docSnap.data().pin) {
-                state.pin = String(docSnap.data().pin);
-              }
-            });
-          },
-          (err) => console.warn("Settings sync warning:", err)
-        );
+        // 2. Синхронизация гидов
+        onSnapshot(guidesCol, async (snapshot) => {
+          if (snapshot.empty) {
+            for (const g of DEFAULT_GUIDES) {
+              await setDoc(doc(guidesCol, g.id), g);
+            }
+            return;
+          }
+          const loadedGuides = [];
+          snapshot.forEach((d) => loadedGuides.push({ id: d.id, ...d.data() }));
+          state.guides = loadedGuides;
+          checkAutoRoleLogin();
+          renderAll();
+        });
+
+        // 3. Синхронизация базы пользователей ТГ
+        onSnapshot(usersCol, (snapshot) => {
+          const loadedUsers = [];
+          snapshot.forEach((d) => loadedUsers.push({ id: d.id, ...d.data() }));
+          loadedUsers.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+          state.users = loadedUsers;
+          if (state.currentUser) {
+            const freshMe = loadedUsers.find((u) => String(u.tgId) === String(state.currentUser.tgId));
+            if (freshMe) state.currentUser = freshMe;
+          }
+          renderProfileView();
+          if (state.staffRole === "owner") renderUsersDatabase();
+        });
+
+        // 4. Синхронизация безопасности владельца (мастер-PIN и привязанный TG ID)
+        onSnapshot(settingsCol, (snapshot) => {
+          snapshot.forEach((d) => {
+            if (d.id === "security") {
+              const data = d.data();
+              if (data.ownerPin) state.ownerPin = String(data.ownerPin);
+              if (data.ownerTgId !== undefined) state.ownerTgId = String(data.ownerTgId || "");
+              checkAutoRoleLogin();
+              renderOwnerSecurityBox();
+            }
+          });
+        });
+
+        // Регистрируем текущего пользователя из Telegram
+        await registerOrSyncTelegramUser(tgRawUser);
       } catch (err) {
         console.error("Firebase init failed, switching to local:", err);
         updateSyncBadge("local", "Локально");
         loadFromLocalFallback();
+        await registerOrSyncTelegramUser(tgRawUser);
+        checkAutoRoleLogin();
       }
     }
 
     function loadFromLocalFallback() {
       try {
-        const savedTrips = localStorage.getItem("ackz_trips_2026");
-        const savedPin = localStorage.getItem("ackz_pin_2026");
-        state.trips = savedTrips ? JSON.parse(savedTrips) : [...DEFAULT_TRIPS];
-        if (savedPin) state.pin = savedPin;
+        const sTrips = localStorage.getItem("ackz_trips_2026");
+        const sGuides = localStorage.getItem("ackz_guides_2026");
+        const sUsers = localStorage.getItem("ackz_users_2026");
+        const sSec = localStorage.getItem("ackz_security_2026");
+
+        state.trips = sTrips ? JSON.parse(sTrips) : [...DEFAULT_TRIPS];
+        state.guides = sGuides ? JSON.parse(sGuides) : [...DEFAULT_GUIDES];
+        state.users = sUsers ? JSON.parse(sUsers) : [];
+        if (sSec) {
+          const parsedSec = JSON.parse(sSec);
+          if (parsedSec.ownerPin) state.ownerPin = String(parsedSec.ownerPin);
+          if (parsedSec.ownerTgId) state.ownerTgId = String(parsedSec.ownerTgId);
+        }
       } catch (e) {
         state.trips = [...DEFAULT_TRIPS];
+        state.guides = [...DEFAULT_GUIDES];
+        state.users = [];
       }
       renderAll();
     }
@@ -978,30 +1381,233 @@
     function persistLocalFallback() {
       try {
         localStorage.setItem("ackz_trips_2026", JSON.stringify(state.trips));
-        localStorage.setItem("ackz_pin_2026", state.pin);
+        localStorage.setItem("ackz_guides_2026", JSON.stringify(state.guides));
+        localStorage.setItem("ackz_users_2026", JSON.stringify(state.users));
+        localStorage.setItem("ackz_security_2026", JSON.stringify({
+          ownerPin: state.ownerPin,
+          ownerTgId: state.ownerTgId
+        }));
       } catch (e) {}
     }
 
+    // Автоматическая регистрация / обновление пользователя Telegram в базе
+    async function registerOrSyncTelegramUser(tgUser) {
+      // Если открыто в браузере, проверяем сохранённый демо-аккаунт
+      if (!tgUser) {
+        const savedDemoId = localStorage.getItem("ackz_demo_tg_id");
+        if (savedDemoId) {
+          const found = state.users.find((u) => String(u.tgId) === String(savedDemoId));
+          if (found) {
+            state.currentUser = found;
+            renderProfileView();
+            return;
+          }
+        }
+        document.getElementById("browser-demo-login-box").classList.remove("hidden");
+        renderProfileView();
+        return;
+      }
+
+      const tgId = String(tgUser.id);
+      const existing = state.users.find((u) => String(u.tgId) === tgId);
+      const now = Date.now();
+
+      const userRecord = {
+        tgId,
+        firstName: tgUser.first_name || "Участник",
+        lastName: tgUser.last_name || "",
+        username: tgUser.username ? `@${tgUser.username.replace(/^@/, "")}` : "",
+        photoUrl: tgUser.photo_url || "",
+        languageCode: tgUser.language_code || "ru",
+        phone: existing?.phone || "",
+        level: existing?.level || "Новичок",
+        role: existing?.role || "participant",
+        clicksCount: existing?.clicksCount || 0,
+        interestedTrips: existing?.interestedTrips || [],
+        joinedAt: existing?.joinedAt || now,
+        lastSeen: now
+      };
+
+      state.currentUser = userRecord;
+      await upsertUserInDb(userRecord);
+      renderProfileView();
+    }
+
+    window.simulateTelegramUser = async function() {
+      const demoUser = {
+        id: 770123456,
+        first_name: "Алишер",
+        last_name: "Сериков",
+        username: "alisher_mountains",
+        language_code: "ru"
+      };
+      localStorage.setItem("ackz_demo_tg_id", String(demoUser.id));
+      document.getElementById("browser-demo-login-box").classList.add("hidden");
+      await registerOrSyncTelegramUser(demoUser);
+      checkAutoRoleLogin();
+      showToast("Вы вошли как тестовый участник Telegram");
+    };
+
+    async function upsertUserInDb(userRecord) {
+      const idx = state.users.findIndex((u) => String(u.tgId) === String(userRecord.tgId));
+      if (idx !== -1) state.users[idx] = userRecord;
+      else state.users.unshift(userRecord);
+
+      if (state.cloudEnabled && state.db) {
+        try {
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "users", String(userRecord.tgId)), userRecord);
+        } catch (e) {
+          console.error("Failed to sync user:", e);
+        }
+      } else {
+        persistLocalFallback();
+      }
+    }
+
+    // Проверка автоматического входа по привязанному Telegram ID (Владелец или Гид)
+    function checkAutoRoleLogin() {
+      if (!state.currentUser) return;
+      const myTgId = String(state.currentUser.tgId);
+      const myUsername = (state.currentUser.username || "").toLowerCase();
+
+      if (state.ownerTgId && String(state.ownerTgId) === myTgId) {
+        // Владелец распознан по Telegram ID
+        if (!state.staffRole) {
+          activateStaffSession("owner", null, true);
+        }
+        return;
+      }
+
+      const matchedGuide = state.guides.find(
+        (g) =>
+          (g.tgId && String(g.tgId) === myTgId) ||
+          (g.username && myUsername && g.username.toLowerCase() === myUsername)
+      );
+      if (matchedGuide && !state.staffRole) {
+        activateStaffSession("guide", matchedGuide, true);
+      }
+    }
+
     // =========================================================================
-    // ПЕРЕХОД В WHATSAPP ВМЕСТО АНКЕТЫ И ВНУТРЕННЕЙ ЗАПИСИ
+    // ВКЛАДКИ И ПРОФИЛЬ УЧАСТНИКА
     // =========================================================================
-    window.openWhatsAppBooking = function(tripId) {
+    window.switchPublicTab = function(tab) {
+      const isSched = tab === "schedule";
+      document.getElementById("pub-tab-schedule").classList.toggle("active", isSched);
+      document.getElementById("pub-tab-profile").classList.toggle("active", !isSched);
+
+      document.getElementById("pub-tab-btn-schedule").className = isSched
+        ? "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
+        : "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition";
+
+      document.getElementById("pub-tab-btn-profile").className = !isSched
+        ? "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
+        : "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition";
+
+      if (!isSched) renderProfileView();
+    };
+
+    function renderProfileView() {
+      const u = state.currentUser;
+      const avatarBox = document.getElementById("user-avatar-box");
+      const nameEl = document.getElementById("user-display-name");
+      const metaEl = document.getElementById("user-tg-meta");
+      const roleEl = document.getElementById("user-role-badge");
+      const clicksEl = document.getElementById("user-stat-clicks");
+      const joinedEl = document.getElementById("user-stat-joined");
+      const interestsEl = document.getElementById("user-interests-list");
+
+      if (!u) {
+        nameEl.textContent = "Гость Adventure Club";
+        metaEl.textContent = "Откройте через Telegram для авто-регистрации";
+        return;
+      }
+
+      const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ");
+      nameEl.textContent = fullName || "Участник";
+      metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
+
+      if (u.photoUrl) {
+        avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AC'" />`;
+      } else {
+        const initials = ((u.firstName?.[0] || "A") + (u.lastName?.[0] || "C")).toUpperCase();
+        avatarBox.textContent = initials;
+      }
+
+      const roleMap = {
+        owner: "Владелец",
+        guide: "Гид клуба",
+        participant: "Участник"
+      };
+      roleEl.textContent = roleMap[u.role] || "Участник";
+      clicksEl.textContent = String(u.clicksCount || 0);
+      joinedEl.textContent = formatDateRu(u.joinedAt);
+
+      document.getElementById("profile-phone-input").value = u.phone || "";
+      document.getElementById("profile-level-select").value = u.level || "Новичок";
+
+      const list = u.interestedTrips || [];
+      if (list.length === 0) {
+        interestsEl.innerHTML = `<p class="text-brand-earth">Вы ещё не переходили к записи на маршруты.</p>`;
+      } else {
+        interestsEl.innerHTML = list.slice(0, 6).map((item) => `
+          <div class="bg-brand-input border border-brand-sand/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-brand-sand font-medium truncate">${escapeHtml(item.title)}</span>
+            <span class="text-[10px] text-brand-earth shrink-0">${escapeHtml(item.date)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.saveUserProfileExtras = async function(e) {
+      e.preventDefault();
+      if (!state.currentUser) {
+        showToast("Сначала выполните вход через Telegram");
+        return;
+      }
+      state.currentUser.phone = document.getElementById("profile-phone-input").value.trim();
+      state.currentUser.level = document.getElementById("profile-level-select").value;
+      state.currentUser.lastSeen = Date.now();
+
+      await upsertUserInDb(state.currentUser);
+      showToast("Данные профиля сохранены");
+    };
+
+    // =========================================================================
+    // ПЕРЕХОД В WHATSAPP С УЧЁТОМ ДАННЫХ ПОЛЬЗОВАТЕЛЯ ТГ И ГИДА
+    // =========================================================================
+    window.openWhatsAppBooking = async function(tripId) {
       const trip = state.trips.find((t) => t.id === tripId);
       if (!trip) return;
 
-      const text = [
+      const guide = state.guides.find((g) => g.id === trip.guideId);
+      const u = state.currentUser;
+
+      // Фиксируем интерес пользователя в базе
+      if (u) {
+        u.clicksCount = (Number(u.clicksCount) || 0) + 1;
+        u.lastSeen = Date.now();
+        const prev = Array.isArray(u.interestedTrips) ? u.interestedTrips : [];
+        const filtered = prev.filter((item) => item.id !== trip.id);
+        filtered.unshift({ id: trip.id, title: trip.title, date: trip.date });
+        u.interestedTrips = filtered.slice(0, 10);
+        await upsertUserInDb(u);
+      }
+
+      const lines = [
         `Салем, Adventure Club KZ! Хочу записаться на выезд:`,
         `🏔 Маршрут: ${trip.title}`,
         `📅 Дата и старт: ${trip.date}, ${trip.time}`,
         `📍 Сбор: ${trip.location}`,
+        guide ? `🧭 Гид: ${guide.name}` : null,
         `💳 Взнос: ${trip.price}`,
+        u ? `👤 От: ${[u.firstName, u.lastName].filter(Boolean).join(" ")} ${u.username ? "(" + u.username + ")" : ""}` : null,
         ``,
         `Подскажите, пожалуйста, есть ли ещё свободные места?`
-      ].join("\n");
+      ].filter((line) => line !== null);
 
-      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
 
-      // Используем Telegram openLink при наличии, либо стандартный переход
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
         window.Telegram.WebApp.openLink(url);
       } else {
@@ -1047,44 +1653,52 @@
         const free = Number(trip.spotsFree) || 0;
         const total = Number(trip.spotsTotal) || 12;
         const isSoldOut = free <= 0;
+        const guide = state.guides.find((g) => g.id === trip.guideId);
 
         return `
-          <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-md">
-            <!-- Верхняя строка: дата/время и сложность -->
+          <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-md overflow-hidden">
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 text-xs font-medium text-brand-sand">
+              <span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 text-xs font-medium text-brand-sand truncate">
                 ${escapeHtml(trip.date)} • ${escapeHtml(trip.time)}
               </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth shrink-0">
                 ${escapeHtml(trip.difficulty)}
               </span>
             </div>
 
-            <!-- Заголовок маршрута -->
             <h2 class="font-display font-bold text-base leading-snug text-brand-sand mb-2.5">
               ${escapeHtml(trip.title)}
             </h2>
 
-            <!-- Локация и стоимость -->
-            <div class="flex items-start justify-between gap-3 text-xs mb-3">
-              <div class="flex items-start gap-1.5 text-brand-earth">
+            <div class="flex items-start justify-between gap-3 text-xs mb-2.5">
+              <div class="flex items-start gap-1.5 text-brand-earth min-w-0">
                 <svg class="w-4 h-4 shrink-0 text-brand-sand/70 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>${escapeHtml(trip.location)}</span>
+                <span class="break-words">${escapeHtml(trip.location)}</span>
               </div>
               <div class="font-display font-bold text-sm text-brand-sand shrink-0">
                 ${escapeHtml(trip.price)}
               </div>
             </div>
 
-            <!-- Описание -->
+            ${guide ? `
+              <div class="flex items-center gap-2 bg-brand-input/80 border border-brand-sand/10 rounded-xl px-3 py-2 mb-3">
+                <span class="w-6 h-6 rounded-full bg-brand-olive text-brand-sand font-display font-bold text-[10px] flex items-center justify-center shrink-0">
+                  ${escapeHtml((guide.name || "Г")[0].toUpperCase())}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] font-semibold text-brand-sand truncate">Гид: ${escapeHtml(guide.name)}</div>
+                  <div class="text-[10px] text-brand-earth truncate">${escapeHtml(guide.specialty)}</div>
+                </div>
+              </div>
+            ` : ""}
+
             <p class="text-xs text-brand-sand/75 leading-relaxed mb-4">
               ${escapeHtml(trip.description)}
             </p>
 
-            <!-- Счётчик мест -->
             <div class="flex items-center justify-between pt-3 border-t border-brand-sand/10 mb-3 text-xs">
               <span class="text-brand-earth">Свободно мест:</span>
               <span class="font-semibold ${isSoldOut ? 'text-rose-400' : 'text-brand-sand'}">
@@ -1092,11 +1706,10 @@
               </span>
             </div>
 
-            <!-- Кнопка мгновенного перехода в WhatsApp (+7 705 412 7588) -->
             <button
               type="button"
               onclick="openWhatsAppBooking('${trip.id}')"
-              class="w-full py-3.5 px-4 rounded-xl font-display font-bold text-xs tracking-[0.12em] uppercase flex items-center justify-center gap-2 transition active:scale-[0.99] ${
+              class="w-full py-3.5 px-3 rounded-xl font-display font-bold text-xs tracking-[0.1em] uppercase flex items-center justify-center gap-2 transition active:scale-[0.99] ${
                 isSoldOut
                   ? 'bg-brand-olive/70 text-brand-sand border border-brand-sand/25'
                   : 'bg-brand-sand text-brand-dark'
@@ -1105,7 +1718,7 @@
               <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
               </svg>
-              <span>${isSoldOut ? 'УТОЧНИТЬ МЕСТО В WHATSAPP' : 'ЗАПИСАТЬСЯ В WHATSAPP'}</span>
+              <span class="truncate">${isSoldOut ? 'УТОЧНИТЬ МЕСТО В WHATSAPP' : 'ЗАПИСАТЬСЯ В WHATSAPP'}</span>
             </button>
           </article>
         `;
@@ -1113,10 +1726,10 @@
     }
 
     // =========================================================================
-    // РЕЖИМ ОРГАНИЗАТОРА: АВТОРИЗАЦИЯ И CRUD ВЫЕЗДОВ
+    // РОЛЕВАЯ АВТОРИЗАЦИЯ: ВЛАДЕЛЕЦ И ГИДЫ
     // =========================================================================
     window.handleAdminToggle = function() {
-      if (state.isAdmin) {
+      if (state.staffRole) {
         exitAdminMode();
       } else {
         document.getElementById("pin-input").value = "";
@@ -1133,24 +1746,68 @@
 
     window.submitPin = function() {
       const entered = document.getElementById("pin-input").value.trim();
-      if (entered === state.pin) {
-        state.isAdmin = true;
-        closePinModal();
-        document.getElementById("public-view").classList.add("hidden");
-        document.getElementById("admin-view").classList.remove("hidden");
-        document.getElementById("lock-icon-closed").classList.add("hidden");
-        document.getElementById("lock-icon-open").classList.remove("hidden");
-        showToast("Доступ организатора открыт");
-        renderAdminTrips();
-        populatePostTripSelect();
-        renderCanvas();
-      } else {
-        showToast("Неверный код доступа");
+      if (!entered) {
+        showToast("Введите PIN-код");
+        return;
       }
+
+      if (entered === state.ownerPin) {
+        closePinModal();
+        activateStaffSession("owner", null, false);
+        return;
+      }
+
+      const matchedGuide = state.guides.find((g) => String(g.pin) === entered && g.active !== false);
+      if (matchedGuide) {
+        closePinModal();
+        activateStaffSession("guide", matchedGuide, false);
+        return;
+      }
+
+      showToast("Неверный PIN-код владельца или гида");
     };
 
+    function activateStaffSession(role, guideObj, isSilent) {
+      state.staffRole = role;
+      state.currentGuide = guideObj;
+
+      document.getElementById("public-view").classList.add("hidden");
+      document.getElementById("admin-view").classList.remove("hidden");
+      document.getElementById("lock-icon-closed").classList.add("hidden");
+      document.getElementById("lock-icon-open").classList.remove("hidden");
+
+      const tabsGrid = document.getElementById("staff-tabs-grid");
+      const teamTabBtn = document.getElementById("tab-btn-team");
+      const guideCard = document.getElementById("guide-cabinet-card");
+      const guideSelectWrap = document.getElementById("trip-guide-select-wrap");
+
+      if (role === "owner") {
+        document.getElementById("staff-role-banner").textContent = "КАБИНЕТ ВЛАДЕЛЬЦА";
+        tabsGrid.className = "grid grid-cols-3 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
+        teamTabBtn.classList.remove("hidden");
+        guideCard.classList.add("hidden");
+        guideSelectWrap.classList.remove("hidden");
+        document.getElementById("admin-trips-heading").textContent = "ВСЕ ВЫЕЗДЫ КЛУБА";
+        if (!isSilent) showToast("Вход выполнен: Владелец");
+      } else {
+        document.getElementById("staff-role-banner").textContent = `ГИД: ${guideObj.name}`;
+        tabsGrid.className = "grid grid-cols-2 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
+        teamTabBtn.classList.add("hidden");
+        guideCard.classList.remove("hidden");
+        guideSelectWrap.classList.add("hidden");
+        document.getElementById("guide-cabinet-name").textContent = guideObj.name;
+        document.getElementById("guide-cabinet-spec").textContent = guideObj.specialty;
+        document.getElementById("admin-trips-heading").textContent = "МОИ ВЫЕЗДЫ";
+        if (!isSilent) showToast(`Личный кабинет гида: ${guideObj.name}`);
+      }
+
+      switchAdminTab("schedule");
+      renderAll();
+    }
+
     window.exitAdminMode = function() {
-      state.isAdmin = false;
+      state.staffRole = null;
+      state.currentGuide = null;
       document.getElementById("admin-view").classList.add("hidden");
       document.getElementById("public-view").classList.remove("hidden");
       document.getElementById("lock-icon-open").classList.add("hidden");
@@ -1158,33 +1815,57 @@
     };
 
     window.switchAdminTab = function(tabName) {
-      const isSched = tabName === "schedule";
-      document.getElementById("admin-tab-schedule").classList.toggle("active", isSched);
-      document.getElementById("admin-tab-post").classList.toggle("active", !isSched);
+      if (tabName === "team" && state.staffRole !== "owner") return;
 
-      document.getElementById("tab-btn-schedule").className = isSched
-        ? "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
-        : "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition";
+      document.getElementById("admin-tab-schedule").classList.toggle("active", tabName === "schedule");
+      document.getElementById("admin-tab-post").classList.toggle("active", tabName === "post");
+      document.getElementById("admin-tab-team").classList.toggle("active", tabName === "team");
 
-      document.getElementById("tab-btn-post").className = !isSched
-        ? "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase bg-brand-sand text-brand-dark transition"
-        : "py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand/80 transition";
+      const activeCls = "py-2.5 px-1 rounded-lg font-display font-bold text-[11px] tracking-[0.08em] uppercase bg-brand-sand text-brand-dark transition truncate";
+      const idleCls = "py-2.5 px-1 rounded-lg font-display font-bold text-[11px] tracking-[0.08em] uppercase text-brand-sand/80 transition truncate";
 
-      if (!isSched) {
+      document.getElementById("tab-btn-schedule").className = tabName === "schedule" ? activeCls : idleCls;
+      document.getElementById("tab-btn-post").className = tabName === "post" ? activeCls : idleCls;
+      if (state.staffRole === "owner") {
+        document.getElementById("tab-btn-team").className = tabName === "team" ? activeCls : idleCls;
+      }
+
+      if (tabName === "post") {
         populatePostTripSelect();
         renderCanvas();
+      } else if (tabName === "team") {
+        renderOwnerSecurityBox();
+        renderGuidesList();
+        renderUsersDatabase();
       }
     };
 
-    // Сохранение или обновление выезда
+    // =========================================================================
+    // УПРАВЛЕНИЕ ВЫЕЗДАМИ (ВЛАДЕЛЕЦ И ГИД)
+    // =========================================================================
+    function populateTripGuideSelect() {
+      const sel = document.getElementById("trip-guide-id");
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">Команда Adventure Club KZ</option>` +
+        state.guides.map((g) => `<option value="${g.id}">${escapeHtml(g.name)} (${escapeHtml(g.specialty)})</option>`).join("");
+      if (cur) sel.value = cur;
+    }
+
     window.saveTrip = async function(e) {
       e.preventDefault();
       const editId = document.getElementById("edit-trip-id").value;
       const id = editId || "trip-" + Date.now();
 
+      // Если вошёл гид — автоматически привязываем выезд к этому гиду
+      const assignedGuideId = state.staffRole === "guide" && state.currentGuide
+        ? state.currentGuide.id
+        : document.getElementById("trip-guide-id").value;
+
       const tripData = {
         id,
         title: document.getElementById("trip-title").value.trim(),
+        guideId: assignedGuideId,
         location: document.getElementById("trip-location").value.trim(),
         difficulty: document.getElementById("trip-difficulty").value,
         date: document.getElementById("trip-date").value.trim(),
@@ -1200,8 +1881,7 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          const tripDoc = doc(state.db, "artifacts", state.appId, "public", "data", "trips", id);
-          await setDoc(tripDoc, tripData);
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", id), tripData);
           showToast(editId ? "Выезд обновлён в облаке" : "Выезд опубликован в облаке");
         } catch (err) {
           console.error(err);
@@ -1228,6 +1908,7 @@
 
       document.getElementById("edit-trip-id").value = trip.id;
       document.getElementById("trip-title").value = trip.title;
+      document.getElementById("trip-guide-id").value = trip.guideId || "";
       document.getElementById("trip-location").value = trip.location;
       document.getElementById("trip-difficulty").value = trip.difficulty;
       document.getElementById("trip-date").value = trip.date;
@@ -1254,7 +1935,6 @@
       document.getElementById("cancel-edit-btn").classList.add("hidden");
     };
 
-    // Быстрое изменение свободных мест (+/- после записи в WhatsApp)
     window.adjustSpots = async function(id, delta) {
       const trip = state.trips.find((t) => t.id === id);
       if (!trip) return;
@@ -1290,65 +1970,304 @@
       }
     };
 
-    window.updateTeamPin = async function() {
-      const val = document.getElementById("new-pin-input").value.trim();
-      if (val.length < 4) {
-        showToast("Минимум 4 символа для PIN");
+    function renderAdminTrips() {
+      const listEl = document.getElementById("admin-trips-list");
+      let visibleTrips = [...state.trips];
+
+      // Гид видит и управляет своими выездами
+      if (state.staffRole === "guide" && state.currentGuide) {
+        visibleTrips = visibleTrips.filter((t) => t.guideId === state.currentGuide.id);
+      }
+
+      document.getElementById("admin-trips-count").textContent = `${visibleTrips.length} выездов`;
+
+      if (visibleTrips.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-3">У вас пока нет опубликованных выездов</p>`;
         return;
       }
-      state.pin = val;
+
+      listEl.innerHTML = visibleTrips.map((t) => {
+        const g = state.guides.find((item) => item.id === t.guideId);
+        return `
+          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <span class="text-[11px] text-brand-earth">${escapeHtml(t.date)} • ${escapeHtml(t.time)} • ${escapeHtml(t.difficulty)}</span>
+              <span class="text-xs font-semibold text-brand-sand shrink-0">${t.spotsFree}/${t.spotsTotal} мест</span>
+            </div>
+            <div class="font-display font-bold text-xs text-brand-sand mb-1">${escapeHtml(t.title)}</div>
+            <div class="text-[11px] text-brand-earth mb-2">${escapeHtml(t.location)}</div>
+            ${g ? `<div class="text-[10px] text-brand-sand/75 mb-2.5">Гид: ${escapeHtml(g.name)}</div>` : ""}
+
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustSpots('${t.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">-1</button>
+                <button type="button" onclick="adjustSpots('${t.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">+1</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[11px] font-medium text-brand-sand">Изменить</button>
+                <button type="button" onclick="deleteTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-[11px] font-medium text-rose-200">Удалить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // ПАНЕЛЬ ВЛАДЕЛЬЦА: БЕЗОПАСНОСТЬ, УПРАВЛЕНИЕ ГИДАМИ И БАЗА ПОЛЬЗОВАТЕЛЕЙ
+    // =========================================================================
+    function renderOwnerSecurityBox() {
+      const pinEl = document.getElementById("owner-current-pin-display");
+      const tgEl = document.getElementById("owner-tg-id-display");
+      if (pinEl) pinEl.textContent = state.ownerPin;
+      if (tgEl) tgEl.textContent = state.ownerTgId ? `ID ${state.ownerTgId}` : "Не привязан";
+    }
+
+    async function saveOwnerSecurity() {
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "access"), { pin: val });
-          showToast("PIN обновлён для всей команды");
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "security"), {
+            ownerPin: state.ownerPin,
+            ownerTgId: state.ownerTgId
+          });
         } catch (e) {
-          showToast("Ошибка сохранения PIN");
+          console.error(e);
         }
       } else {
         persistLocalFallback();
-        showToast("PIN обновлён локально");
       }
-      document.getElementById("new-pin-input").value = "";
+      renderOwnerSecurityBox();
+    }
+
+    window.updateOwnerPin = async function() {
+      const val = document.getElementById("new-owner-pin-input").value.trim();
+      if (val.length < 4) {
+        showToast("Минимум 4 символа для мастер-PIN");
+        return;
+      }
+      state.ownerPin = val;
+      await saveOwnerSecurity();
+      document.getElementById("new-owner-pin-input").value = "";
+      showToast("Мастер-PIN владельца обновлён");
     };
 
-    function renderAdminTrips() {
-      const listEl = document.getElementById("admin-trips-list");
-      document.getElementById("admin-trips-count").textContent = `${state.trips.length} выездов`;
+    window.bindCurrentTgToOwner = async function() {
+      if (!state.currentUser || !state.currentUser.tgId) {
+        showToast("Откройте через Telegram или нажмите тестовый вход в Профиле");
+        return;
+      }
+      state.ownerTgId = String(state.currentUser.tgId);
+      state.currentUser.role = "owner";
+      await upsertUserInDb(state.currentUser);
+      await saveOwnerSecurity();
+      showToast(`Telegram ID ${state.ownerTgId} привязан к владельцу`);
+    };
 
-      if (state.trips.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-3">Список выездов пуст</p>`;
+    // CRUD Гидов
+    window.saveGuide = async function(e) {
+      e.preventDefault();
+      const editId = document.getElementById("edit-guide-id").value;
+      const id = editId || "guide-" + Date.now();
+      const pinVal = document.getElementById("guide-pin-input").value.trim();
+
+      if (pinVal === state.ownerPin) {
+        showToast("PIN гида не должен совпадать с мастер-PIN владельца");
         return;
       }
 
-      listEl.innerHTML = state.trips.map((t) => `
-        <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
-          <div class="flex items-start justify-between gap-2 mb-1.5">
-            <span class="text-[11px] text-brand-earth">${escapeHtml(t.date)} • ${escapeHtml(t.time)} • ${escapeHtml(t.difficulty)}</span>
-            <span class="text-xs font-semibold text-brand-sand">${t.spotsFree}/${t.spotsTotal} мест</span>
-          </div>
-          <div class="font-display font-bold text-xs text-brand-sand mb-1">${escapeHtml(t.title)}</div>
-          <div class="text-[11px] text-brand-earth mb-3">${escapeHtml(t.location)}</div>
+      const rawUsername = document.getElementById("guide-username-input").value.trim();
+      const guideData = {
+        id,
+        name: document.getElementById("guide-name-input").value.trim(),
+        pin: pinVal,
+        specialty: document.getElementById("guide-spec-input").value.trim(),
+        tgId: document.getElementById("guide-tgid-input").value.trim(),
+        username: rawUsername ? `@${rawUsername.replace(/^@/, "")}` : "",
+        active: true
+      };
 
-          <div class="flex items-center justify-between gap-2">
-            <!-- Быстрые кнопки -1 / +1 место -->
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustSpots('${t.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">-1 место</button>
-              <button type="button" onclick="adjustSpots('${t.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">+1</button>
+      if (state.cloudEnabled && state.db) {
+        try {
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "guides", id), guideData);
+          showToast(editId ? "Профиль гида обновлён" : "Кабинет гида создан");
+        } catch (err) {
+          showToast("Ошибка сохранения гида");
+        }
+      } else {
+        if (editId) {
+          const idx = state.guides.findIndex((g) => g.id === editId);
+          if (idx !== -1) state.guides[idx] = guideData;
+        } else {
+          state.guides.push(guideData);
+        }
+        persistLocalFallback();
+        renderAll();
+        showToast(editId ? "Профиль гида обновлён" : "Кабинет гида создан");
+      }
+
+      // Если указан TG ID, обновляем роль пользователя в базе
+      if (guideData.tgId) {
+        const u = state.users.find((item) => String(item.tgId) === String(guideData.tgId));
+        if (u) {
+          u.role = "guide";
+          await upsertUserInDb(u);
+        }
+      }
+
+      resetGuideForm();
+    };
+
+    window.editGuide = function(id) {
+      const g = state.guides.find((item) => item.id === id);
+      if (!g) return;
+      document.getElementById("edit-guide-id").value = g.id;
+      document.getElementById("guide-name-input").value = g.name;
+      document.getElementById("guide-pin-input").value = g.pin;
+      document.getElementById("guide-spec-input").value = g.specialty;
+      document.getElementById("guide-tgid-input").value = g.tgId || "";
+      document.getElementById("guide-username-input").value = g.username || "";
+
+      document.getElementById("guide-form-heading").textContent = "РЕДАКТИРОВАНИЕ ГИДА";
+      document.getElementById("save-guide-btn").textContent = "СОХРАНИТЬ ГИДА";
+      document.getElementById("cancel-guide-edit-btn").classList.remove("hidden");
+    };
+
+    window.resetGuideForm = function() {
+      document.getElementById("guide-form").reset();
+      document.getElementById("edit-guide-id").value = "";
+      document.getElementById("guide-form-heading").textContent = "ДОБАВИТЬ НОВОГО ГИДА";
+      document.getElementById("save-guide-btn").textContent = "СОЗДАТЬ КАБИНЕТ ГИДА";
+      document.getElementById("cancel-guide-edit-btn").classList.add("hidden");
+    };
+
+    window.deleteGuide = async function(id) {
+      if (state.cloudEnabled && state.db) {
+        try {
+          await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "guides", id));
+          showToast("Гид удалён");
+        } catch (e) {
+          showToast("Ошибка удаления гида");
+        }
+      } else {
+        state.guides = state.guides.filter((g) => g.id !== id);
+        persistLocalFallback();
+        renderAll();
+        showToast("Гид удалён");
+      }
+    };
+
+    function renderGuidesList() {
+      const el = document.getElementById("guides-list");
+      document.getElementById("guides-count-badge").textContent = `${state.guides.length} гидов`;
+
+      if (state.guides.length === 0) {
+        el.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Гиды ещё не добавлены</p>`;
+        return;
+      }
+
+      el.innerHTML = state.guides.map((g) => `
+        <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(g.name)}</div>
+              <div class="text-[11px] text-brand-earth truncate mt-0.5">${escapeHtml(g.specialty)}</div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="editTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[11px] font-medium text-brand-sand">Изменить</button>
-              <button type="button" onclick="deleteTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-[11px] font-medium text-rose-200">Удалить</button>
+            <span class="px-2 py-0.5 rounded bg-brand-card border border-brand-sand/20 font-display font-bold text-[11px] text-brand-sand shrink-0">
+              PIN: ${escapeHtml(g.pin)}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-brand-sand/10">
+            <span class="text-[10px] text-brand-earth truncate">
+              ${g.tgId ? `TG ID: ${escapeHtml(g.tgId)}` : (g.username ? escapeHtml(g.username) : "Вход по PIN")}
+            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Изм.</button>
+              <button type="button" onclick="deleteGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/30 text-[10px] text-rose-200">Удалить</button>
             </div>
           </div>
         </div>
       `).join("");
     }
 
+    // Назначение участника гидом в один клик из базы пользователей
+    window.promoteUserToGuide = function(tgId) {
+      const u = state.users.find((item) => String(item.tgId) === String(tgId));
+      if (!u) return;
+      document.getElementById("edit-guide-id").value = "";
+      document.getElementById("guide-name-input").value = [u.firstName, u.lastName].filter(Boolean).join(" ");
+      document.getElementById("guide-pin-input").value = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("guide-spec-input").value = "Горный гид Adventure Club KZ";
+      document.getElementById("guide-tgid-input").value = String(u.tgId);
+      document.getElementById("guide-username-input").value = u.username || "";
+      document.getElementById("guide-form").scrollIntoView({ behavior: "smooth" });
+      showToast("Данные подставлены в форму гида — нажмите «Создать»");
+    };
+
+    window.renderUsersDatabase = function() {
+      const listEl = document.getElementById("users-db-list");
+      const badgeEl = document.getElementById("users-total-badge");
+      if (!listEl) return;
+
+      badgeEl.textContent = `${state.users.length} чел.`;
+      const q = (document.getElementById("users-search-input")?.value || "").trim().toLowerCase();
+
+      const filtered = state.users.filter((u) => {
+        if (!q) return true;
+        const hay = `${u.firstName} ${u.lastName} ${u.username} ${u.tgId} ${u.phone}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-4">Пользователи не найдены</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((u) => {
+        const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ") || "Без имени";
+        const cleanUser = (u.username || "").replace(/^@/, "");
+        const roleLabel = u.role === "owner" ? "Владелец" : (u.role === "guide" ? "Гид" : "Участник");
+
+        return `
+          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(fullName)}</div>
+                <div class="text-[11px] text-brand-earth truncate">
+                  ${u.username ? escapeHtml(u.username) + " • " : ""}ID: ${escapeHtml(u.tgId)}
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-brand-card border border-brand-sand/15 text-[10px] text-brand-sand shrink-0">
+                ${roleLabel}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-brand-earth mt-2">
+              <span>Уровень: <strong class="text-brand-sand/90">${escapeHtml(u.level || "Новичок")}</strong></span>
+              <span>Кликов WA: <strong class="text-brand-sand/90">${u.clicksCount || 0}</strong></span>
+              ${u.phone ? `<span>Тел: <strong class="text-brand-sand/90">${escapeHtml(u.phone)}</strong></span>` : ""}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-brand-sand/10">
+              ${cleanUser
+                ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-brand-olive/70 border border-brand-sand/20 text-[10px] font-medium text-brand-sand">Написать в ТГ</a>`
+                : `<span class="text-[10px] text-brand-earth">Нет @username</span>`
+              }
+              ${u.role === "participant"
+                ? `<button type="button" onclick="promoteUserToGuide('${u.tgId}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Сделать гидом</button>`
+                : ""
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
     // =========================================================================
     // ГЕНЕРАТОР ПОСТОВ IG / TG ПО БРЕНДБУКУ 2026 (HTML5 CANVAS)
     // =========================================================================
     function populatePostTripSelect() {
       const select = document.getElementById("post-trip-select");
+      if (!select) return;
       const currentVal = select.value;
       select.innerHTML = `<option value="">Выберите маршрут из расписания...</option>` +
         state.trips.map((t) => `<option value="${t.id}">${escapeHtml(t.date)} — ${escapeHtml(t.title)}</option>`).join("");
@@ -1363,6 +2282,8 @@
         return;
       }
 
+      const guide = state.guides.find((g) => g.id === trip.guideId);
+
       document.getElementById("canvas-headline").value = trip.title.toUpperCase();
       document.getElementById("canvas-subtitle").value =
         `${trip.date} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
@@ -1371,12 +2292,13 @@
         `${trip.title}`,
         `Дата: ${trip.date}, старт в ${trip.time}`,
         `Сбор: ${trip.location}`,
+        guide ? `Гид маршрута: ${guide.name}` : null,
         `Сложность: ${trip.difficulty} • Взнос: ${trip.price}`,
         ``,
         `${trip.description}`,
         ``,
         `Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}. Запись в WhatsApp: +7 705 412 7588`
-      ].join("\n");
+      ].filter((line) => line !== null).join("\n");
 
       renderCanvas();
       showToast("Текст и данные маршрута подставлены");
@@ -1731,9 +2653,15 @@
 
     function renderAll() {
       renderPublicTrips();
-      if (state.isAdmin) {
+      populateTripGuideSelect();
+      if (state.staffRole) {
         renderAdminTrips();
         populatePostTripSelect();
+        if (state.staffRole === "owner") {
+          renderOwnerSecurityBox();
+          renderGuidesList();
+          renderUsersDatabase();
+        }
       }
     }
 
