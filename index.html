@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ADVENTURE CLUB KZ — Расписание и Посты</title>
+  <title>ADVENTURE CLUB KZ — Mini App</title>
 
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -153,7 +153,7 @@
 
   <!-- Тост-уведомления (без alert/confirm) -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 w-[92%] max-w-md">
-    <div id="toast-box" class="bg-brand-olive text-brand-sand border border-brand-sand/30 px-4 py-3 rounded-xl shadow-xl text-xs font-medium text-center">
+    <div id="toast-box" data-i18n="toast_default" class="bg-brand-olive text-brand-sand border border-brand-sand/30 px-4 py-3 rounded-xl shadow-xl text-xs font-medium text-center">
       Уведомление
     </div>
   </div>
@@ -167,7 +167,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          <h2 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand truncate">
+          <h2 data-i18n="pin_modal_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand truncate">
             ВХОД В КАБИНЕТ
           </h2>
         </div>
@@ -176,7 +176,7 @@
         </button>
       </div>
 
-      <p class="text-xs text-brand-earth leading-relaxed mb-4">
+      <p data-i18n-html="pin_modal_desc" class="text-xs text-brand-earth leading-relaxed mb-4">
         Введите PIN владельца (по умолчанию <span class="text-brand-sand font-semibold">2026</span>) или личный PIN гида.
       </p>
 
@@ -192,6 +192,7 @@
 
       <button
         type="button"
+        data-i18n="pin_submit_btn"
         onclick="submitPin()"
         class="w-full bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase py-3.5 rounded-xl active:scale-[0.99] transition"
       >
@@ -203,17 +204,17 @@
   <!-- Модальное окно «ПРЕДПРОСМОТР И СОХРАНЕНИЕ» для готового PNG -->
   <div id="preview-modal" class="fixed inset-0 z-50 hidden flex-col bg-black/95 p-4">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-brand-sand/15">
-      <span class="font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand truncate">
+      <span data-i18n="preview_modal_title" class="font-display font-bold text-xs tracking-[0.12em] uppercase text-brand-sand truncate">
         ПРЕДПРОСМОТР И СОХРАНЕНИЕ (PNG)
       </span>
       <button type="button" onclick="closePreviewModal()" class="shrink-0 px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-xs font-medium text-brand-sand">
-        Закрыть ✕
+        <span data-i18n="close_btn">Закрыть</span> ✕
       </button>
     </div>
 
     <div class="flex-1 flex flex-col items-center justify-center overflow-y-auto py-4">
-      <img id="modal-png-img" src="" alt="Готовый макет поста" class="max-h-[65vh] w-auto max-w-full rounded-xl border border-brand-sand/20 object-contain" />
-      <p class="text-xs text-brand-earth text-center mt-3 max-w-xs leading-relaxed">
+      <img id="modal-png-img" src="" data-i18n-alt="preview_img_alt" alt="Готовый макет поста" class="max-h-[65vh] w-auto max-w-full rounded-xl border border-brand-sand/20 object-contain" />
+      <p data-i18n="preview_hint" class="text-xs text-brand-earth text-center mt-3 max-w-xs leading-relaxed">
         Нажмите «СКАЧАТЬ PNG» ниже или удерживайте палец на изображении, чтобы сохранить в Фото.
       </p>
     </div>
@@ -221,6 +222,7 @@
     <div class="pt-2">
       <button
         type="button"
+        data-i18n="download_png_cta"
         onclick="triggerPngDownload()"
         class="w-full bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase py-4 rounded-xl active:scale-[0.99]"
       >
@@ -232,41 +234,70 @@
   <!-- Основной контейнер приложения -->
   <div class="w-full max-w-lg mx-auto min-h-screen flex flex-col pb-12 overflow-x-hidden">
 
-    <!-- Шапка: логотип Brandbook 2026 + статус синхронизации + кнопка кабинета -->
-    <header class="sticky top-0 z-30 w-full bg-brand-dark/95 backdrop-blur-md border-b border-brand-sand/15 px-3.5 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <!-- Шапка: логотип Brandbook 2026 + переключатель языка (RU/EN/KK) + статус синхронизации + кнопка кабинета -->
+    <header class="sticky top-0 z-30 w-full bg-brand-dark/95 backdrop-blur-md border-b border-brand-sand/15 px-3 py-2.5 flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-2 min-w-0">
         <!-- Лаконичный горный силуэт в форме «А» с извилистой тропой (без теней и обводок) -->
-        <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ADVENTURE CLUB KZ">
+        <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ADVENTURE CLUB KZ">
           <path d="M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z" fill="#D8CDBE"/>
           <path d="M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z" fill="#D8CDBE"/>
         </svg>
         <div class="min-w-0">
-          <div class="font-display font-extrabold text-xs sm:text-sm tracking-[0.18em] text-brand-sand leading-none truncate">
+          <div class="font-display font-extrabold text-[11px] sm:text-sm tracking-[0.16em] text-brand-sand leading-none truncate">
             ADVENTURE
           </div>
-          <div class="font-display font-semibold text-[9px] sm:text-[10px] tracking-[0.28em] text-brand-earth mt-1 leading-none truncate">
+          <div class="font-display font-semibold text-[8px] sm:text-[10px] tracking-[0.24em] text-brand-earth mt-1 leading-none truncate">
             CLUB KZ
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Переключатель языка: Русский (RU), Английский (EN), Казахский (KK) -->
+        <div class="flex items-center bg-brand-card border border-brand-sand/20 rounded-full p-0.5 shrink-0" role="group" aria-label="Language switcher">
+          <button
+            type="button"
+            data-lang="ru"
+            onclick="setLanguage('ru')"
+            class="lang-btn px-1.5 sm:px-2 py-1 rounded-full font-display font-bold text-[9px] sm:text-[10px] tracking-[0.04em] bg-brand-sand text-brand-dark transition"
+          >
+            RU
+          </button>
+          <button
+            type="button"
+            data-lang="en"
+            onclick="setLanguage('en')"
+            class="lang-btn px-1.5 sm:px-2 py-1 rounded-full font-display font-bold text-[9px] sm:text-[10px] tracking-[0.04em] text-brand-sand/80 hover:text-brand-sand transition"
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            data-lang="kk"
+            onclick="setLanguage('kk')"
+            class="lang-btn px-1.5 sm:px-2 py-1 rounded-full font-display font-bold text-[9px] sm:text-[10px] tracking-[0.04em] text-brand-sand/80 hover:text-brand-sand transition"
+          >
+            ҚАЗ
+          </button>
+        </div>
+
         <button
           type="button"
           id="sync-badge"
           onclick="toggleDiagnosticsPanel(true)"
-          class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-card border border-brand-sand/15 text-[10px] text-brand-earth shrink-0 active:scale-[0.98]"
+          class="flex items-center gap-1 px-2 py-1 rounded-full bg-brand-card border border-brand-sand/15 text-[9px] sm:text-[10px] text-brand-earth shrink-0 active:scale-[0.98]"
         >
           <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span id="sync-label">Синхр...</span>
+          <span id="sync-label" data-i18n="sync_syncing">Синхр...</span>
         </button>
 
         <button
           id="admin-lock-btn"
           type="button"
           onclick="handleAdminToggle()"
+          data-i18n-title="cabinet_title"
           title="Кабинет"
-          class="w-9 h-9 shrink-0 rounded-full bg-brand-card border border-brand-sand/20 flex items-center justify-center text-brand-sand hover:border-brand-sand/50 transition"
+          class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-brand-card border border-brand-sand/20 flex items-center justify-center text-brand-sand hover:border-brand-sand/50 transition"
         >
           <svg id="lock-icon-closed" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -288,6 +319,7 @@
         <button
           id="pub-tab-btn-schedule"
           type="button"
+          data-i18n="pub_tab_schedule"
           onclick="switchPublicTab('schedule')"
           class="py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition truncate"
         >
@@ -296,6 +328,7 @@
         <button
           id="pub-tab-btn-profile"
           type="button"
+          data-i18n="pub_tab_profile"
           onclick="switchPublicTab('profile')"
           class="py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition truncate"
         >
@@ -306,26 +339,26 @@
       <!-- 1. РАСПИСАНИЕ ВЫЕЗДОВ -->
       <div id="pub-tab-schedule" class="tab-panel active">
         <div class="mb-4">
-          <p class="font-display font-semibold text-[10px] tracking-[0.2em] uppercase text-brand-earth mb-1">
+          <p data-i18n="brand_tagline" class="font-display font-semibold text-[10px] tracking-[0.2em] uppercase text-brand-earth mb-1">
             ПРИРОДА • ЛЮДИ • МАРШРУТЫ
           </p>
-          <h1 class="font-display font-extrabold text-xl tracking-[0.05em] uppercase text-brand-sand">
+          <h1 data-i18n="upcoming_trips_title" class="font-display font-extrabold text-xl tracking-[0.05em] uppercase text-brand-sand">
             БЛИЖАЙШИЕ ВЫЕЗДЫ
           </h1>
-          <p class="text-xs text-brand-earth mt-1 leading-relaxed">
+          <p data-i18n="upcoming_trips_sub" class="text-xs text-brand-earth mt-1 leading-relaxed">
             Выберите формат выезда и запишитесь напрямую в WhatsApp.
           </p>
         </div>
 
         <!-- Фильтры по типу выезда: Все, Поход, Скалы -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4">
-          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition">
+          <button type="button" data-filter="all" data-i18n="filter_all" onclick="setFilter('all')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition">
             Все
           </button>
-          <button type="button" data-filter="Поход" onclick="setFilter('Поход')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition">
+          <button type="button" data-filter="Поход" data-i18n="cat_hike" onclick="setFilter('Поход')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition">
             Поход
           </button>
-          <button type="button" data-filter="Скалы" onclick="setFilter('Скалы')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition">
+          <button type="button" data-filter="Скалы" data-i18n="cat_climb" onclick="setFilter('Скалы')" class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition">
             Скалы
           </button>
         </div>
@@ -344,31 +377,31 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="user-display-name" class="font-display font-bold text-base text-brand-sand truncate">
+                <h2 id="user-display-name" data-i18n="guest_name" class="font-display font-bold text-base text-brand-sand truncate">
                   Гость Adventure Club
                 </h2>
-                <span id="user-role-badge" class="px-2 py-0.5 rounded-md bg-brand-dark border border-brand-sand/15 text-[10px] font-display font-semibold uppercase text-brand-earth">
+                <span id="user-role-badge" data-i18n="role_participant" class="px-2 py-0.5 rounded-md bg-brand-dark border border-brand-sand/15 text-[10px] font-display font-semibold uppercase text-brand-earth">
                   Участник
                 </span>
               </div>
-              <p id="user-tg-meta" class="text-xs text-brand-earth mt-0.5 truncate">
+              <p id="user-tg-meta" data-i18n="tg_id_unknown" class="text-xs text-brand-earth mt-0.5 truncate">
                 Telegram ID не определён (браузер)
               </p>
             </div>
           </div>
 
           <div id="browser-demo-login-box" class="hidden bg-brand-input border border-brand-sand/15 rounded-xl p-3 mb-4">
-            <p class="text-xs text-brand-earth mb-2.5 leading-relaxed">
+            <p data-i18n="demo_login_hint" class="text-xs text-brand-earth mb-2.5 leading-relaxed">
               Открыто вне Telegram. Для проверки базы пользователей и заявок нажмите тестовый вход:
             </p>
-            <button type="button" onclick="simulateTelegramUser()" class="w-full py-2.5 px-3 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/25 font-display font-bold text-[11px] tracking-[0.1em] uppercase">
+            <button type="button" data-i18n="demo_login_btn" onclick="simulateTelegramUser()" class="w-full py-2.5 px-3 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/25 font-display font-bold text-[11px] tracking-[0.1em] uppercase">
               ТЕСТОВЫЙ ВХОД В ТГ
             </button>
           </div>
 
           <form onsubmit="saveUserProfileExtras(event)" class="space-y-3 pt-3 border-t border-brand-sand/10">
             <div>
-              <label class="block text-xs text-brand-sand/80 mb-1">Телефон для WhatsApp</label>
+              <label data-i18n="phone_label" class="block text-xs text-brand-sand/80 mb-1">Телефон для WhatsApp</label>
               <input
                 id="profile-phone-input"
                 type="tel"
@@ -378,28 +411,28 @@
             </div>
 
             <div>
-              <label class="block text-xs text-brand-sand/80 mb-1">Уровень подготовки</label>
+              <label data-i18n="level_label" class="block text-xs text-brand-sand/80 mb-1">Уровень подготовки</label>
               <select
                 id="profile-level-select"
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
               >
-                <option value="Новичок">Новичок</option>
-                <option value="Средний">Средний</option>
-                <option value="Сложный">Сложный</option>
+                <option value="Новичок" data-i18n="lvl_beginner">Новичок</option>
+                <option value="Средний" data-i18n="lvl_intermediate">Средний</option>
+                <option value="Сложный" data-i18n="lvl_advanced">Сложный</option>
               </select>
             </div>
 
-            <button type="submit" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+            <button type="submit" data-i18n="save_profile_btn" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
               СОХРАНИТЬ ПРОФИЛЬ
             </button>
           </form>
         </div>
 
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
-          <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand mb-2.5">
+          <h3 data-i18n="my_bookings_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand mb-2.5">
             МОИ ЗАЯВКИ
           </h3>
-          <div id="user-bookings-list" class="space-y-2 text-xs text-brand-earth">
+          <div id="user-bookings-list" data-i18n="no_bookings_yet" class="space-y-2 text-xs text-brand-earth">
             Заявок пока нет.
           </div>
         </div>
@@ -410,13 +443,14 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="diag-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="diag-summary" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
+            <span id="diag-summary" data-i18n="diag_loading_modules" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
               САМОПРОВЕРКА: ЗАГРУЗКА МОДУЛЕЙ...
             </span>
           </div>
           <button
             id="diag-toggle-btn"
             type="button"
+            data-i18n="diag_report_btn"
             onclick="toggleDiagnosticsPanel()"
             class="shrink-0 px-3 py-1.5 rounded-lg bg-brand-input border border-brand-sand/25 text-[11px] font-semibold text-brand-sand active:scale-[0.98]"
           >
@@ -426,14 +460,14 @@
 
         <div id="diag-details-panel" class="hidden mt-3 pt-3 border-t border-brand-sand/15 space-y-3 text-[11px]">
           <div id="diag-checks-list" class="space-y-1.5 font-mono">
-            <div class="text-brand-earth">Инициализация диагностики...</div>
+            <div data-i18n="diag_init" class="text-brand-earth">Инициализация диагностики...</div>
           </div>
 
           <div id="diag-sync-box" class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-1.5">
-            <div class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand">
-              ДИАГНОСТИКА СИНХРОНИЗАЦИИ FIREBASE / FIRESTORE
+            <div data-i18n="diag_rtdb_header" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand">
+              ДИАГНОСТИКА СИНХРОНИЗАЦИИ REALTIME DATABASE
             </div>
-            <div id="diag-sync-content" class="text-[11px] text-brand-earth leading-relaxed break-words">
+            <div id="diag-sync-content" data-i18n="diag_waiting_sdk" class="text-[11px] text-brand-earth leading-relaxed break-words">
               Ожидание ответа от модульного скрипта Firebase SDK...
             </div>
           </div>
@@ -441,6 +475,7 @@
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button
               type="button"
+              data-i18n="diag_recheck_btn"
               onclick="recheckCloudSync()"
               class="py-2.5 px-2.5 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.08em] uppercase active:scale-[0.98]"
             >
@@ -448,6 +483,7 @@
             </button>
             <button
               type="button"
+              data-i18n="diag_copy_log_btn"
               onclick="copyDiagnosticReport()"
               class="py-2.5 px-2.5 rounded-xl bg-brand-input text-brand-sand border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.08em] uppercase active:scale-[0.98]"
             >
@@ -461,7 +497,7 @@
         <p class="font-display font-bold text-[11px] tracking-[0.2em] uppercase text-brand-earth">
           ADVENTURE CLUB KZ
         </p>
-        <p class="text-[11px] text-brand-earth/70 mt-1">
+        <p data-i18n="footer_sub" class="text-[11px] text-brand-earth/70 mt-1">
           Больше, чем путешествия. Казахстан.
         </p>
       </footer>
@@ -474,11 +510,11 @@
       <div class="flex items-center justify-between gap-2 bg-brand-olive/40 border border-brand-sand/15 rounded-xl px-3.5 py-2.5 mb-4">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="staff-role-banner" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
+          <span id="staff-role-banner" data-i18n="owner_cabinet_banner" class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand truncate">
             КАБИНЕТ ВЛАДЕЛЬЦА
           </span>
         </div>
-        <button type="button" onclick="exitAdminMode()" class="shrink-0 text-xs font-medium text-brand-sand underline underline-offset-4">
+        <button type="button" data-i18n="back_to_schedule" onclick="exitAdminMode()" class="shrink-0 text-xs font-medium text-brand-sand underline underline-offset-4">
           В расписание
         </button>
       </div>
@@ -488,6 +524,7 @@
         <button
           id="tab-btn-schedule"
           type="button"
+          data-i18n="adm_tab_trips"
           onclick="switchAdminTab('schedule')"
           class="py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase bg-brand-sand text-brand-dark transition truncate"
         >
@@ -496,6 +533,7 @@
         <button
           id="tab-btn-post"
           type="button"
+          data-i18n="adm_tab_post"
           onclick="switchAdminTab('post')"
           class="py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase text-brand-sand/80 transition truncate"
         >
@@ -504,6 +542,7 @@
         <button
           id="tab-btn-team"
           type="button"
+          data-i18n="adm_tab_team"
           onclick="switchAdminTab('team')"
           class="py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase text-brand-sand/80 transition truncate"
         >
@@ -517,10 +556,10 @@
         <div class="bg-brand-card border border-brand-sand/20 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="min-w-0">
-              <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
+              <p data-i18n="after_wa_sub" class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
                 ПОСЛЕ ПЕРЕХОДА В WHATSAPP
               </p>
-              <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5 truncate">
+              <h3 data-i18n="pending_bookings_title" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5 truncate">
                 ЗАЯВКИ НА ПОДТВЕРЖДЕНИЕ
               </h3>
             </div>
@@ -529,16 +568,16 @@
             </span>
           </div>
           <div id="pending-bookings-list" class="space-y-2.5">
-            <p class="text-xs text-brand-earth text-center py-2">Ожидающих заявок нет</p>
+            <p data-i18n="no_pending_bookings" class="text-xs text-brand-earth text-center py-2">Ожидающих заявок нет</p>
           </div>
         </div>
 
         <!-- Форма выезда -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
-          <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth mb-1">
+          <p data-i18n="schedule_kicker" class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth mb-1">
             РАСПИСАНИЕ
           </p>
-          <h2 id="form-heading" class="font-display font-extrabold text-base tracking-[0.05em] uppercase text-brand-sand mb-4">
+          <h2 id="form-heading" data-i18n="new_trip_heading" class="font-display font-extrabold text-base tracking-[0.05em] uppercase text-brand-sand mb-4">
             НОВЫЙ ВЫЕЗД
           </h2>
 
@@ -548,11 +587,12 @@
 
             <!-- Выбор типа выезда: Поход или Скалы -->
             <div>
-              <label class="block text-xs text-brand-sand/80 mb-1.5">Тип выезда *</label>
+              <label data-i18n="trip_type_label" class="block text-xs text-brand-sand/80 mb-1.5">Тип выезда *</label>
               <div class="grid grid-cols-2 gap-2 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
                 <button
                   type="button"
                   data-cat="Поход"
+                  data-i18n="cat_hike_upper"
                   onclick="setTripCategory('Поход')"
                   class="cat-btn py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.08em] uppercase bg-brand-sand text-brand-dark transition truncate"
                 >
@@ -561,6 +601,7 @@
                 <button
                   type="button"
                   data-cat="Скалы"
+                  data-i18n="cat_climb_upper"
                   onclick="setTripCategory('Скалы')"
                   class="cat-btn py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.08em] uppercase text-brand-sand/80 transition truncate"
                 >
@@ -570,46 +611,48 @@
             </div>
 
             <div>
-              <label class="block text-xs text-brand-sand/80 mb-1">Название маршрута *</label>
+              <label data-i18n="route_title_label" class="block text-xs text-brand-sand/80 mb-1">Название маршрута *</label>
               <input
                 id="trip-title"
                 type="text"
                 required
+                data-i18n-placeholder="route_title_ph"
                 placeholder="Например: Ледник Туюксу"
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
               />
             </div>
 
             <div id="trip-guide-select-wrap">
-              <label class="block text-xs text-brand-sand/80 mb-1">Гид выезда</label>
+              <label data-i18n="trip_guide_label" class="block text-xs text-brand-sand/80 mb-1">Гид выезда</label>
               <select
                 id="trip-guide-id"
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
               >
-                <option value="">Команда Adventure Club KZ</option>
+                <option value="" data-i18n="team_default_option">Команда Adventure Club KZ</option>
               </select>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs text-brand-sand/80 mb-1">Локация / Сбор *</label>
+                <label data-i18n="location_label" class="block text-xs text-brand-sand/80 mb-1">Локация / Сбор *</label>
                 <input
                   id="trip-location"
                   type="text"
                   required
+                  data-i18n-placeholder="location_ph"
                   placeholder="Медеу / Чимбулак"
                   class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
                 />
               </div>
               <div>
-                <label class="block text-xs text-brand-sand/80 mb-1">Сложность</label>
+                <label data-i18n="difficulty_label" class="block text-xs text-brand-sand/80 mb-1">Сложность</label>
                 <select
                   id="trip-difficulty"
                   class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 >
-                  <option value="Новичок">Новичок</option>
-                  <option value="Средний" selected>Средний</option>
-                  <option value="Сложный">Сложный</option>
+                  <option value="Новичок" data-i18n="lvl_beginner">Новичок</option>
+                  <option value="Средний" data-i18n="lvl_intermediate" selected>Средний</option>
+                  <option value="Сложный" data-i18n="lvl_advanced">Сложный</option>
                 </select>
               </div>
             </div>
@@ -617,7 +660,7 @@
             <!-- Системный календарь (date) и крутилка времени (time) для iOS / Android -->
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs text-brand-sand/80 mb-1">Дата выезда *</label>
+                <label data-i18n="trip_date_label" class="block text-xs text-brand-sand/80 mb-1">Дата выезда *</label>
                 <input
                   id="trip-date"
                   type="date"
@@ -626,7 +669,7 @@
                 />
               </div>
               <div>
-                <label class="block text-xs text-brand-sand/80 mb-1">Время старта *</label>
+                <label data-i18n="trip_time_label" class="block text-xs text-brand-sand/80 mb-1">Время старта *</label>
                 <input
                   id="trip-time"
                   type="time"
@@ -639,7 +682,7 @@
 
             <div class="grid grid-cols-3 gap-2">
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Свободно</label>
+                <label data-i18n="spots_free_label" class="block text-[11px] text-brand-sand/80 mb-1">Свободно</label>
                 <input
                   id="trip-spots-free"
                   type="number"
@@ -651,7 +694,7 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Лимит</label>
+                <label data-i18n="spots_total_label" class="block text-[11px] text-brand-sand/80 mb-1">Лимит</label>
                 <input
                   id="trip-spots-total"
                   type="number"
@@ -663,7 +706,7 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Взнос (₸)</label>
+                <label data-i18n="price_label" class="block text-[11px] text-brand-sand/80 mb-1">Взнос (₸)</label>
                 <input
                   id="trip-price"
                   type="text"
@@ -675,11 +718,12 @@
             </div>
 
             <div>
-              <label class="block text-xs text-brand-sand/80 mb-1">Описание *</label>
+              <label data-i18n="desc_label" class="block text-xs text-brand-sand/80 mb-1">Описание *</label>
               <textarea
                 id="trip-desc"
                 rows="3"
                 required
+                data-i18n-placeholder="desc_ph"
                 placeholder="Набор высоты, дистанция, снаряжение..."
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
               ></textarea>
@@ -689,6 +733,7 @@
               <button
                 type="submit"
                 id="save-trip-btn"
+                data-i18n="publish_trip_btn"
                 class="flex-1 bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.12em] uppercase py-3.5 rounded-xl active:scale-[0.99] transition"
               >
                 ОПУБЛИКОВАТЬ ВЫЕЗД
@@ -696,6 +741,7 @@
               <button
                 type="button"
                 id="cancel-edit-btn"
+                data-i18n="cancel_btn"
                 onclick="resetTripForm()"
                 class="hidden px-4 bg-brand-input border border-brand-sand/20 text-brand-sand text-xs font-medium rounded-xl"
               >
@@ -708,10 +754,10 @@
         <!-- Список активных выездов с быстрыми кнопками −1 место / +1 -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 id="admin-trips-heading" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
+            <h3 id="admin-trips-heading" data-i18n="active_trips_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
               АКТИВНЫЕ ВЫЕЗДЫ
             </h3>
-            <span id="admin-trips-count" class="text-xs text-brand-earth">0 выездов</span>
+            <span id="admin-trips-count" class="text-xs text-brand-earth">0</span>
           </div>
           <div id="admin-trips-list" class="space-y-3"></div>
         </div>
@@ -723,7 +769,7 @@
         <!-- Формат + Кнопки загрузки фото/файла/сброса и скачивания PNG -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
+            <span data-i18n="post_format_label" class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
               ФОРМАТ ПУБЛИКАЦИИ
             </span>
             <span id="canvas-size-badge" class="text-[11px] font-medium text-brand-sand bg-brand-input px-2.5 py-0.5 rounded-md border border-brand-sand/15 shrink-0">
@@ -734,19 +780,19 @@
           <div class="grid grid-cols-4 gap-1.5 mb-3.5">
             <button type="button" data-fmt="ig45" onclick="setCanvasFormat('ig45')" class="fmt-btn py-2 px-1 rounded-xl bg-brand-sand text-brand-dark text-center border border-brand-sand">
               <div class="font-display font-bold text-[10px] sm:text-[11px] truncate">IG 4:5</div>
-              <div class="text-[9px] opacity-80 truncate">Пост</div>
+              <div data-i18n="fmt_post" class="text-[9px] opacity-80 truncate">Пост</div>
             </button>
             <button type="button" data-fmt="ig11" onclick="setCanvasFormat('ig11')" class="fmt-btn py-2 px-1 rounded-xl bg-brand-input text-brand-sand text-center border border-brand-sand/15">
               <div class="font-display font-bold text-[10px] sm:text-[11px] truncate">IG 1:1</div>
-              <div class="text-[9px] text-brand-earth truncate">Квадрат</div>
+              <div data-i18n="fmt_square" class="text-[9px] text-brand-earth truncate">Квадрат</div>
             </button>
             <button type="button" data-fmt="ig916" onclick="setCanvasFormat('ig916')" class="fmt-btn py-2 px-1 rounded-xl bg-brand-input text-brand-sand text-center border border-brand-sand/15">
               <div class="font-display font-bold text-[10px] sm:text-[11px] truncate">IG 9:16</div>
-              <div class="text-[9px] text-brand-earth truncate">Сторис</div>
+              <div data-i18n="fmt_story" class="text-[9px] text-brand-earth truncate">Сторис</div>
             </button>
             <button type="button" data-fmt="tg" onclick="setCanvasFormat('tg')" class="fmt-btn py-2 px-1 rounded-xl bg-brand-input text-brand-sand text-center border border-brand-sand/15">
               <div class="font-display font-bold text-[10px] sm:text-[11px] truncate">TG 16:10</div>
-              <div class="text-[9px] text-brand-earth truncate">Пост</div>
+              <div data-i18n="fmt_post" class="text-[9px] text-brand-earth truncate">Пост</div>
             </button>
           </div>
 
@@ -763,7 +809,7 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span class="truncate">ЗАГРУЗИТЬ ФОТО</span>
+              <span data-i18n="upload_photo_btn" class="truncate">ЗАГРУЗИТЬ ФОТО</span>
             </button>
 
             <button
@@ -776,13 +822,14 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span class="truncate">СКАЧАТЬ PNG</span>
+              <span data-i18n="download_png_btn" class="truncate">СКАЧАТЬ PNG</span>
             </button>
           </div>
 
           <div class="flex items-center justify-between gap-2 mt-2.5">
             <button
               type="button"
+              data-i18n="choose_file_link"
               onclick="openGalleryPicker('image/jpeg,image/png,image/webp')"
               class="text-[11px] text-brand-earth underline"
             >
@@ -791,6 +838,7 @@
             <button
               id="reset-photo-btn"
               type="button"
+              data-i18n="reset_photo_link"
               onclick="resetUploadedPhoto()"
               class="hidden text-[11px] text-rose-300 underline"
             >
@@ -799,7 +847,7 @@
           </div>
 
           <!-- Видимый статус загрузки фото и возможных ошибок WebView -->
-          <div id="photo-upload-status" class="mt-2 text-[11px] text-brand-earth leading-snug break-words">
+          <div id="photo-upload-status" data-i18n="photo_status_idle" class="mt-2 text-[11px] text-brand-earth leading-snug break-words">
             Нажмите «ЗАГРУЗИТЬ ФОТО», чтобы открыть медиатеку или файлы.
           </div>
         </div>
@@ -807,11 +855,12 @@
         <!-- Живой предпросмотр макета перед скачиванием -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-sand truncate">
+            <span data-i18n="live_preview_title" class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-sand truncate">
               ЖИВОЙ ПРЕДПРОСМОТР МАКЕТА
             </span>
             <button
               type="button"
+              data-i18n="fullscreen_btn"
               onclick="openPreviewModal()"
               class="shrink-0 px-2.5 py-1 rounded-lg bg-brand-input border border-brand-sand/20 text-[11px] font-medium text-brand-sand"
             >
@@ -822,11 +871,12 @@
           <canvas id="post-canvas"></canvas>
 
           <div class="flex items-center justify-between gap-2 mt-3">
-            <span class="text-[11px] text-brand-earth truncate">
+            <span data-i18n="check_before_save" class="text-[11px] text-brand-earth truncate">
               Проверьте фото, текст и логотип перед сохранением.
             </span>
             <button
               type="button"
+              data-i18n="preview_btn"
               onclick="openPreviewModal()"
               class="shrink-0 px-3 py-2 rounded-xl bg-brand-olive text-brand-sand border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.08em] uppercase"
             >
@@ -842,26 +892,26 @@
               <p class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
                 ТИПОГРАФИКА BRANDBOOK 2026
               </p>
-              <h3 class="font-display font-bold text-sm uppercase text-brand-sand">
+              <h3 data-i18n="text_over_photo_title" class="font-display font-bold text-sm uppercase text-brand-sand">
                 ТЕКСТ ПОВЕРХ ФОТО
               </h3>
             </div>
-            <button type="button" onclick="clearOverlayText()" class="shrink-0 text-xs text-brand-earth underline">
+            <button type="button" data-i18n="clear_btn" onclick="clearOverlayText()" class="shrink-0 text-xs text-brand-earth underline">
               Очистить
             </button>
           </div>
 
           <div class="flex items-center gap-2 w-full">
             <select id="post-trip-select" onchange="fillFromSelectedTrip()" class="flex-1 w-full min-w-0 bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-xs text-brand-sand focus:outline-none">
-              <option value="">Выберите маршрут из расписания...</option>
+              <option value="" data-i18n="select_route_option">Выберите маршрут из расписания...</option>
             </select>
-            <button type="button" onclick="fillFromSelectedTrip()" class="shrink-0 px-3 py-2.5 rounded-xl bg-brand-olive text-brand-sand font-display font-bold text-[10px] tracking-[0.08em] uppercase border border-brand-sand/20">
+            <button type="button" data-i18n="fill_btn" onclick="fillFromSelectedTrip()" class="shrink-0 px-3 py-2.5 rounded-xl bg-brand-olive text-brand-sand font-display font-bold text-[10px] tracking-[0.08em] uppercase border border-brand-sand/20">
               ЗАПОЛНИТЬ
             </button>
           </div>
 
           <div>
-            <label class="block text-[11px] text-brand-earth mb-1">Заголовок (Montserrat)</label>
+            <label data-i18n="headline_label" class="block text-[11px] text-brand-earth mb-1">Заголовок (Montserrat)</label>
             <input
               id="canvas-headline"
               type="text"
@@ -872,7 +922,7 @@
           </div>
 
           <div>
-            <label class="block text-[11px] text-brand-earth mb-1">Подпись (Inter)</label>
+            <label data-i18n="subtitle_label" class="block text-[11px] text-brand-earth mb-1">Подпись (Inter)</label>
             <textarea
               id="canvas-subtitle"
               rows="2"
@@ -883,36 +933,36 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] text-brand-earth mb-1">Положение</label>
+              <label data-i18n="pos_label" class="block text-[11px] text-brand-earth mb-1">Положение</label>
               <div class="grid grid-cols-3 gap-1 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
-                <button type="button" data-pos="bottom" onclick="setTextPos('bottom')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Снизу</button>
-                <button type="button" data-pos="center" onclick="setTextPos('center')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Центр</button>
-                <button type="button" data-pos="top" onclick="setTextPos('top')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Сверху</button>
+                <button type="button" data-pos="bottom" data-i18n="pos_bottom" onclick="setTextPos('bottom')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Снизу</button>
+                <button type="button" data-pos="center" data-i18n="pos_center" onclick="setTextPos('center')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Центр</button>
+                <button type="button" data-pos="top" data-i18n="pos_top" onclick="setTextPos('top')" class="pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Сверху</button>
               </div>
             </div>
             <div>
-              <label class="block text-[11px] text-brand-earth mb-1">Выравнивание</label>
+              <label data-i18n="align_label" class="block text-[11px] text-brand-earth mb-1">Выравнивание</label>
               <div class="grid grid-cols-2 gap-1 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
-                <button type="button" data-align="left" onclick="setTextAlign('left')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Слева</button>
-                <button type="button" data-align="center" onclick="setTextAlign('center')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Центр</button>
+                <button type="button" data-align="left" data-i18n="align_left" onclick="setTextAlign('left')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark">Слева</button>
+                <button type="button" data-align="center" data-i18n="align_center" onclick="setTextAlign('center')" class="align-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80">Центр</button>
               </div>
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] text-brand-earth mb-1.5">Цвет текста (Палитра 2026)</label>
+            <label data-i18n="text_color_label" class="block text-[11px] text-brand-earth mb-1.5">Цвет текста (Палитра 2026)</label>
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" data-tcolor="#D8CDBE" onclick="setTextColor('#D8CDBE')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand text-xs text-brand-sand">
                 <span class="w-3 h-3 rounded-full bg-[#D8CDBE] border border-white/20 shrink-0"></span>
-                <span class="truncate">Свобода</span>
+                <span data-i18n="color_freedom" class="truncate">Свобода</span>
               </button>
               <button type="button" data-tcolor="#FFFFFF" onclick="setTextColor('#FFFFFF')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
                 <span class="w-3 h-3 rounded-full bg-white shrink-0"></span>
-                <span class="truncate">Белый</span>
+                <span data-i18n="color_white" class="truncate">Белый</span>
               </button>
               <button type="button" data-tcolor="#17201D" onclick="setTextColor('#17201D')" class="tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80">
                 <span class="w-3 h-3 rounded-full bg-[#17201D] border border-brand-sand/40 shrink-0"></span>
-                <span class="truncate">Горы</span>
+                <span data-i18n="color_mountains" class="truncate">Горы</span>
               </button>
             </div>
           </div>
@@ -920,14 +970,14 @@
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
               <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-brand-earth">Размер текста</span>
+                <span data-i18n="font_size_label" class="text-brand-earth">Размер текста</span>
                 <span id="font-scale-val" class="text-brand-sand font-medium">100%</span>
               </div>
               <input id="font-scale" type="range" min="70" max="140" value="100" oninput="document.getElementById('font-scale-val').textContent=this.value+'%'; renderCanvas()" />
             </div>
             <div>
               <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-brand-earth">Подложка</span>
+                <span data-i18n="scrim_label" class="text-brand-earth">Подложка</span>
                 <span id="scrim-val" class="text-brand-sand font-medium">55%</span>
               </div>
               <input id="scrim-opacity" type="range" min="0" max="90" value="55" oninput="document.getElementById('scrim-val').textContent=this.value+'%'; renderCanvas()" />
@@ -938,27 +988,27 @@
         <!-- Фирменный знак на фото -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5 overflow-hidden">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
+            <h3 data-i18n="brand_mark_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
               ФИРМЕННЫЙ ЗНАК НА ФОТО
             </h3>
-            <span class="text-[11px] text-brand-earth">Охранное поле</span>
+            <span data-i18n="safe_zone_label" class="text-[11px] text-brand-earth">Охранное поле</span>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
-            <button type="button" data-logo="contrast" onclick="setLogoMode('contrast')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium bg-brand-sand text-brand-dark truncate">
+            <button type="button" data-logo="contrast" data-i18n="logo_contrast" onclick="setLogoMode('contrast')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium bg-brand-sand text-brand-dark truncate">
               Контрастный
             </button>
-            <button type="button" data-logo="watermark" onclick="setLogoMode('watermark')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-brand-sand/80 truncate">
+            <button type="button" data-logo="watermark" data-i18n="logo_watermark" onclick="setLogoMode('watermark')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-brand-sand/80 truncate">
               Водяной знак
             </button>
-            <button type="button" data-logo="none" onclick="setLogoMode('none')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-brand-sand/80 truncate">
+            <button type="button" data-logo="none" data-i18n="logo_none" onclick="setLogoMode('none')" class="logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-brand-sand/80 truncate">
               Без знака
             </button>
           </div>
 
           <div id="watermark-opacity-wrap" class="hidden">
             <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-brand-earth">Прозрачность водяного знака</span>
+              <span data-i18n="wm_opacity_label" class="text-brand-earth">Прозрачность водяного знака</span>
               <span id="wm-opacity-val" class="text-brand-sand font-medium">35%</span>
             </div>
             <input id="wm-opacity" type="range" min="10" max="85" value="35" oninput="document.getElementById('wm-opacity-val').textContent=this.value+'%'; renderCanvas()" />
@@ -966,17 +1016,17 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] text-brand-earth mb-1">Угол логотипа</label>
+              <label data-i18n="logo_corner_label" class="block text-[11px] text-brand-earth mb-1">Угол логотипа</label>
               <select id="logo-corner" onchange="renderCanvas()" class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2 text-xs text-brand-sand focus:outline-none">
-                <option value="top-left">Сверху слева</option>
-                <option value="top-right">Сверху справа</option>
-                <option value="bottom-left">Снизу слева</option>
-                <option value="bottom-right">Снизу справа</option>
+                <option value="top-left" data-i18n="corner_tl">Сверху слева</option>
+                <option value="top-right" data-i18n="corner_tr">Сверху справа</option>
+                <option value="bottom-left" data-i18n="corner_bl">Снизу слева</option>
+                <option value="bottom-right" data-i18n="corner_br">Снизу справа</option>
               </select>
             </div>
             <div>
               <div class="flex justify-between text-[11px] mb-1">
-                <span class="text-brand-earth">Масштаб лого</span>
+                <span data-i18n="logo_scale_label" class="text-brand-earth">Масштаб лого</span>
                 <span id="logo-scale-val" class="text-brand-sand font-medium">100%</span>
               </div>
               <input id="logo-scale" type="range" min="65" max="150" value="100" oninput="document.getElementById('logo-scale-val').textContent=this.value+'%'; renderCanvas()" class="mt-1" />
@@ -987,10 +1037,10 @@
         <!-- Готовый текст поста -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
+            <h3 data-i18n="post_caption_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
               ТЕКСТ ПОСТА ДЛЯ IG / TG
             </h3>
-            <span class="text-[11px] text-brand-earth">Для вставки</span>
+            <span data-i18n="for_paste_label" class="text-[11px] text-brand-earth">Для вставки</span>
           </div>
 
           <textarea
@@ -1005,10 +1055,10 @@
 Запись в WhatsApp: +7 705 412 7588</textarea>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="copyPostCaption()" class="py-3 px-2 rounded-xl bg-brand-input border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99] truncate">
+            <button type="button" data-i18n="copy_text_btn" onclick="copyPostCaption()" class="py-3 px-2 rounded-xl bg-brand-input border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99] truncate">
               КОПИРОВАТЬ ТЕКСТ
             </button>
-            <button type="button" onclick="shareToTelegram()" class="py-3 px-2 rounded-xl bg-brand-olive border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99] truncate">
+            <button type="button" data-i18n="share_tg_btn" onclick="shareToTelegram()" class="py-3 px-2 rounded-xl bg-brand-olive border border-brand-sand/25 font-display font-bold text-[10px] tracking-[0.06em] uppercase text-brand-sand active:scale-[0.99] truncate">
               В TELEGRAM
             </button>
           </div>
@@ -1020,22 +1070,22 @@
         <!-- Мастер-PIN и привязка TG ID владельца -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
           <div>
-            <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
+            <p data-i18n="owner_sec_kicker" class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
               БЕЗОПАСНОСТЬ ВЛАДЕЛЬЦА
             </p>
-            <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+            <h3 data-i18n="owner_sec_title" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
               МАСТЕР-PIN И TELEGRAM ID
             </h3>
           </div>
 
           <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 text-xs space-y-1">
             <div class="flex justify-between gap-2">
-              <span class="text-brand-earth">Текущий мастер-PIN:</span>
+              <span data-i18n="current_pin_label" class="text-brand-earth">Текущий мастер-PIN:</span>
               <span id="owner-current-pin-display" class="font-display font-bold text-brand-sand">2026</span>
             </div>
             <div class="flex justify-between gap-2">
-              <span class="text-brand-earth">TG ID владельца:</span>
-              <span id="owner-tg-id-display" class="font-medium text-brand-sand truncate">Не привязан</span>
+              <span data-i18n="owner_tg_label" class="text-brand-earth">TG ID владельца:</span>
+              <span id="owner-tg-id-display" data-i18n="not_bound" class="font-medium text-brand-sand truncate">Не привязан</span>
             </div>
           </div>
 
@@ -1045,11 +1095,13 @@
               type="text"
               inputmode="numeric"
               maxlength="8"
+              data-i18n-placeholder="new_pin_ph"
               placeholder="Новый PIN"
               class="flex-1 bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
             />
             <button
               type="button"
+              data-i18n="change_btn"
               onclick="updateOwnerPin()"
               class="shrink-0 px-4 py-2.5 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.08em] uppercase"
             >
@@ -1059,6 +1111,7 @@
 
           <button
             type="button"
+            data-i18n="bind_my_tg_btn"
             onclick="bindCurrentTgToOwner()"
             class="w-full py-2.5 px-3 rounded-xl bg-brand-olive/70 border border-brand-sand/20 text-xs font-medium text-brand-sand active:scale-[0.99]"
           >
@@ -1069,10 +1122,10 @@
         <!-- Управление гидами -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-4">
           <div>
-            <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
+            <p data-i18n="guides_kicker" class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
               ЛИЧНЫЕ КАБИНЕТЫ ГИДОВ
             </p>
-            <h3 id="guide-form-heading" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+            <h3 id="guide-form-heading" data-i18n="add_guide_heading" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
               ДОБАВИТЬ ГИДА
             </h3>
           </div>
@@ -1082,7 +1135,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Имя гида *</label>
+                <label data-i18n="guide_name_label" class="block text-[11px] text-brand-sand/80 mb-1">Имя гида *</label>
                 <input
                   id="guide-name-input"
                   type="text"
@@ -1092,7 +1145,7 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] text-brand-sand/80 mb-1">Личный PIN гида *</label>
+                <label data-i18n="guide_pin_label" class="block text-[11px] text-brand-sand/80 mb-1">Личный PIN гида *</label>
                 <input
                   id="guide-pin-input"
                   type="text"
@@ -1107,11 +1160,12 @@
             </div>
 
             <div>
-              <label class="block text-[11px] text-brand-sand/80 mb-1">Специализация *</label>
+              <label data-i18n="guide_spec_label" class="block text-[11px] text-brand-sand/80 mb-1">Специализация *</label>
               <input
                 id="guide-spec-input"
                 type="text"
                 required
+                data-i18n-placeholder="guide_spec_ph"
                 placeholder="Инструктор альпинизма и треккинга"
                 class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
               />
@@ -1140,10 +1194,10 @@
             </div>
 
             <div class="flex gap-2 pt-1">
-              <button type="submit" id="save-guide-btn" class="flex-1 py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.1em] uppercase">
+              <button type="submit" id="save-guide-btn" data-i18n="create_guide_btn" class="flex-1 py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.1em] uppercase">
                 СОЗДАТЬ ГИДА
               </button>
-              <button type="button" id="cancel-guide-edit-btn" onclick="resetGuideForm()" class="hidden px-3.5 py-3 rounded-xl bg-brand-input border border-brand-sand/20 text-xs text-brand-sand">
+              <button type="button" id="cancel-guide-edit-btn" data-i18n="cancel_btn" onclick="resetGuideForm()" class="hidden px-3.5 py-3 rounded-xl bg-brand-input border border-brand-sand/20 text-xs text-brand-sand">
                 Отмена
               </button>
             </div>
@@ -1151,8 +1205,8 @@
 
           <div class="pt-3 border-t border-brand-sand/10">
             <div class="flex items-center justify-between mb-2.5">
-              <span class="font-display font-bold text-[11px] uppercase text-brand-sand">СПИСОК ГИДОВ</span>
-              <span id="guides-count-badge" class="text-xs text-brand-earth">0 гидов</span>
+              <span data-i18n="guides_list_title" class="font-display font-bold text-[11px] uppercase text-brand-sand">СПИСОК ГИДОВ</span>
+              <span id="guides-count-badge" class="text-xs text-brand-earth">0</span>
             </div>
             <div id="guides-list" class="space-y-2.5"></div>
           </div>
@@ -1162,15 +1216,15 @@
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
+              <p data-i18n="users_kicker" class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
                 БАЗА ПОЛЬЗОВАТЕЛЕЙ
               </p>
-              <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+              <h3 data-i18n="users_db_title" class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
                 ПОЛЬЗОВАТЕЛИ ТГ
               </h3>
             </div>
             <span id="users-total-badge" class="px-2.5 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 font-display font-bold text-xs text-brand-sand shrink-0">
-              0 чел.
+              0
             </span>
           </div>
 
@@ -1178,6 +1232,7 @@
             id="users-search-input"
             type="text"
             oninput="renderUsersDatabase()"
+            data-i18n-placeholder="users_search_ph"
             placeholder="Поиск по имени, @username или ID..."
             class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-xs text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
           />
@@ -1189,187 +1244,897 @@
 
   </div>
 
-  <!-- Синхронный скрипт диагностики: гарантирует работу кнопки «Отчёт» даже до/без загрузки Firebase SDK -->
+  <!-- Синхронный скрипт локализации (RU / EN / KK) и диагностики Realtime Database -->
   <script>
-    window.__ackzModuleLoaded = false;
-    window.__ackzDiagState = {
-      online: typeof navigator !== "undefined" ? navigator.onLine : true,
-      sdkLoaded: false,
-      stage: "Загрузка модульного скрипта Firestore SDK...",
-      firestoreReadOk: false,
-      firestoreWriteOk: false,
-      errorCode: "",
-      errorMessage: "",
-      hint: "Выполняется прямое подключение к Cloud Firestore...",
-      path: "artifacts/adventure-club-kz/public/data/...",
-      collections: { trips: 0, guides: 0, users: 0, bookings: 0 },
-      lastCheckedAt: new Date().toLocaleTimeString()
-    };
+    (function() {
+      var savedLang = "ru";
+      try {
+        var l = localStorage.getItem("ackz_lang_2026");
+        if (l === "ru" || l === "en" || l === "kk") savedLang = l;
+      } catch (e) {}
+      window.__ackzLang = savedLang;
 
-    window.renderDiagnosticsUI = function(customChecks) {
-      var d = window.__ackzDiagState;
-      var dot = document.getElementById("diag-status-dot");
-      var summary = document.getElementById("diag-summary");
-      var checksEl = document.getElementById("diag-checks-list");
-      var syncEl = document.getElementById("diag-sync-content");
-
-      var checks = customChecks || [
-        { name: "Сеть устройства", ok: d.online, detail: d.online ? "Онлайн" : "Нет интернета" },
-        { name: "Firestore SDK (gstatic)", ok: d.sdkLoaded, detail: d.sdkLoaded ? "Загружен" : "Ожидание / блок CDN" },
-        { name: "Firestore чтение", ok: d.firestoreReadOk, detail: d.firestoreReadOk ? "Подписка активна" : (d.errorCode || "Нет связи") },
-        { name: "Firestore запись", ok: d.firestoreWriteOk, detail: d.firestoreWriteOk ? "Запись разрешена" : "Не проверено / отказ" }
-      ];
-
-      var passed = checks.filter(function(c) { return c.ok; }).length;
-      var allOk = passed === checks.length && d.firestoreReadOk;
-
-      if (dot) {
-        dot.className = "w-2 h-2 rounded-full shrink-0 " + (allOk ? "bg-emerald-400" : "bg-amber-400");
-      }
-      if (summary) {
-        summary.textContent = "САМОПРОВЕРКА: " + passed + "/" + checks.length + " ОК";
-      }
-
-      if (checksEl) {
-        checksEl.innerHTML = checks.map(function(c) {
-          var cls = c.ok ? "text-emerald-300" : "text-amber-300";
-          var mark = c.ok ? "✓" : "•";
-          return '<div class="flex items-center justify-between gap-2 py-0.5">' +
-            '<span class="' + cls + '">' + mark + ' ' + c.name + '</span>' +
-            '<span class="text-brand-earth truncate">' + c.detail + '</span>' +
-          '</div>';
-        }).join("");
-      }
-
-      if (syncEl) {
-        var html = '<div class="space-y-1.5">' +
-          '<div><span class="text-brand-sand font-semibold">Режим:</span> Прямой доступ к Cloud Firestore (без Auth)</div>' +
-          '<div><span class="text-brand-sand font-semibold">Этап:</span> ' + d.stage + '</div>' +
-          '<div><span class="text-brand-sand font-semibold">Путь БД:</span> <span class="font-mono text-[10px]">' + d.path + '</span></div>' +
-          '<div><span class="text-brand-sand font-semibold">Документы:</span> выезды=' + d.collections.trips + ', гиды=' + d.collections.guides + ', юзеры=' + d.collections.users + ', заявки=' + d.collections.bookings + '</div>';
-
-        if (d.errorCode || d.errorMessage) {
-          html += '<div class="p-2 rounded-lg bg-rose-950/70 border border-rose-500/30 text-rose-200">' +
-            '<div class="font-bold">Код ошибки: ' + (d.errorCode || "unknown") + '</div>' +
-            '<div class="text-[10px] mt-0.5 opacity-90">' + d.errorMessage + '</div>' +
-          '</div>';
+      window.I18N = {
+        ru: {
+          toast_default: "Уведомление",
+          sync_syncing: "Синхр...",
+          sync_cloud: "RTDB",
+          sync_local: "Локально",
+          cabinet_title: "Кабинет",
+          pin_modal_title: "ВХОД В КАБИНЕТ",
+          pin_modal_desc: 'Введите PIN владельца (по умолчанию <span class="text-brand-sand font-semibold">2026</span>) или личный PIN гида.',
+          pin_submit_btn: "ВОЙТИ",
+          preview_modal_title: "ПРЕДПРОСМОТР И СОХРАНЕНИЕ (PNG)",
+          close_btn: "Закрыть",
+          preview_img_alt: "Готовый макет поста",
+          preview_hint: "Нажмите «СКАЧАТЬ PNG» ниже или удерживайте палец на изображении, чтобы сохранить в Фото.",
+          download_png_cta: "СКАЧАТЬ PNG →",
+          pub_tab_schedule: "РАСПИСАНИЕ",
+          pub_tab_profile: "ПРОФИЛЬ ТГ",
+          brand_tagline: "ПРИРОДА • ЛЮДИ • МАРШРУТЫ",
+          upcoming_trips_title: "БЛИЖАЙШИЕ ВЫЕЗДЫ",
+          upcoming_trips_sub: "Выберите формат выезда и запишитесь напрямую в WhatsApp.",
+          filter_all: "Все",
+          cat_hike: "Поход",
+          cat_climb: "Скалы",
+          cat_hike_upper: "ПОХОД",
+          cat_climb_upper: "СКАЛЫ",
+          guest_name: "Гость Adventure Club",
+          role_participant: "Участник",
+          role_guide: "Гид",
+          role_owner: "Владелец",
+          tg_id_unknown: "Telegram ID не определён (браузер)",
+          demo_login_hint: "Открыто вне Telegram. Для проверки базы пользователей и заявок нажмите тестовый вход:",
+          demo_login_btn: "ТЕСТОВЫЙ ВХОД В ТГ",
+          phone_label: "Телефон для WhatsApp",
+          level_label: "Уровень подготовки",
+          lvl_beginner: "Новичок",
+          lvl_intermediate: "Средний",
+          lvl_advanced: "Сложный",
+          save_profile_btn: "СОХРАНИТЬ ПРОФИЛЬ",
+          my_bookings_title: "МОИ ЗАЯВКИ",
+          no_bookings_yet: "Заявок пока нет.",
+          st_pending: "⏳ Ожидает подтверждения",
+          st_confirmed: "✓ Заявка подтверждена",
+          st_rejected: "✕ Заявка отклонена",
+          st_pending_short: "Ожидает",
+          st_confirmed_short: "Подтверждено",
+          st_rejected_short: "Отклонено",
+          no_trips_in_cat: "Выездов в этом разделе пока нет",
+          location_prefix: "📍 ",
+          free_spots_label: "Свободно мест:",
+          sold_out: "Мест нет",
+          spots_of: "{free} из {total}",
+          book_whatsapp_btn: "ЗАПИСАТЬСЯ В WHATSAPP",
+          footer_sub: "Больше, чем путешествия. Казахстан.",
+          owner_cabinet_banner: "КАБИНЕТ ВЛАДЕЛЬЦА",
+          guide_cabinet_banner: "ГИД: {name}",
+          back_to_schedule: "В расписание",
+          adm_tab_trips: "ВЫЕЗДЫ",
+          adm_tab_post: "ПОСТ IG / TG",
+          adm_tab_team: "КОМАНДА И БАЗА",
+          after_wa_sub: "ПОСЛЕ ПЕРЕХОДА В WHATSAPP",
+          pending_bookings_title: "ЗАЯВКИ НА ПОДТВЕРЖДЕНИЕ",
+          no_pending_bookings: "Ожидающих заявок нет",
+          confirm_minus_one: "ПОДТВЕРДИТЬ (−1 МЕСТО)",
+          reject_btn: "ОТКЛОНИТЬ",
+          schedule_kicker: "РАСПИСАНИЕ",
+          new_trip_heading: "НОВЫЙ ВЫЕЗД",
+          edit_trip_heading: "РЕДАКТИРОВАНИЕ ВЫЕЗДА",
+          trip_type_label: "Тип выезда *",
+          route_title_label: "Название маршрута *",
+          route_title_ph: "Например: Ледник Туюксу",
+          trip_guide_label: "Гид выезда",
+          team_default_option: "Команда Adventure Club KZ",
+          location_label: "Локация / Сбор *",
+          location_ph: "Медеу / Чимбулак",
+          difficulty_label: "Сложность",
+          trip_date_label: "Дата выезда *",
+          trip_time_label: "Время старта *",
+          spots_free_label: "Свободно",
+          spots_total_label: "Лимит",
+          price_label: "Взнос (₸)",
+          desc_label: "Описание *",
+          desc_ph: "Набор высоты, дистанция, снаряжение...",
+          publish_trip_btn: "ОПУБЛИКОВАТЬ ВЫЕЗД",
+          save_changes_btn: "СОХРАНИТЬ ИЗМЕНЕНИЯ",
+          cancel_btn: "Отмена",
+          active_trips_title: "АКТИВНЫЕ ВЫЕЗДЫ",
+          trips_count_suffix: "{n} выездов",
+          minus_one_spot: "−1 место",
+          plus_one_spot: "+1",
+          edit_short: "Изм.",
+          delete_short: "Удал.",
+          post_format_label: "ФОРМАТ ПУБЛИКАЦИИ",
+          fmt_post: "Пост",
+          fmt_square: "Квадрат",
+          fmt_story: "Сторис",
+          upload_photo_btn: "ЗАГРУЗИТЬ ФОТО",
+          download_png_btn: "СКАЧАТЬ PNG",
+          choose_file_link: "Выбрать файл",
+          reset_photo_link: "Сбросить фото",
+          photo_status_idle: "Нажмите «ЗАГРУЗИТЬ ФОТО», чтобы открыть медиатеку или файлы.",
+          live_preview_title: "ЖИВОЙ ПРЕДПРОСМОТР МАКЕТА",
+          fullscreen_btn: "На весь экран",
+          check_before_save: "Проверьте фото, текст и логотип перед сохранением.",
+          preview_btn: "ПРЕДПРОСМОТР",
+          text_over_photo_title: "ТЕКСТ ПОВЕРХ ФОТО",
+          clear_btn: "Очистить",
+          select_route_option: "Выберите маршрут из расписания...",
+          fill_btn: "ЗАПОЛНИТЬ",
+          headline_label: "Заголовок (Montserrat)",
+          subtitle_label: "Подпись (Inter)",
+          pos_label: "Положение",
+          pos_bottom: "Снизу",
+          pos_center: "Центр",
+          pos_top: "Сверху",
+          align_label: "Выравнивание",
+          align_left: "Слева",
+          align_center: "Центр",
+          text_color_label: "Цвет текста (Палитра 2026)",
+          color_freedom: "Свобода",
+          color_white: "Белый",
+          color_mountains: "Горы",
+          font_size_label: "Размер текста",
+          scrim_label: "Подложка",
+          brand_mark_title: "ФИРМЕННЫЙ ЗНАК НА ФОТО",
+          safe_zone_label: "Охранное поле",
+          logo_contrast: "Контрастный",
+          logo_watermark: "Водяной знак",
+          logo_none: "Без знака",
+          wm_opacity_label: "Прозрачность водяного знака",
+          logo_corner_label: "Угол логотипа",
+          corner_tl: "Сверху слева",
+          corner_tr: "Сверху справа",
+          corner_bl: "Снизу слева",
+          corner_br: "Снизу справа",
+          logo_scale_label: "Масштаб лого",
+          post_caption_title: "ТЕКСТ ПОСТА ДЛЯ IG / TG",
+          for_paste_label: "Для вставки",
+          copy_text_btn: "КОПИРОВАТЬ ТЕКСТ",
+          share_tg_btn: "В TELEGRAM",
+          owner_sec_kicker: "БЕЗОПАСНОСТЬ ВЛАДЕЛЬЦА",
+          owner_sec_title: "МАСТЕР-PIN И TELEGRAM ID",
+          current_pin_label: "Текущий мастер-PIN:",
+          owner_tg_label: "TG ID владельца:",
+          not_bound: "Не привязан",
+          bound_id: "ID {id}",
+          new_pin_ph: "Новый PIN",
+          change_btn: "СМЕНИТЬ",
+          bind_my_tg_btn: "Привязать мой текущий Telegram ID",
+          guides_kicker: "ЛИЧНЫЕ КАБИНЕТЫ ГИДОВ",
+          add_guide_heading: "ДОБАВИТЬ ГИДА",
+          edit_guide_heading: "РЕДАКТИРОВАТЬ ГИДА",
+          guide_name_label: "Имя гида *",
+          guide_pin_label: "Личный PIN гида *",
+          guide_spec_label: "Специализация *",
+          guide_spec_ph: "Инструктор альпинизма и треккинга",
+          create_guide_btn: "СОЗДАТЬ ГИДА",
+          save_guide_btn: "СОХРАНИТЬ ГИДА",
+          guides_list_title: "СПИСОК ГИДОВ",
+          guides_count_suffix: "{n} гидов",
+          no_guides: "Гидов пока нет",
+          users_kicker: "БАЗА ПОЛЬЗОВАТЕЛЕЙ",
+          users_db_title: "ПОЛЬЗОВАТЕЛИ ТГ",
+          users_count_suffix: "{n} чел.",
+          users_search_ph: "Поиск по имени, @username или ID...",
+          no_users_found: "Пользователей не найдено",
+          write_tg: "Написать в ТГ",
+          no_username: "Нет @username",
+          make_guide: "Сделать гидом",
+          diag_loading_modules: "САМОПРОВЕРКА: ЗАГРУЗКА МОДУЛЕЙ...",
+          diag_report_btn: "Отчёт",
+          diag_hide_btn: "Скрыть",
+          diag_init: "Инициализация диагностики...",
+          diag_rtdb_header: "ДИАГНОСТИКА СИНХРОНИЗАЦИИ REALTIME DATABASE",
+          diag_waiting_sdk: "Ожидание ответа от модульного скрипта Firebase SDK...",
+          diag_recheck_btn: "ПЕРЕПРОВЕРИТЬ",
+          diag_copy_log_btn: "СКОПИРОВАТЬ ЛОГ",
+          toast_demo_login: "Выполнен тестовый вход в ТГ",
+          toast_profile_saved: "Профиль сохранён",
+          toast_login_first: "Сначала выполните вход в ТГ",
+          toast_booking_added: "Заявка добавлена: Ожидает подтверждения",
+          toast_booking_confirmed: "Подтверждено (−1 место)",
+          toast_booking_rejected: "Заявка отклонена",
+          toast_enter_pin: "Введите PIN-код",
+          toast_wrong_pin: "Неверный PIN-код",
+          toast_owner_login: "Вход выполнен: Владелец",
+          toast_guide_login: "Кабинет гида: {name}",
+          toast_trip_updated: "Выезд обновлён",
+          toast_trip_published: "Выезд опубликован",
+          toast_save_error: "Ошибка сохранения",
+          toast_trip_deleted: "Выезд удалён",
+          toast_min_pin: "Минимум 4 символа",
+          toast_pin_changed: "Мастер-PIN изменён",
+          toast_no_tg_id: "Нет активного Telegram ID",
+          toast_tg_bound: "TG ID {id} привязан",
+          toast_pin_same_owner: "PIN гида не должен совпадать с PIN владельца",
+          toast_guide_updated: "Гид обновлён",
+          toast_guide_added: "Гид добавлен",
+          toast_guide_deleted: "Гид удалён",
+          toast_guide_prefilled: "Данные подставлены в форму гида",
+          toast_photo_loaded: "Фото загружено в макет",
+          toast_route_filled: "Данные маршрута подставлены",
+          toast_png_ready: "PNG готов к сохранению",
+          toast_hold_to_save: "Удерживайте картинку для сохранения",
+          toast_text_copied: "Текст скопирован",
+          toast_log_copied: "Технический лог скопирован",
+          toast_cloud_ok: "Realtime Database подключена",
+          toast_cloud_err: "Ошибка RTDB — см. отчёт",
+          toast_lang_switched: "Язык переключён: Русский"
+        },
+        en: {
+          toast_default: "Notification",
+          sync_syncing: "Sync...",
+          sync_cloud: "RTDB",
+          sync_local: "Local",
+          cabinet_title: "Cabinet",
+          pin_modal_title: "CABINET SIGN IN",
+          pin_modal_desc: 'Enter Owner PIN (default <span class="text-brand-sand font-semibold">2026</span>) or personal Guide PIN.',
+          pin_submit_btn: "ENTER",
+          preview_modal_title: "PREVIEW & SAVE (PNG)",
+          close_btn: "Close",
+          preview_img_alt: "Generated post artwork",
+          preview_hint: "Tap «DOWNLOAD PNG» below or press and hold the image to save to Photos.",
+          download_png_cta: "DOWNLOAD PNG →",
+          pub_tab_schedule: "SCHEDULE",
+          pub_tab_profile: "TG PROFILE",
+          brand_tagline: "NATURE • PEOPLE • ROUTES",
+          upcoming_trips_title: "UPCOMING TRIPS",
+          upcoming_trips_sub: "Choose a trip format and book directly via WhatsApp.",
+          filter_all: "All",
+          cat_hike: "Hike",
+          cat_climb: "Climbing",
+          cat_hike_upper: "HIKE",
+          cat_climb_upper: "CLIMBING",
+          guest_name: "Adventure Club Guest",
+          role_participant: "Member",
+          role_guide: "Guide",
+          role_owner: "Owner",
+          tg_id_unknown: "Telegram ID not detected (browser)",
+          demo_login_hint: "Opened outside Telegram. Use test login to preview users and bookings:",
+          demo_login_btn: "TEST TG LOGIN",
+          phone_label: "WhatsApp Phone",
+          level_label: "Experience Level",
+          lvl_beginner: "Beginner",
+          lvl_intermediate: "Intermediate",
+          lvl_advanced: "Advanced",
+          save_profile_btn: "SAVE PROFILE",
+          my_bookings_title: "MY BOOKINGS",
+          no_bookings_yet: "No bookings yet.",
+          st_pending: "⏳ Pending confirmation",
+          st_confirmed: "✓ Booking confirmed",
+          st_rejected: "✕ Booking declined",
+          st_pending_short: "Pending",
+          st_confirmed_short: "Confirmed",
+          st_rejected_short: "Declined",
+          no_trips_in_cat: "No trips in this category yet",
+          location_prefix: "📍 ",
+          free_spots_label: "Spots available:",
+          sold_out: "Sold out",
+          spots_of: "{free} of {total}",
+          book_whatsapp_btn: "BOOK VIA WHATSAPP",
+          footer_sub: "More than travel. Kazakhstan.",
+          owner_cabinet_banner: "OWNER CABINET",
+          guide_cabinet_banner: "GUIDE: {name}",
+          back_to_schedule: "Schedule",
+          adm_tab_trips: "TRIPS",
+          adm_tab_post: "IG / TG POST",
+          adm_tab_team: "TEAM & DB",
+          after_wa_sub: "AFTER WHATSAPP REDIRECT",
+          pending_bookings_title: "PENDING CONFIRMATIONS",
+          no_pending_bookings: "No pending bookings",
+          confirm_minus_one: "CONFIRM (−1 SPOT)",
+          reject_btn: "DECLINE",
+          schedule_kicker: "SCHEDULE",
+          new_trip_heading: "NEW TRIP",
+          edit_trip_heading: "EDIT TRIP",
+          trip_type_label: "Trip Type *",
+          route_title_label: "Route Title *",
+          route_title_ph: "E.g. Tuyuksu Glacier",
+          trip_guide_label: "Trip Guide",
+          team_default_option: "Adventure Club KZ Team",
+          location_label: "Location / Meeting *",
+          location_ph: "Medeu / Shymbulak",
+          difficulty_label: "Difficulty",
+          trip_date_label: "Trip Date *",
+          trip_time_label: "Start Time *",
+          spots_free_label: "Free",
+          spots_total_label: "Limit",
+          price_label: "Fee (₸)",
+          desc_label: "Description *",
+          desc_ph: "Elevation gain, distance, gear...",
+          publish_trip_btn: "PUBLISH TRIP",
+          save_changes_btn: "SAVE CHANGES",
+          cancel_btn: "Cancel",
+          active_trips_title: "ACTIVE TRIPS",
+          trips_count_suffix: "{n} trips",
+          minus_one_spot: "−1 spot",
+          plus_one_spot: "+1",
+          edit_short: "Edit",
+          delete_short: "Del",
+          post_format_label: "POST FORMAT",
+          fmt_post: "Post",
+          fmt_square: "Square",
+          fmt_story: "Story",
+          upload_photo_btn: "UPLOAD PHOTO",
+          download_png_btn: "DOWNLOAD PNG",
+          choose_file_link: "Choose file",
+          reset_photo_link: "Reset photo",
+          photo_status_idle: "Tap «UPLOAD PHOTO» to open gallery or files.",
+          live_preview_title: "LIVE ARTWORK PREVIEW",
+          fullscreen_btn: "Fullscreen",
+          check_before_save: "Check photo, text, and logo before saving.",
+          preview_btn: "PREVIEW",
+          text_over_photo_title: "TEXT OVER PHOTO",
+          clear_btn: "Clear",
+          select_route_option: "Select a route from schedule...",
+          fill_btn: "FILL",
+          headline_label: "Headline (Montserrat)",
+          subtitle_label: "Subtitle (Inter)",
+          pos_label: "Position",
+          pos_bottom: "Bottom",
+          pos_center: "Center",
+          pos_top: "Top",
+          align_label: "Alignment",
+          align_left: "Left",
+          align_center: "Center",
+          text_color_label: "Text Color (2026 Palette)",
+          color_freedom: "Freedom",
+          color_white: "White",
+          color_mountains: "Mountains",
+          font_size_label: "Font Size",
+          scrim_label: "Scrim",
+          brand_mark_title: "BRAND MARK ON PHOTO",
+          safe_zone_label: "Safe zone",
+          logo_contrast: "Contrast",
+          logo_watermark: "Watermark",
+          logo_none: "No mark",
+          wm_opacity_label: "Watermark Opacity",
+          logo_corner_label: "Logo Corner",
+          corner_tl: "Top Left",
+          corner_tr: "Top Right",
+          corner_bl: "Bottom Left",
+          corner_br: "Bottom Right",
+          logo_scale_label: "Logo Scale",
+          post_caption_title: "IG / TG POST CAPTION",
+          for_paste_label: "Copy & paste",
+          copy_text_btn: "COPY TEXT",
+          share_tg_btn: "TO TELEGRAM",
+          owner_sec_kicker: "OWNER SECURITY",
+          owner_sec_title: "MASTER PIN & TELEGRAM ID",
+          current_pin_label: "Current Master PIN:",
+          owner_tg_label: "Owner TG ID:",
+          not_bound: "Not bound",
+          bound_id: "ID {id}",
+          new_pin_ph: "New PIN",
+          change_btn: "CHANGE",
+          bind_my_tg_btn: "Bind my current Telegram ID",
+          guides_kicker: "PERSONAL GUIDE CABINETS",
+          add_guide_heading: "ADD GUIDE",
+          edit_guide_heading: "EDIT GUIDE",
+          guide_name_label: "Guide Name *",
+          guide_pin_label: "Personal Guide PIN *",
+          guide_spec_label: "Specialty *",
+          guide_spec_ph: "Mountaineering & trekking instructor",
+          create_guide_btn: "CREATE GUIDE",
+          save_guide_btn: "SAVE GUIDE",
+          guides_list_title: "GUIDES LIST",
+          guides_count_suffix: "{n} guides",
+          no_guides: "No guides yet",
+          users_kicker: "USER DATABASE",
+          users_db_title: "TG USERS",
+          users_count_suffix: "{n} users",
+          users_search_ph: "Search by name, @username or ID...",
+          no_users_found: "No users found",
+          write_tg: "Message in TG",
+          no_username: "No @username",
+          make_guide: "Make guide",
+          diag_loading_modules: "SELF-CHECK: LOADING MODULES...",
+          diag_report_btn: "Report",
+          diag_hide_btn: "Hide",
+          diag_init: "Initializing diagnostics...",
+          diag_rtdb_header: "REALTIME DATABASE SYNC DIAGNOSTICS",
+          diag_waiting_sdk: "Waiting for Firebase SDK module response...",
+          diag_recheck_btn: "RECHECK",
+          diag_copy_log_btn: "COPY LOG",
+          toast_demo_login: "Test TG login active",
+          toast_profile_saved: "Profile saved",
+          toast_login_first: "Sign in to TG first",
+          toast_booking_added: "Booking added: Pending confirmation",
+          toast_booking_confirmed: "Confirmed (−1 spot)",
+          toast_booking_rejected: "Booking declined",
+          toast_enter_pin: "Enter PIN code",
+          toast_wrong_pin: "Invalid PIN code",
+          toast_owner_login: "Signed in: Owner",
+          toast_guide_login: "Guide cabinet: {name}",
+          toast_trip_updated: "Trip updated",
+          toast_trip_published: "Trip published",
+          toast_save_error: "Save error",
+          toast_trip_deleted: "Trip deleted",
+          toast_min_pin: "Minimum 4 characters",
+          toast_pin_changed: "Master PIN updated",
+          toast_no_tg_id: "No active Telegram ID",
+          toast_tg_bound: "TG ID {id} bound",
+          toast_pin_same_owner: "Guide PIN must differ from Owner PIN",
+          toast_guide_updated: "Guide updated",
+          toast_guide_added: "Guide added",
+          toast_guide_deleted: "Guide deleted",
+          toast_guide_prefilled: "Filled into guide form",
+          toast_photo_loaded: "Photo loaded onto canvas",
+          toast_route_filled: "Route details filled",
+          toast_png_ready: "PNG ready to save",
+          toast_hold_to_save: "Press and hold image to save",
+          toast_text_copied: "Caption copied",
+          toast_log_copied: "Diagnostic log copied",
+          toast_cloud_ok: "Realtime Database connected",
+          toast_cloud_err: "RTDB error — see report",
+          toast_lang_switched: "Language switched: English"
+        },
+        kk: {
+          toast_default: "Хабарлама",
+          sync_syncing: "Үйлес...",
+          sync_cloud: "RTDB",
+          sync_local: "Жергілікті",
+          cabinet_title: "Кабинет",
+          pin_modal_title: "КАБИНЕТКЕ КІРУ",
+          pin_modal_desc: 'Иесінің PIN кодын (әдепкі <span class="text-brand-sand font-semibold">2026</span>) немесе гидтің жеке PIN кодын енгізіңіз.',
+          pin_submit_btn: "КІРУ",
+          preview_modal_title: "АЛДЫН АЛА ҚАРАУ ЖӘНЕ САҚТАУ (PNG)",
+          close_btn: "Жабу",
+          preview_img_alt: "Дайын пост макеті",
+          preview_hint: "Төмендегі «PNG ЖҮКТЕУ» батырмасын басыңыз немесе Фотоға сақтау үшін суретті басып тұрыңыз.",
+          download_png_cta: "PNG ЖҮКТЕУ →",
+          pub_tab_schedule: "КЕСТЕ",
+          pub_tab_profile: "ТГ ПРОФИЛІ",
+          brand_tagline: "ТАБИҒАТ • АДАМДАР • МАРШРУТТАР",
+          upcoming_trips_title: "ЖАҚЫН САПАРЛАР",
+          upcoming_trips_sub: "Сапар түрін таңдап, WhatsApp арқылы тікелей жазылыңыз.",
+          filter_all: "Барлығы",
+          cat_hike: "Жорық",
+          cat_climb: "Жартас",
+          cat_hike_upper: "ЖОРЫҚ",
+          cat_climb_upper: "ЖАРТАС",
+          guest_name: "Adventure Club қонағы",
+          role_participant: "Қатысушы",
+          role_guide: "Гид",
+          role_owner: "Иесі",
+          tg_id_unknown: "Telegram ID анықталмады (браузер)",
+          demo_login_hint: "Telegram-нан тыс ашылды. Пайдаланушылар мен өтінімдерді тексеру үшін тест кіруін басыңыз:",
+          demo_login_btn: "ТГ ТЕСТ КІРУІ",
+          phone_label: "WhatsApp телефоны",
+          level_label: "Дайындық деңгейі",
+          lvl_beginner: "Бастауыш",
+          lvl_intermediate: "Орташа",
+          lvl_advanced: "Күрделі",
+          save_profile_btn: "ПРОФИЛЬДІ САҚТАУ",
+          my_bookings_title: "МЕНІҢ ӨТІНІМДЕРІМ",
+          no_bookings_yet: "Әзірге өтінімдер жоқ.",
+          st_pending: "⏳ Растауды күтуде",
+          st_confirmed: "✓ Өтінім расталды",
+          st_rejected: "✕ Өтінім қабылданбады",
+          st_pending_short: "Күтуде",
+          st_confirmed_short: "Расталды",
+          st_rejected_short: "Қабылданбады",
+          no_trips_in_cat: "Бұл бөлімде әзірге сапарлар жоқ",
+          location_prefix: "📍 ",
+          free_spots_label: "Бос орын:",
+          sold_out: "Орын жоқ",
+          spots_of: "{total} ішінен {free}",
+          book_whatsapp_btn: "WHATSAPP АРҚЫЛЫ ЖАЗЫЛУ",
+          footer_sub: "Саяхаттан да артық. Қазақстан.",
+          owner_cabinet_banner: "ИЕСІНІҢ КАБИНЕТІ",
+          guide_cabinet_banner: "ГИД: {name}",
+          back_to_schedule: "Кестеге",
+          adm_tab_trips: "САПАРЛАР",
+          adm_tab_post: "IG / TG ПОСТ",
+          adm_tab_team: "КОМАНДА ЖӘНЕ БАЗА",
+          after_wa_sub: "WHATSAPP-ҚА ӨТКЕННЕН КЕЙІН",
+          pending_bookings_title: "РАСТАУҒА ӨТІНІМДЕР",
+          no_pending_bookings: "Күтудегі өтінімдер жоқ",
+          confirm_minus_one: "РАСТАУ (−1 ОРЫН)",
+          reject_btn: "ҚАБЫЛДАМАУ",
+          schedule_kicker: "КЕСТЕ",
+          new_trip_heading: "ЖАҢА САПАР",
+          edit_trip_heading: "САПАРДЫ ӨЗГЕРТУ",
+          trip_type_label: "Сапар түрі *",
+          route_title_label: "Маршрут атауы *",
+          route_title_ph: "Мысалы: Тұйықсу мұздығы",
+          trip_guide_label: "Сапар гиді",
+          team_default_option: "Adventure Club KZ командасы",
+          location_label: "Локация / Жиналу *",
+          location_ph: "Медеу / Шымбұлақ",
+          difficulty_label: "Күрделілігі",
+          trip_date_label: "Сапар күні *",
+          trip_time_label: "Шығу уақыты *",
+          spots_free_label: "Бос",
+          spots_total_label: "Лимит",
+          price_label: "Жарна (₸)",
+          desc_label: "Сипаттама *",
+          desc_ph: "Биіктік, қашықтық, жабдық...",
+          publish_trip_btn: "САПАРДЫ ЖАРИЯЛАУ",
+          save_changes_btn: "ӨЗГЕРІСТЕРДІ САҚТАУ",
+          cancel_btn: "Бас тарту",
+          active_trips_title: "БЕЛСЕНДІ САПАРЛАР",
+          trips_count_suffix: "{n} сапар",
+          minus_one_spot: "−1 орын",
+          plus_one_spot: "+1",
+          edit_short: "Өзг.",
+          delete_short: "Жою",
+          post_format_label: "ЖАРИЯЛАНЫМ ФОРМАТЫ",
+          fmt_post: "Пост",
+          fmt_square: "Шаршы",
+          fmt_story: "Сторис",
+          upload_photo_btn: "ФОТО ЖҮКТЕУ",
+          download_png_btn: "PNG ЖҮКТЕУ",
+          choose_file_link: "Файл таңдау",
+          reset_photo_link: "Фотоны тазалау",
+          photo_status_idle: "Галереяны немесе файлдарды ашу үшін «ФОТО ЖҮКТЕУ» батырмасын басыңыз.",
+          live_preview_title: "МАКЕТТІ ТІКЕЛЕЙ ҚАРАУ",
+          fullscreen_btn: "Толық экран",
+          check_before_save: "Сақтамас бұрын фото, мәтін және логотипті тексеріңіз.",
+          preview_btn: "ҚАРАУ",
+          text_over_photo_title: "ФОТО ҮСТІНДЕГІ МӘТІН",
+          clear_btn: "Тазалау",
+          select_route_option: "Кестеден маршрут таңдаңыз...",
+          fill_btn: "ТОЛТЫРУ",
+          headline_label: "Тақырып (Montserrat)",
+          subtitle_label: "Қосымша мәтін (Inter)",
+          pos_label: "Орналасуы",
+          pos_bottom: "Төменде",
+          pos_center: "Ортада",
+          pos_top: "Жоғарыда",
+          align_label: "Туралау",
+          align_left: "Солға",
+          align_center: "Ортаға",
+          text_color_label: "Мәтін түсі (2026 палитрасы)",
+          color_freedom: "Еркіндік",
+          color_white: "Ақ",
+          color_mountains: "Таулар",
+          font_size_label: "Мәтін өлшемі",
+          scrim_label: "Көлеңке қабаты",
+          brand_mark_title: "ФОТОДАҒЫ ФИРМАЛЫҚ БЕЛГІ",
+          safe_zone_label: "Қорғау аймағы",
+          logo_contrast: "Контраст",
+          logo_watermark: "Су таңбасы",
+          logo_none: "Белгісіз",
+          wm_opacity_label: "Су таңбасының мөлдірлігі",
+          logo_corner_label: "Логотип бұрышы",
+          corner_tl: "Жоғары сол",
+          corner_tr: "Жоғары оң",
+          corner_bl: "Төмен сол",
+          corner_br: "Төмен оң",
+          logo_scale_label: "Лого масштабы",
+          post_caption_title: "IG / TG ПОСТ МӘТІНІ",
+          for_paste_label: "Көшіруге дайын",
+          copy_text_btn: "МӘТІНДІ КӨШІРУ",
+          share_tg_btn: "TELEGRAM-ҒА",
+          owner_sec_kicker: "ИЕСІНІҢ ҚАУІПСІЗДІГІ",
+          owner_sec_title: "МАСТЕР-PIN ЖӘНЕ TELEGRAM ID",
+          current_pin_label: "Ағымдағы мастер-PIN:",
+          owner_tg_label: "Иесінің TG ID:",
+          not_bound: "Байланбаған",
+          bound_id: "ID {id}",
+          new_pin_ph: "Жаңа PIN",
+          change_btn: "АУЫСТЫРУ",
+          bind_my_tg_btn: "Ағымдағы Telegram ID байлау",
+          guides_kicker: "ГИДТЕРДІҢ ЖЕКЕ КАБИНЕТТЕРІ",
+          add_guide_heading: "ГИД ҚОСУ",
+          edit_guide_heading: "ГИДТІ ӨЗГЕРТУ",
+          guide_name_label: "Гидтің аты *",
+          guide_pin_label: "Гидтің жеке PIN коды *",
+          guide_spec_label: "Мамандануы *",
+          guide_spec_ph: "Альпинизм және треккинг нұсқаушысы",
+          create_guide_btn: "ГИД ҚҰРУ",
+          save_guide_btn: "ГИДТІ САҚТАУ",
+          guides_list_title: "ГИДТЕР ТІЗІМІ",
+          guides_count_suffix: "{n} гид",
+          no_guides: "Әзірге гидтер жоқ",
+          users_kicker: "ПАЙДАЛАНУШЫЛАР БАЗАСЫ",
+          users_db_title: "ТГ ПАЙДАЛАНУШЫЛАР",
+          users_count_suffix: "{n} адам",
+          users_search_ph: "Аты, @username немесе ID бойынша іздеу...",
+          no_users_found: "Пайдаланушылар табылмады",
+          write_tg: "ТГ-да жазу",
+          no_username: "@username жоқ",
+          make_guide: "Гид ету",
+          diag_loading_modules: "ӨЗІН-ӨЗІ ТЕКСЕРУ: МОДУЛЬДЕР ЖҮКТЕЛУДЕ...",
+          diag_report_btn: "Есеп",
+          diag_hide_btn: "Жасыру",
+          diag_init: "Диагностика іске қосылуда...",
+          diag_rtdb_header: "REALTIME DATABASE ҮЙЛЕСІМ ДИАГНОСТИКАСЫ",
+          diag_waiting_sdk: "Firebase SDK модулінің жауабы күтілуде...",
+          diag_recheck_btn: "ҚАЙТА ТЕКСЕРУ",
+          diag_copy_log_btn: "ЛОГТЫ КӨШІРУ",
+          toast_demo_login: "ТГ тест кіруі орындалды",
+          toast_profile_saved: "Профиль сақталды",
+          toast_login_first: "Алдымен ТГ-ға кіріңіз",
+          toast_booking_added: "Өтінім қосылды: Растауды күтуде",
+          toast_booking_confirmed: "Расталды (−1 орын)",
+          toast_booking_rejected: "Өтінім қабылданбады",
+          toast_enter_pin: "PIN кодты енгізіңіз",
+          toast_wrong_pin: "PIN код қате",
+          toast_owner_login: "Кіру орындалды: Иесі",
+          toast_guide_login: "Гид кабинеті: {name}",
+          toast_trip_updated: "Сапар жаңартылды",
+          toast_trip_published: "Сапар жарияланды",
+          toast_save_error: "Сақтау қатесі",
+          toast_trip_deleted: "Сапар жойылды",
+          toast_min_pin: "Кемінде 4 таңба",
+          toast_pin_changed: "Мастер-PIN өзгертілді",
+          toast_no_tg_id: "Белсенді Telegram ID жоқ",
+          toast_tg_bound: "TG ID {id} байланды",
+          toast_pin_same_owner: "Гид PIN коды иесінің PIN кодынан өзгеше болуы керек",
+          toast_guide_updated: "Гид жаңартылды",
+          toast_guide_added: "Гид қосылды",
+          toast_guide_deleted: "Гид жойылды",
+          toast_guide_prefilled: "Деректер гид формасына қойылды",
+          toast_photo_loaded: "Фото макетке жүктелді",
+          toast_route_filled: "Маршрут деректері толтырылды",
+          toast_png_ready: "PNG сақтауға дайын",
+          toast_hold_to_save: "Сақтау үшін суретті басып тұрыңыз",
+          toast_text_copied: "Мәтін көшірілді",
+          toast_log_copied: "Техникалық лог көшірілді",
+          toast_cloud_ok: "Realtime Database қосылды",
+          toast_cloud_err: "RTDB қатесі — есепті қараңыз",
+          toast_lang_switched: "Тіл ауыстырылды: Қазақша"
         }
+      };
 
-        if (d.hint) {
-          html += '<div class="p-2 rounded-lg bg-brand-card border border-brand-sand/15 text-brand-sand/90">' +
-            '<span class="font-semibold text-amber-300">Что сделать:</span> ' + d.hint +
-          '</div>';
+      window.t = function(key, vars) {
+        var lang = window.__ackzLang || "ru";
+        var dict = window.I18N[lang] || window.I18N.ru;
+        var fallback = window.I18N.ru[key];
+        var str = (dict && dict[key] !== undefined) ? dict[key] : (fallback !== undefined ? fallback : key);
+        if (vars && typeof str === "string") {
+          Object.keys(vars).forEach(function(k) {
+            str = str.replace(new RegExp("\\{" + k + "\\}", "g"), String(vars[k]));
+          });
         }
+        return str;
+      };
 
-        html += '<div class="text-[10px] text-brand-earth/80">Обновлено: ' + d.lastCheckedAt + '</div></div>';
-        syncEl.innerHTML = html;
-      }
-    };
+      window.applyLanguageDom = function() {
+        var lang = window.__ackzLang || "ru";
+        document.documentElement.lang = lang === "kk" ? "kk" : (lang === "en" ? "en" : "ru");
 
-    window.toggleDiagnosticsPanel = function(forceOpen) {
-      var panel = document.getElementById("diag-details-panel");
-      var btn = document.getElementById("diag-toggle-btn");
-      var card = document.getElementById("diag-card");
-      if (!panel) return;
+        document.querySelectorAll(".lang-btn").forEach(function(btn) {
+          var active = btn.getAttribute("data-lang") === lang;
+          btn.className = active
+            ? "lang-btn px-1.5 sm:px-2 py-1 rounded-full font-display font-bold text-[9px] sm:text-[10px] tracking-[0.04em] bg-brand-sand text-brand-dark transition"
+            : "lang-btn px-1.5 sm:px-2 py-1 rounded-full font-display font-bold text-[9px] sm:text-[10px] tracking-[0.04em] text-brand-sand/80 hover:text-brand-sand transition";
+        });
 
-      var shouldOpen = forceOpen === true ? true : panel.classList.contains("hidden");
-      if (shouldOpen) {
-        panel.classList.remove("hidden");
-        if (btn) btn.textContent = "Скрыть";
-        if (typeof window.runSelfDiagnostics === "function") {
-          window.runSelfDiagnostics();
-        } else {
+        document.querySelectorAll("[data-i18n]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n");
+          if (k) el.textContent = window.t(k);
+        });
+
+        document.querySelectorAll("[data-i18n-html]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n-html");
+          if (k) el.innerHTML = window.t(k);
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n-placeholder");
+          if (k) el.placeholder = window.t(k);
+        });
+
+        document.querySelectorAll("[data-i18n-title]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n-title");
+          if (k) el.title = window.t(k);
+        });
+
+        document.querySelectorAll("[data-i18n-alt]").forEach(function(el) {
+          var k = el.getAttribute("data-i18n-alt");
+          if (k) el.alt = window.t(k);
+        });
+
+        var diagBtn = document.getElementById("diag-toggle-btn");
+        var diagPanel = document.getElementById("diag-details-panel");
+        if (diagBtn && diagPanel) {
+          diagBtn.textContent = diagPanel.classList.contains("hidden")
+            ? window.t("diag_report_btn")
+            : window.t("diag_hide_btn");
+        }
+      };
+
+      window.setLanguage = function(lang) {
+        if (lang !== "ru" && lang !== "en" && lang !== "kk") return;
+        window.__ackzLang = lang;
+        try { localStorage.setItem("ackz_lang_2026", lang); } catch (e) {}
+        window.applyLanguageDom();
+        if (typeof window.__ackzOnLanguageChange === "function") {
+          window.__ackzOnLanguageChange();
+        } else if (typeof window.renderDiagnosticsUI === "function") {
           window.renderDiagnosticsUI();
         }
-        if (card && card.scrollIntoView) {
-          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (typeof window.showToast === "function") {
+          window.showToast(window.t("toast_lang_switched"));
         }
-      } else {
-        panel.classList.add("hidden");
-        if (btn) btn.textContent = "Отчёт";
-      }
-    };
+      };
 
-    window.recheckCloudSync = function() {
-      if (typeof window.__ackzRunCloudSync === "function") {
-        window.__ackzRunCloudSync(true);
-      } else {
-        window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
-        window.__ackzDiagState.errorCode = "sdk-not-loaded";
-        window.__ackzDiagState.hint = "Модульный скрипт Firestore ещё не загрузился. Проверьте интернет или доступность gstatic.com в сети.";
-        window.renderDiagnosticsUI();
-      }
-    };
+      window.__ackzModuleLoaded = false;
+      window.__ackzDiagState = {
+        online: typeof navigator !== "undefined" ? navigator.onLine : true,
+        sdkLoaded: false,
+        stage: "Loading Firebase Realtime Database SDK...",
+        rtdbReadOk: false,
+        rtdbWriteOk: false,
+        errorCode: "",
+        errorMessage: "",
+        hint: "Connecting directly to Firebase Realtime Database...",
+        path: "adventure-club-kz/public/data/...",
+        collections: { trips: 0, guides: 0, users: 0, bookings: 0 },
+        lastCheckedAt: new Date().toLocaleTimeString()
+      };
 
-    window.copyDiagnosticReport = function() {
-      var d = window.__ackzDiagState;
-      var text = [
-        "ADVENTURE CLUB KZ — ОТЧЁТ ДИАГНОСТИКИ",
-        "Время: " + d.lastCheckedAt,
-        "Сеть: " + (d.online ? "Онлайн" : "Офлайн"),
-        "Режим: Прямой доступ к Cloud Firestore (без Auth)",
-        "Firestore SDK загружен: " + (d.sdkLoaded ? "Да" : "Нет"),
-        "Этап: " + d.stage,
-        "Firestore Read OK: " + d.firestoreReadOk,
-        "Firestore Write OK: " + d.firestoreWriteOk,
-        "Путь: " + d.path,
-        "Коллекции: " + JSON.stringify(d.collections),
-        d.errorCode ? ("Ошибка: " + d.errorCode + " — " + d.errorMessage) : "Ошибок нет",
-        "Рекомендация: " + d.hint,
-        "UserAgent: " + navigator.userAgent
-      ].join("\n");
+      window.renderDiagnosticsUI = function(customChecks) {
+        window.applyLanguageDom();
+        var d = window.__ackzDiagState;
+        var dot = document.getElementById("diag-status-dot");
+        var summary = document.getElementById("diag-summary");
+        var checksEl = document.getElementById("diag-checks-list");
+        var syncEl = document.getElementById("diag-sync-content");
 
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        if (typeof window.showToast === "function") window.showToast("Технический лог скопирован");
-      } catch (e) {}
-      document.body.removeChild(ta);
-    };
+        var checks = customChecks || [
+          { name: "Network", ok: d.online, detail: d.online ? "Online" : "Offline" },
+          { name: "RTDB SDK (gstatic)", ok: d.sdkLoaded, detail: d.sdkLoaded ? "Loaded" : "Waiting / blocked" },
+          { name: "RTDB Read", ok: d.rtdbReadOk, detail: d.rtdbReadOk ? "Listener active" : (d.errorCode || "No link") },
+          { name: "RTDB Write", ok: d.rtdbWriteOk, detail: d.rtdbWriteOk ? "Write OK" : "Unchecked / denied" }
+        ];
 
-    // Таймер контроля загрузки модульного Firestore SDK (4 сек)
-    setTimeout(function() {
-      if (!window.__ackzModuleLoaded) {
-        window.__ackzDiagState.sdkLoaded = false;
-        window.__ackzDiagState.stage = "Таймаут загрузки Firestore SDK с gstatic.com";
-        window.__ackzDiagState.errorCode = "cdn/timeout-or-blocked";
-        window.__ackzDiagState.errorMessage = "Браузер/WebView не смог загрузить модули https://www.gstatic.com/firebasejs/11.6.1/";
-        window.__ackzDiagState.hint = "Проверьте интернет-соединение или убедитесь, что домен gstatic.com не заблокирован провайдером/VPN.";
-        window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
-        window.renderDiagnosticsUI();
-      }
-    }, 4000);
+        var passed = checks.filter(function(c) { return c.ok; }).length;
+        var allOk = passed === checks.length && d.rtdbReadOk;
+
+        if (dot) {
+          dot.className = "w-2 h-2 rounded-full shrink-0 " + (allOk ? "bg-emerald-400" : "bg-amber-400");
+        }
+        if (summary) {
+          summary.textContent = "RTDB / SELF-CHECK: " + passed + "/" + checks.length + " OK";
+        }
+
+        if (checksEl) {
+          checksEl.innerHTML = checks.map(function(c) {
+            var cls = c.ok ? "text-emerald-300" : "text-amber-300";
+            var mark = c.ok ? "✓" : "•";
+            return '<div class="flex items-center justify-between gap-2 py-0.5">' +
+              '<span class="' + cls + '">' + mark + ' ' + c.name + '</span>' +
+              '<span class="text-brand-earth truncate">' + c.detail + '</span>' +
+            '</div>';
+          }).join("");
+        }
+
+        if (syncEl) {
+          var html = '<div class="space-y-1.5">' +
+            '<div><span class="text-brand-sand font-semibold">DB:</span> Firebase Realtime Database</div>' +
+            '<div><span class="text-brand-sand font-semibold">Stage:</span> ' + d.stage + '</div>' +
+            '<div><span class="text-brand-sand font-semibold">Path:</span> <span class="font-mono text-[10px]">' + d.path + '</span></div>' +
+            '<div><span class="text-brand-sand font-semibold">Records:</span> trips=' + d.collections.trips + ', guides=' + d.collections.guides + ', users=' + d.collections.users + ', bookings=' + d.collections.bookings + '</div>';
+
+          if (d.errorCode || d.errorMessage) {
+            html += '<div class="p-2 rounded-lg bg-rose-950/70 border border-rose-500/30 text-rose-200">' +
+              '<div class="font-bold">Error: ' + (d.errorCode || "unknown") + '</div>' +
+              '<div class="text-[10px] mt-0.5 opacity-90">' + d.errorMessage + '</div>' +
+            '</div>';
+          }
+
+          if (d.hint) {
+            html += '<div class="p-2 rounded-lg bg-brand-card border border-brand-sand/15 text-brand-sand/90">' +
+              '<span class="font-semibold text-amber-300">Action:</span> ' + d.hint +
+            '</div>';
+          }
+
+          html += '<div class="text-[10px] text-brand-earth/80">Updated: ' + d.lastCheckedAt + '</div></div>';
+          syncEl.innerHTML = html;
+        }
+      };
+
+      window.toggleDiagnosticsPanel = function(forceOpen) {
+        var panel = document.getElementById("diag-details-panel");
+        var btn = document.getElementById("diag-toggle-btn");
+        var card = document.getElementById("diag-card");
+        if (!panel) return;
+
+        var shouldOpen = forceOpen === true ? true : panel.classList.contains("hidden");
+        if (shouldOpen) {
+          panel.classList.remove("hidden");
+          if (btn) btn.textContent = window.t("diag_hide_btn");
+          if (typeof window.runSelfDiagnostics === "function") {
+            window.runSelfDiagnostics();
+          } else {
+            window.renderDiagnosticsUI();
+          }
+          if (card && card.scrollIntoView) {
+            card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          panel.classList.add("hidden");
+          if (btn) btn.textContent = window.t("diag_report_btn");
+        }
+      };
+
+      window.recheckCloudSync = function() {
+        if (typeof window.__ackzRunCloudSync === "function") {
+          window.__ackzRunCloudSync(true);
+        } else {
+          window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
+          window.__ackzDiagState.errorCode = "sdk-not-loaded";
+          window.__ackzDiagState.hint = "Firebase Realtime Database module has not loaded yet.";
+          window.renderDiagnosticsUI();
+        }
+      };
+
+      window.copyDiagnosticReport = function() {
+        var d = window.__ackzDiagState;
+        var text = [
+          "ADVENTURE CLUB KZ — REALTIME DB DIAGNOSTIC REPORT",
+          "Time: " + d.lastCheckedAt,
+          "Lang: " + (window.__ackzLang || "ru"),
+          "Network: " + (d.online ? "Online" : "Offline"),
+          "DB: Firebase Realtime Database",
+          "SDK Loaded: " + (d.sdkLoaded ? "Yes" : "No"),
+          "Stage: " + d.stage,
+          "RTDB Read OK: " + d.rtdbReadOk,
+          "RTDB Write OK: " + d.rtdbWriteOk,
+          "Path: " + d.path,
+          "Counts: " + JSON.stringify(d.collections),
+          d.errorCode ? ("Error: " + d.errorCode + " — " + d.errorMessage) : "No errors",
+          "Hint: " + d.hint,
+          "UserAgent: " + navigator.userAgent
+        ].join("\n");
+
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          if (typeof window.showToast === "function") window.showToast(window.t("toast_log_copied"));
+        } catch (e) {}
+        document.body.removeChild(ta);
+      };
+
+      setTimeout(function() {
+        if (!window.__ackzModuleLoaded) {
+          window.__ackzDiagState.sdkLoaded = false;
+          window.__ackzDiagState.stage = "Firebase SDK timeout from gstatic.com";
+          window.__ackzDiagState.errorCode = "cdn/timeout-or-blocked";
+          window.__ackzDiagState.errorMessage = "Could not load modules from https://www.gstatic.com/firebasejs/11.6.1/";
+          window.__ackzDiagState.hint = "Check internet access or gstatic.com availability.";
+          window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
+          window.renderDiagnosticsUI();
+        }
+      }, 4000);
+    })();
   </script>
 
+  <!-- Модуль приложения: Firebase Realtime Database + Мультиязычность RU/EN/KK + Кабинет + Пост IG/TG -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     window.__ackzModuleLoaded = true;
     window.__ackzDiagState.sdkLoaded = true;
-    window.__ackzDiagState.stage = "Firestore SDK загружен, прямое подключение к БД...";
-    window.__ackzDiagState.hint = "Подключаемся напрямую к Cloud Firestore без использования Firebase Auth...";
+    window.__ackzDiagState.stage = "Firebase Realtime Database SDK loaded...";
+    window.__ackzDiagState.hint = "Connecting to Realtime Database adventure-club-kz-56596-default-rtdb...";
     window.renderDiagnosticsUI();
 
     /**
-     * Конфигурация Firebase проекта ADVENTURE CLUB KZ для прямой синхронизации
-     * с Cloud Firestore и автоматическим резервным сохранением в localStorage.
+     * Конфигурация Firebase Realtime Database для проекта ADVENTURE CLUB KZ
      */
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBnJCXh3zcybyqQl4ko9SEjjaxkrNRy7tk",
-      authDomain: "adventure-club-kz.firebaseapp.com",
-      databaseURL: "https://adventure-club-kz-default-rtdb.firebaseio.com",
-      projectId: "adventure-club-kz",
-      storageBucket: "adventure-club-kz.firebasestorage.app",
-      messagingSenderId: "545062920685",
-      appId: "1:545062920685:web:0c602fb8c9ed98738c87e4",
-      measurementId: "G-NRRP9YLGXZ"
+      apiKey: "AIzaSyD51vPlIK3mDWbMmvc2_ixo1rhQtkZQWfY",
+      authDomain: "adventure-club-kz-56596.firebaseapp.com",
+      databaseURL: "https://adventure-club-kz-56596-default-rtdb.firebaseio.com",
+      projectId: "adventure-club-kz-56596",
+      storageBucket: "adventure-club-kz-56596.firebasestorage.app",
+      messagingSenderId: "869271664400",
+      appId: "1:869271664400:web:bcfafd81c61c3e1f08d795",
+      measurementId: "G-8GMRSWSCDQ"
     };
 
     const WHATSAPP_PHONE = "77054127588";
@@ -1481,6 +2246,7 @@
     window.showToast = function(msg) {
       const el = document.getElementById("toast");
       const box = document.getElementById("toast-box");
+      if (!el || !box) return;
       box.textContent = msg;
       el.classList.remove("opacity-0");
       el.classList.add("opacity-100");
@@ -1494,46 +2260,34 @@
     function updateSyncBadge(mode, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-label");
-      label.textContent = text;
-      dot.className = "w-1.5 h-1.5 rounded-full " + (mode === "cloud" ? "bg-emerald-400" : "bg-amber-400");
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.className = "w-1.5 h-1.5 rounded-full " + (mode === "cloud" ? "bg-emerald-400" : "bg-amber-400");
+      }
     }
 
-    function explainFirebaseError(err) {
-      const code = err?.code || err?.name || "unknown-error";
+    function explainRtdbError(err) {
+      const code = err?.code || err?.name || "rtdb-error";
       const message = err?.message || String(err);
 
-      if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") {
+      if (message.toLowerCase().includes("permission_denied") || code.toLowerCase().includes("permission")) {
         return {
-          code,
+          code: "permission_denied",
           message,
-          hint: "Проверьте apiKey в конфигурации Firebase (Project Settings → General)."
+          hint: 'В Firebase Console → Realtime Database → Правила задайте {"rules": {".read": true, ".write": true}} и нажмите «Опубликовать».'
         };
       }
-      if (code === "permission-denied" || message.toLowerCase().includes("missing or insufficient permissions")) {
+      if (message.toLowerCase().includes("network") || code.toLowerCase().includes("network")) {
         return {
-          code: "permission-denied",
+          code: "network-error",
           message,
-          hint: "Правила Firestore запрещают прямой доступ без Auth. В Firebase Console → Firestore Database → Rules задайте «allow read, write: if true;» и нажмите Publish."
-        };
-      }
-      if (code === "unavailable" || message.toLowerCase().includes("offline") || message.toLowerCase().includes("network")) {
-        return {
-          code: "unavailable",
-          message,
-          hint: "Нет соединения с серверами Google Firestore. Проверьте интернет или отключите блокировщик/VPN."
-        };
-      }
-      if (code === "failed-precondition") {
-        return {
-          code,
-          message,
-          hint: "База Firestore ещё не создана в проекте. Откройте Firebase Console → Firestore Database и нажмите «Create database»."
+          hint: "Нет связи с Realtime Database. Проверьте интернет-соединение и databaseURL."
         };
       }
       return {
         code,
         message,
-        hint: "Проверьте в Firebase Console: 1) Создана ли Firestore Database, 2) Разрешены ли правила «allow read, write: if true;» в Firestore Rules."
+        hint: "Проверьте databaseURL (https://adventure-club-kz-56596-default-rtdb.firebaseio.com) и правила доступа Realtime Database."
       };
     }
 
@@ -1542,9 +2296,23 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         const [y, m, d] = dateStr.split("-").map(Number);
         const dt = new Date(y, m - 1, d);
-        const weekdays = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-        const months = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
-        return `${weekdays[dt.getDay()]}, ${d} ${months[m - 1]}`;
+        const lang = window.__ackzLang || "ru";
+        const maps = {
+          ru: {
+            w: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+            m: ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+          },
+          en: {
+            w: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            m: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+          },
+          kk: {
+            w: ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"],
+            m: ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"]
+          }
+        };
+        const loc = maps[lang] || maps.ru;
+        return `${loc.w[dt.getDay()]}, ${d} ${loc.m[m - 1]}`;
       }
       return dateStr;
     }
@@ -1557,8 +2325,20 @@
         .replace(/"/g, "&quot;");
     }
 
+    function rtdbPath(...segments) {
+      return [state.appId, "public", "data", ...segments].join("/");
+    }
+
+    function mapObjectToArray(val) {
+      if (!val || typeof val !== "object") return [];
+      return Object.entries(val).map(([key, item]) => ({
+        id: item && item.id ? item.id : key,
+        ...(typeof item === "object" && item !== null ? item : {})
+      }));
+    }
+
     // =========================================================================
-    // ДАННЫЕ: ПРЯМОЙ ДОСТУП К CLOUD FIRESTORE + LOCALSTORAGE FALLBACK + ДИАГНОСТИКА
+    // ДАННЫЕ: FIREBASE REALTIME DATABASE + LOCALSTORAGE FALLBACK + ДИАГНОСТИКА
     // =========================================================================
     async function initDataLayer(isRecheck = false) {
       const diag = window.__ackzDiagState;
@@ -1573,7 +2353,7 @@
       let configToUse = null;
       if (typeof __firebase_config !== "undefined" && __firebase_config) {
         try { configToUse = JSON.parse(__firebase_config); } catch (e) {}
-      } else if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+      } else if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.databaseURL) {
         configToUse = MANUAL_FIREBASE_CONFIG;
       }
 
@@ -1581,14 +2361,14 @@
         state.appId = __app_id;
       }
 
-      diag.path = `artifacts/${state.appId}/public/data/...`;
+      diag.path = rtdbPath("trips / bookings / guides / users / settings");
 
       if (!configToUse) {
-        diag.stage = "Конфиг Firebase не задан";
+        diag.stage = "Firebase config missing";
         diag.errorCode = "config/missing";
-        diag.hint = "Укажите рабочие ключи Firebase в MANUAL_FIREBASE_CONFIG.";
+        diag.hint = "Set valid Realtime Database config in MANUAL_FIREBASE_CONFIG.";
         loadFromLocalFallback();
-        updateSyncBadge("local", "Локально");
+        updateSyncBadge("local", window.t("sync_local"));
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
         runSelfDiagnostics();
@@ -1596,50 +2376,51 @@
       }
 
       try {
-        diag.stage = "Шаг 1/2: Подключение напрямую к Cloud Firestore...";
+        diag.stage = "Connecting to Firebase Realtime Database...";
         runSelfDiagnostics();
 
         const app = getApps().length ? getApp() : initializeApp(configToUse);
-        const db = getFirestore(app);
+        const db = getDatabase(app, configToUse.databaseURL);
         state.db = db;
 
-        const tripsCol = collection(db, "artifacts", state.appId, "public", "data", "trips");
-        const bookingsCol = collection(db, "artifacts", state.appId, "public", "data", "bookings");
-        const guidesCol = collection(db, "artifacts", state.appId, "public", "data", "guides");
-        const usersCol = collection(db, "artifacts", state.appId, "public", "data", "users");
-        const settingsCol = collection(db, "artifacts", state.appId, "public", "data", "settings");
+        const tripsRef = ref(db, rtdbPath("trips"));
+        const bookingsRef = ref(db, rtdbPath("bookings"));
+        const guidesRef = ref(db, rtdbPath("guides"));
+        const usersRef = ref(db, rtdbPath("users"));
+        const settingsSecRef = ref(db, rtdbPath("settings/security"));
 
-        const handleSnapshotError = (colName) => (err) => {
-          console.error(`Firestore [${colName}] error:`, err);
-          const info = explainFirebaseError(err);
+        const handleRtdbError = (nodeName) => (err) => {
+          console.error(`RTDB [${nodeName}] error:`, err);
+          const info = explainRtdbError(err);
           state.cloudEnabled = false;
-          diag.firestoreReadOk = false;
-          diag.stage = `Ошибка чтения коллекции "${colName}"`;
+          diag.rtdbReadOk = false;
+          diag.stage = `RTDB read error at "${nodeName}"`;
           diag.errorCode = info.code;
           diag.errorMessage = info.message;
           diag.hint = info.hint;
           diag.lastCheckedAt = new Date().toLocaleTimeString();
-          updateSyncBadge("local", "Локально");
+          updateSyncBadge("local", window.t("sync_local"));
           if (state.trips.length === 0) loadFromLocalFallback();
           runSelfDiagnostics();
         };
 
-        const unsubTrips = onSnapshot(tripsCol, async (snap) => {
+        const unsubTrips = onValue(tripsRef, async (snap) => {
           state.cloudEnabled = true;
-          diag.firestoreReadOk = true;
+          diag.rtdbReadOk = true;
           diag.errorCode = "";
           diag.errorMessage = "";
-          diag.stage = "Шаг 2/2: Прямая синхронизация с Firestore активна";
-          diag.hint = "Облачная база подключена напрямую без Auth. Изменения синхронизируются между устройствами.";
+          diag.stage = "Realtime Database live listener active";
           diag.lastCheckedAt = new Date().toLocaleTimeString();
-          updateSyncBadge("cloud", "Облако");
+          updateSyncBadge("cloud", window.t("sync_cloud"));
 
-          if (snap.empty) {
+          if (!snap.exists()) {
             try {
-              for (const t of DEFAULT_TRIPS) await setDoc(doc(tripsCol, t.id), t);
+              for (const t of DEFAULT_TRIPS) {
+                await set(ref(db, rtdbPath("trips", t.id)), t);
+              }
             } catch (writeErr) {
-              const info = explainFirebaseError(writeErr);
-              diag.firestoreWriteOk = false;
+              const info = explainRtdbError(writeErr);
+              diag.rtdbWriteOk = false;
               diag.errorCode = info.code;
               diag.errorMessage = info.message;
               diag.hint = info.hint;
@@ -1647,42 +2428,41 @@
             }
             return;
           }
-          const arr = [];
-          snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+
+          const arr = mapObjectToArray(snap.val());
           arr.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
           state.trips = arr;
           diag.collections.trips = arr.length;
           renderAll();
           runSelfDiagnostics();
-        }, handleSnapshotError("trips"));
+        }, handleRtdbError("trips"));
 
-        const unsubBookings = onSnapshot(bookingsCol, (snap) => {
-          const arr = [];
-          snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+        const unsubBookings = onValue(bookingsRef, (snap) => {
+          const arr = snap.exists() ? mapObjectToArray(snap.val()) : [];
           arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.bookings = arr;
           diag.collections.bookings = arr.length;
           renderAll();
-        }, handleSnapshotError("bookings"));
+        }, handleRtdbError("bookings"));
 
-        const unsubGuides = onSnapshot(guidesCol, async (snap) => {
-          if (snap.empty) {
+        const unsubGuides = onValue(guidesRef, async (snap) => {
+          if (!snap.exists()) {
             try {
-              for (const g of DEFAULT_GUIDES) await setDoc(doc(guidesCol, g.id), g);
+              for (const g of DEFAULT_GUIDES) {
+                await set(ref(db, rtdbPath("guides", g.id)), g);
+              }
             } catch (e) {}
             return;
           }
-          const arr = [];
-          snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+          const arr = mapObjectToArray(snap.val());
           state.guides = arr;
           diag.collections.guides = arr.length;
           checkAutoRoleLogin();
           renderAll();
-        }, handleSnapshotError("guides"));
+        }, handleRtdbError("guides"));
 
-        const unsubUsers = onSnapshot(usersCol, (snap) => {
-          const arr = [];
-          snap.forEach((d) => arr.push({ id: d.id, ...d.data() }));
+        const unsubUsers = onValue(usersRef, (snap) => {
+          const arr = snap.exists() ? mapObjectToArray(snap.val()) : [];
           arr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
           state.users = arr;
           diag.collections.users = arr.length;
@@ -1692,40 +2472,38 @@
           }
           renderProfileView();
           if (state.staffRole === "owner") renderUsersDatabase();
-        }, handleSnapshotError("users"));
+        }, handleRtdbError("users"));
 
-        const unsubSettings = onSnapshot(settingsCol, (snap) => {
-          snap.forEach((d) => {
-            if (d.id === "security") {
-              const data = d.data();
-              if (data.ownerPin) state.ownerPin = String(data.ownerPin);
-              if (data.ownerTgId !== undefined) state.ownerTgId = String(data.ownerTgId || "");
-              checkAutoRoleLogin();
-              renderOwnerSecurityBox();
-            }
-          });
-        }, handleSnapshotError("settings"));
+        const unsubSettings = onValue(settingsSecRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.val() || {};
+            if (data.ownerPin) state.ownerPin = String(data.ownerPin);
+            if (data.ownerTgId !== undefined) state.ownerTgId = String(data.ownerTgId || "");
+            checkAutoRoleLogin();
+            renderOwnerSecurityBox();
+          }
+        }, handleRtdbError("settings/security"));
 
         activeUnsubscribers = [unsubTrips, unsubBookings, unsubGuides, unsubUsers, unsubSettings];
 
-        // Тестовая запись для проверки прав Firestore Rules при прямом доступе
+        // Тестовая запись для проверки прав Realtime Database
         try {
-          await setDoc(doc(db, "artifacts", state.appId, "public", "data", "diagnostics", "ping"), {
+          await set(ref(db, rtdbPath("diagnostics", "ping")), {
             lastPingAt: Date.now(),
-            mode: "direct-firestore"
+            db: "realtime-database"
           });
-          diag.firestoreWriteOk = true;
+          diag.rtdbWriteOk = true;
           state.cloudEnabled = true;
-          diag.firestoreReadOk = true;
+          diag.rtdbReadOk = true;
           diag.errorCode = "";
           diag.errorMessage = "";
-          diag.stage = "Прямая синхронизация Firestore подтверждена (чтение и запись ОК)";
-          diag.hint = "Облачная синхронизация работает напрямую через Firestore.";
-          updateSyncBadge("cloud", "Облако");
+          diag.stage = "Realtime Database connected (read & write OK)";
+          diag.hint = "Live synchronization with Realtime Database is active.";
+          updateSyncBadge("cloud", window.t("sync_cloud"));
         } catch (pingErr) {
-          const info = explainFirebaseError(pingErr);
-          diag.firestoreWriteOk = false;
-          diag.stage = "Ошибка тестовой записи в Firestore";
+          const info = explainRtdbError(pingErr);
+          diag.rtdbWriteOk = false;
+          diag.stage = "RTDB test write failed";
           diag.errorCode = info.code;
           diag.errorMessage = info.message;
           diag.hint = info.hint;
@@ -1734,25 +2512,27 @@
 
         await registerOrSyncTelegramUser(tgRawUser);
         runSelfDiagnostics();
-        if (isRecheck) showToast(diag.firestoreWriteOk ? "Облако подключено" : "Ошибка облака — см. отчёт");
+        if (isRecheck) {
+          showToast(diag.rtdbWriteOk ? window.t("toast_cloud_ok") : window.t("toast_cloud_err"));
+        }
       } catch (err) {
-        console.error("Firestore init error:", err);
-        const info = explainFirebaseError(err);
+        console.error("RTDB init error:", err);
+        const info = explainRtdbError(err);
         state.cloudEnabled = false;
-        diag.firestoreReadOk = false;
-        diag.firestoreWriteOk = false;
-        diag.stage = "Сбой подключения к Firestore";
+        diag.rtdbReadOk = false;
+        diag.rtdbWriteOk = false;
+        diag.stage = "RTDB initialization error";
         diag.errorCode = info.code;
         diag.errorMessage = info.message;
         diag.hint = info.hint;
         diag.lastCheckedAt = new Date().toLocaleTimeString();
 
-        updateSyncBadge("local", "Локально");
+        updateSyncBadge("local", window.t("sync_local"));
         loadFromLocalFallback();
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
         runSelfDiagnostics();
-        if (isRecheck) showToast("Ошибка подключения — проверьте отчёт");
+        if (isRecheck) showToast(window.t("toast_cloud_err"));
       }
     }
 
@@ -1819,7 +2599,7 @@
 
       const record = {
         tgId,
-        firstName: tgUser.first_name || "Участник",
+        firstName: tgUser.first_name || window.t("role_participant"),
         lastName: tgUser.last_name || "",
         username: tgUser.username ? `@${tgUser.username.replace(/^@/, "")}` : "",
         photoUrl: tgUser.photo_url || "",
@@ -1847,7 +2627,7 @@
       document.getElementById("browser-demo-login-box").classList.add("hidden");
       await registerOrSyncTelegramUser(demo);
       checkAutoRoleLogin();
-      showToast("Выполнен тестовый вход в ТГ");
+      showToast(window.t("toast_demo_login"));
     };
 
     async function upsertUserInDb(record) {
@@ -1857,7 +2637,7 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "users", String(record.tgId)), record);
+          await set(ref(state.db, rtdbPath("users", String(record.tgId))), record);
         } catch (e) {}
       } else {
         persistLocalFallback();
@@ -1903,6 +2683,18 @@
       if (!isSched) renderProfileView();
     };
 
+    function formatRoleLabel(role) {
+      if (role === "owner") return window.t("role_owner");
+      if (role === "guide") return window.t("role_guide");
+      return window.t("role_participant");
+    }
+
+    function formatDifficultyLabel(diff) {
+      if (diff === "Новичок") return window.t("lvl_beginner");
+      if (diff === "Сложный") return window.t("lvl_advanced");
+      return window.t("lvl_intermediate");
+    }
+
     function renderProfileView() {
       const u = state.currentUser;
       const avatarBox = document.getElementById("user-avatar-box");
@@ -1912,33 +2704,37 @@
       const bookingsEl = document.getElementById("user-bookings-list");
 
       if (!u) {
-        nameEl.textContent = "Гость Adventure Club";
-        metaEl.textContent = "Telegram ID не определён (браузер)";
+        if (nameEl) nameEl.textContent = window.t("guest_name");
+        if (metaEl) metaEl.textContent = window.t("tg_id_unknown");
+        if (roleEl) roleEl.textContent = window.t("role_participant");
         return;
       }
 
-      nameEl.textContent = [u.firstName, u.lastName].filter(Boolean).join(" ") || "Участник";
-      metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
+      if (nameEl) nameEl.textContent = [u.firstName, u.lastName].filter(Boolean).join(" ") || window.t("role_participant");
+      if (metaEl) metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
 
-      if (u.photoUrl) {
+      if (u.photoUrl && avatarBox) {
         avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AC'" />`;
-      } else {
+      } else if (avatarBox) {
         avatarBox.textContent = ((u.firstName?.[0] || "A") + (u.lastName?.[0] || "C")).toUpperCase();
       }
 
-      roleEl.textContent = u.role === "owner" ? "Владелец" : (u.role === "guide" ? "Гид" : "Участник");
-      document.getElementById("profile-phone-input").value = u.phone || "";
-      document.getElementById("profile-level-select").value = u.level || "Новичок";
+      if (roleEl) roleEl.textContent = formatRoleLabel(u.role);
+      const phoneInp = document.getElementById("profile-phone-input");
+      const lvlSel = document.getElementById("profile-level-select");
+      if (phoneInp) phoneInp.value = u.phone || "";
+      if (lvlSel) lvlSel.value = u.level || "Новичок";
 
+      if (!bookingsEl) return;
       const myBookings = state.bookings.filter((b) => String(b.tgId) === String(u.tgId));
       if (myBookings.length === 0) {
-        bookingsEl.innerHTML = `<p class="text-brand-earth">Заявок пока нет.</p>`;
+        bookingsEl.innerHTML = `<p class="text-brand-earth">${escapeHtml(window.t("no_bookings_yet"))}</p>`;
       } else {
         bookingsEl.innerHTML = myBookings.slice(0, 12).map((b) => {
           const map = {
-            pending: { label: "Ожидает подтверждения", cls: "text-amber-200 bg-amber-500/15 border-amber-400/30" },
-            confirmed: { label: "Подтверждено", cls: "text-emerald-200 bg-emerald-500/15 border-emerald-400/30" },
-            rejected: { label: "Отклонено", cls: "text-rose-200 bg-rose-500/15 border-rose-400/30" }
+            pending: { label: window.t("st_pending"), cls: "text-amber-200 bg-amber-500/15 border-amber-400/30" },
+            confirmed: { label: window.t("st_confirmed"), cls: "text-emerald-200 bg-emerald-500/15 border-emerald-400/30" },
+            rejected: { label: window.t("st_rejected"), cls: "text-rose-200 bg-rose-500/15 border-rose-400/30" }
           };
           const st = map[b.status] || map.pending;
           return `
@@ -1947,7 +2743,7 @@
                 <span class="text-brand-sand font-semibold truncate">${escapeHtml(b.tripTitle)}</span>
                 <span class="text-[10px] text-brand-earth shrink-0">${escapeHtml(formatTripDate(b.tripDate))}</span>
               </div>
-              <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-medium ${st.cls}">${st.label}</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-medium ${st.cls}">${escapeHtml(st.label)}</span>
             </div>
           `;
         }).join("");
@@ -1957,14 +2753,14 @@
     window.saveUserProfileExtras = async function(e) {
       e.preventDefault();
       if (!state.currentUser) {
-        showToast("Сначала выполните вход в ТГ");
+        showToast(window.t("toast_login_first"));
         return;
       }
       state.currentUser.phone = document.getElementById("profile-phone-input").value.trim();
       state.currentUser.level = document.getElementById("profile-level-select").value;
       state.currentUser.lastSeen = Date.now();
       await upsertUserInDb(state.currentUser);
-      showToast("Профиль сохранён");
+      showToast(window.t("toast_profile_saved"));
     };
 
     // =========================================================================
@@ -1983,6 +2779,7 @@
 
     function renderPublicTrips() {
       const container = document.getElementById("trips-list");
+      if (!container) return;
       let list = [...state.trips];
       if (state.filter === "Поход" || state.filter === "Скалы") {
         list = list.filter((t) => (t.category || "Поход") === state.filter);
@@ -1991,7 +2788,7 @@
       if (list.length === 0) {
         container.innerHTML = `
           <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-6 text-center">
-            <p class="text-sm text-brand-sand font-medium">Выездов в этом разделе пока нет</p>
+            <p class="text-sm text-brand-sand font-medium">${escapeHtml(window.t("no_trips_in_cat"))}</p>
           </div>
         `;
         return;
@@ -2002,6 +2799,8 @@
         const total = Number(trip.spotsTotal) || 12;
         const isSoldOut = free <= 0;
         const category = trip.category || "Поход";
+        const catLabel = category === "Скалы" ? window.t("cat_climb") : window.t("cat_hike");
+        const diffLabel = formatDifficultyLabel(trip.difficulty);
         const prettyDate = formatTripDate(trip.date);
 
         const myBooking = state.currentUser
@@ -2011,13 +2810,17 @@
         let statusHtml = "";
         if (myBooking) {
           if (myBooking.status === "confirmed") {
-            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-medium">✓ Заявка подтверждена</div>`;
+            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-medium">${escapeHtml(window.t("st_confirmed"))}</div>`;
           } else if (myBooking.status === "rejected") {
-            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs font-medium">✕ Заявка отклонена</div>`;
+            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs font-medium">${escapeHtml(window.t("st_rejected"))}</div>`;
           } else {
-            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-medium">⏳ Ожидает подтверждения</div>`;
+            statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-medium">${escapeHtml(window.t("st_pending"))}</div>`;
           }
         }
+
+        const spotsText = isSoldOut
+          ? window.t("sold_out")
+          : window.t("spots_of", { free: free, total: total });
 
         return `
           <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-md overflow-hidden">
@@ -2027,10 +2830,10 @@
               </span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${category === "Скалы" ? "bg-amber-500/15 border-amber-400/30 text-amber-200" : "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"} border text-[10px] font-display font-bold uppercase">
-                  ${escapeHtml(category)}
+                  ${escapeHtml(catLabel)}
                 </span>
                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth">
-                  ${escapeHtml(trip.difficulty)}
+                  ${escapeHtml(diffLabel)}
                 </span>
               </div>
             </div>
@@ -2041,7 +2844,7 @@
 
             <div class="flex items-start justify-between gap-3 text-xs mb-2.5">
               <div class="text-brand-earth min-w-0 break-words">
-                📍 ${escapeHtml(trip.location)}
+                ${escapeHtml(window.t("location_prefix"))}${escapeHtml(trip.location)}
               </div>
               <div class="font-display font-bold text-sm text-brand-sand shrink-0">
                 ${escapeHtml(trip.price)}
@@ -2053,9 +2856,9 @@
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-brand-sand/10 mb-3 text-xs">
-              <span class="text-brand-earth">Свободно мест:</span>
+              <span class="text-brand-earth">${escapeHtml(window.t("free_spots_label"))}</span>
               <span class="font-semibold ${isSoldOut ? 'text-rose-400' : 'text-brand-sand'}">
-                ${isSoldOut ? 'Мест нет' : `${free} из ${total}`}
+                ${escapeHtml(spotsText)}
               </span>
             </div>
 
@@ -2070,7 +2873,7 @@
                   : 'bg-brand-sand text-brand-dark'
               }"
             >
-              <span class="truncate">ЗАПИСАТЬСЯ В WHATSAPP</span>
+              <span class="truncate">${escapeHtml(window.t("book_whatsapp_btn"))}</span>
             </button>
           </article>
         `;
@@ -2099,7 +2902,7 @@
         tripTime: trip.time,
         guideId: trip.guideId || "",
         tgId: u ? String(u.tgId) : "",
-        userName: u ? [u.firstName, u.lastName].filter(Boolean).join(" ") : "Гость из браузера",
+        userName: u ? [u.firstName, u.lastName].filter(Boolean).join(" ") : window.t("guest_name"),
         username: u?.username || "",
         status: "pending",
         createdAt: Date.now()
@@ -2107,7 +2910,7 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "bookings", bookingId), bookingRecord);
+          await set(ref(state.db, rtdbPath("bookings", bookingId)), bookingRecord);
         } catch (e) {}
       } else {
         state.bookings.unshift(bookingRecord);
@@ -2115,7 +2918,7 @@
         renderAll();
       }
 
-      showToast("Заявка добавлена: Ожидает подтверждения");
+      showToast(window.t("toast_booking_added"));
 
       const msgLines = [
         `Салем, Adventure Club KZ! Хочу записаться на выезд:`,
@@ -2151,9 +2954,9 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "bookings", bookingId), updatedBooking);
+          await set(ref(state.db, rtdbPath("bookings", bookingId)), updatedBooking);
           if (updatedTrip) {
-            await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", updatedTrip.id), updatedTrip);
+            await set(ref(state.db, rtdbPath("trips", updatedTrip.id)), updatedTrip);
           }
         } catch (e) {}
       } else {
@@ -2167,7 +2970,7 @@
         renderAll();
       }
 
-      showToast(nextStatus === "confirmed" ? "Подтверждено (−1 место)" : "Заявка отклонена");
+      showToast(nextStatus === "confirmed" ? window.t("toast_booking_confirmed") : window.t("toast_booking_rejected"));
     };
 
     function renderPendingBookings() {
@@ -2183,7 +2986,7 @@
       badgeEl.textContent = String(pending.length);
 
       if (pending.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Ожидающих заявок нет</p>`;
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">${escapeHtml(window.t("no_pending_bookings"))}</p>`;
         return;
       }
 
@@ -2192,17 +2995,17 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(b.userName)}</div>
-              <div class="text-[11px] text-brand-earth truncate">${escapeHtml(b.username || (b.tgId ? "ID: " + b.tgId : "Гость"))}</div>
+              <div class="text-[11px] text-brand-earth truncate">${escapeHtml(b.username || (b.tgId ? "ID: " + b.tgId : window.t("guest_name")))}</div>
             </div>
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-[10px] text-amber-200 shrink-0">Ожидает</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-[10px] text-amber-200 shrink-0">${escapeHtml(window.t("st_pending_short"))}</span>
           </div>
           <div class="text-xs text-brand-sand/90 truncate">${escapeHtml(b.tripTitle)}</div>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="resolveBooking('${b.id}', 'confirmed')" class="py-2 px-2 rounded-lg bg-emerald-600 text-white font-display font-bold text-[10px] uppercase truncate">
-              ПОДТВЕРДИТЬ (−1 МЕСТО)
+              ${escapeHtml(window.t("confirm_minus_one"))}
             </button>
             <button type="button" onclick="resolveBooking('${b.id}', 'rejected')" class="py-2 px-2 rounded-lg bg-rose-950/80 border border-rose-500/30 font-display font-bold text-[10px] text-rose-200 uppercase truncate">
-              ОТКЛОНИТЬ
+              ${escapeHtml(window.t("reject_btn"))}
             </button>
           </div>
         </div>
@@ -2231,7 +3034,7 @@
     window.submitPin = function() {
       const code = document.getElementById("pin-input").value.trim();
       if (!code) {
-        showToast("Введите PIN-код");
+        showToast(window.t("toast_enter_pin"));
         return;
       }
       if (code === state.ownerPin) {
@@ -2245,7 +3048,7 @@
         activateStaffSession("guide", guide, false);
         return;
       }
-      showToast("Неверный PIN-код");
+      showToast(window.t("toast_wrong_pin"));
     };
 
     function activateStaffSession(role, guideObj, silent) {
@@ -2260,19 +3063,20 @@
       const grid = document.getElementById("staff-tabs-grid");
       const teamBtn = document.getElementById("tab-btn-team");
       const guideSelectWrap = document.getElementById("trip-guide-select-wrap");
+      const banner = document.getElementById("staff-role-banner");
 
       if (role === "owner") {
-        document.getElementById("staff-role-banner").textContent = "КАБИНЕТ ВЛАДЕЛЬЦА";
+        if (banner) banner.textContent = window.t("owner_cabinet_banner");
         grid.className = "grid grid-cols-3 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
         teamBtn.classList.remove("hidden");
         guideSelectWrap.classList.remove("hidden");
-        if (!silent) showToast("Вход выполнен: Владелец");
+        if (!silent) showToast(window.t("toast_owner_login"));
       } else {
-        document.getElementById("staff-role-banner").textContent = `ГИД: ${guideObj.name}`;
+        if (banner) banner.textContent = window.t("guide_cabinet_banner", { name: guideObj.name });
         grid.className = "grid grid-cols-2 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
         teamBtn.classList.add("hidden");
         guideSelectWrap.classList.add("hidden");
-        if (!silent) showToast(`Кабинет гида: ${guideObj.name}`);
+        if (!silent) showToast(window.t("toast_guide_login", { name: guideObj.name }));
       }
 
       switchAdminTab("schedule");
@@ -2328,7 +3132,7 @@
       const sel = document.getElementById("trip-guide-id");
       if (!sel) return;
       const cur = sel.value;
-      sel.innerHTML = `<option value="">Команда Adventure Club KZ</option>` +
+      sel.innerHTML = `<option value="">${escapeHtml(window.t("team_default_option"))}</option>` +
         state.guides.map((g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join("");
       if (cur) sel.value = cur;
     }
@@ -2358,10 +3162,10 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", id), tripData);
-          showToast(editId ? "Выезд обновлён" : "Выезд опубликован");
+          await set(ref(state.db, rtdbPath("trips", id)), tripData);
+          showToast(editId ? window.t("toast_trip_updated") : window.t("toast_trip_published"));
         } catch (err) {
-          showToast("Ошибка сохранения");
+          showToast(window.t("toast_save_error"));
         }
       } else {
         if (editId) {
@@ -2372,7 +3176,7 @@
         }
         persistLocalFallback();
         renderAll();
-        showToast(editId ? "Выезд обновлён" : "Выезд опубликован");
+        showToast(editId ? window.t("toast_trip_updated") : window.t("toast_trip_published"));
       }
 
       resetTripForm();
@@ -2394,8 +3198,8 @@
       document.getElementById("trip-price").value = trip.price;
       document.getElementById("trip-desc").value = trip.description;
 
-      document.getElementById("form-heading").textContent = "РЕДАКТИРОВАНИЕ ВЫЕЗДА";
-      document.getElementById("save-trip-btn").textContent = "СОХРАНИТЬ ИЗМЕНЕНИЯ";
+      document.getElementById("form-heading").textContent = window.t("edit_trip_heading");
+      document.getElementById("save-trip-btn").textContent = window.t("save_changes_btn");
       document.getElementById("cancel-edit-btn").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -2409,8 +3213,8 @@
       document.getElementById("trip-spots-free").value = "8";
       document.getElementById("trip-spots-total").value = "12";
       document.getElementById("trip-price").value = "16 000 ₸";
-      document.getElementById("form-heading").textContent = "НОВЫЙ ВЫЕЗД";
-      document.getElementById("save-trip-btn").textContent = "ОПУБЛИКОВАТЬ ВЫЕЗД";
+      document.getElementById("form-heading").textContent = window.t("new_trip_heading");
+      document.getElementById("save-trip-btn").textContent = window.t("publish_trip_btn");
       document.getElementById("cancel-edit-btn").classList.add("hidden");
     };
 
@@ -2422,7 +3226,7 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", id), updated);
+          await set(ref(state.db, rtdbPath("trips", id)), updated);
         } catch (e) {}
       } else {
         trip.spotsFree = nextFree;
@@ -2434,49 +3238,54 @@
     window.deleteTrip = async function(id) {
       if (state.cloudEnabled && state.db) {
         try {
-          await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", id));
-          showToast("Выезд удалён");
+          await remove(ref(state.db, rtdbPath("trips", id)));
+          showToast(window.t("toast_trip_deleted"));
         } catch (e) {}
       } else {
         state.trips = state.trips.filter((t) => t.id !== id);
         persistLocalFallback();
         renderAll();
-        showToast("Выезд удалён");
+        showToast(window.t("toast_trip_deleted"));
       }
     };
 
     function renderAdminTrips() {
       const listEl = document.getElementById("admin-trips-list");
+      const countEl = document.getElementById("admin-trips-count");
+      if (!listEl) return;
       let list = [...state.trips];
       if (state.staffRole === "guide" && state.currentGuide) {
         list = list.filter((t) => t.guideId === state.currentGuide.id);
       }
-      document.getElementById("admin-trips-count").textContent = `${list.length} выездов`;
+      if (countEl) countEl.textContent = window.t("trips_count_suffix", { n: list.length });
 
       if (list.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Выездов пока нет</p>`;
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">${escapeHtml(window.t("no_trips_in_cat"))}</p>`;
         return;
       }
 
-      listEl.innerHTML = list.map((t) => `
-        <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
-          <div class="flex items-start justify-between gap-2 mb-1">
-            <span class="text-[11px] text-brand-earth truncate">${escapeHtml(t.category || "Поход")} • ${escapeHtml(formatTripDate(t.date))} • ${escapeHtml(t.time || "")}</span>
-            <span class="text-xs font-semibold text-brand-sand shrink-0">${t.spotsFree}/${t.spotsTotal}</span>
-          </div>
-          <div class="font-display font-bold text-xs text-brand-sand mb-2.5 truncate">${escapeHtml(t.title)}</div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustSpots('${t.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">−1 место</button>
-              <button type="button" onclick="adjustSpots('${t.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">+1</button>
+      listEl.innerHTML = list.map((t) => {
+        const catLabel = (t.category || "Поход") === "Скалы" ? window.t("cat_climb") : window.t("cat_hike");
+        return `
+          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] text-brand-earth truncate">${escapeHtml(catLabel)} • ${escapeHtml(formatTripDate(t.date))} • ${escapeHtml(t.time || "")}</span>
+              <span class="text-xs font-semibold text-brand-sand shrink-0">${t.spotsFree}/${t.spotsTotal}</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="editTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[11px] text-brand-sand">Изм.</button>
-              <button type="button" onclick="deleteTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[11px] text-rose-200">Удал.</button>
+            <div class="font-display font-bold text-xs text-brand-sand mb-2.5 truncate">${escapeHtml(t.title)}</div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustSpots('${t.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">${escapeHtml(window.t("minus_one_spot"))}</button>
+                <button type="button" onclick="adjustSpots('${t.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">${escapeHtml(window.t("plus_one_spot"))}</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[11px] text-brand-sand">${escapeHtml(window.t("edit_short"))}</button>
+                <button type="button" onclick="deleteTrip('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[11px] text-rose-200">${escapeHtml(window.t("delete_short"))}</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     // Владелец: PIN, гиды, база пользователей
@@ -2484,13 +3293,13 @@
       const pinEl = document.getElementById("owner-current-pin-display");
       const tgEl = document.getElementById("owner-tg-id-display");
       if (pinEl) pinEl.textContent = state.ownerPin;
-      if (tgEl) tgEl.textContent = state.ownerTgId ? `ID ${state.ownerTgId}` : "Не привязан";
+      if (tgEl) tgEl.textContent = state.ownerTgId ? window.t("bound_id", { id: state.ownerTgId }) : window.t("not_bound");
     }
 
     async function saveOwnerSecurity() {
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "settings", "security"), {
+          await set(ref(state.db, rtdbPath("settings/security")), {
             ownerPin: state.ownerPin,
             ownerTgId: state.ownerTgId
           });
@@ -2504,25 +3313,25 @@
     window.updateOwnerPin = async function() {
       const val = document.getElementById("new-owner-pin-input").value.trim();
       if (val.length < 4) {
-        showToast("Минимум 4 символа");
+        showToast(window.t("toast_min_pin"));
         return;
       }
       state.ownerPin = val;
       await saveOwnerSecurity();
       document.getElementById("new-owner-pin-input").value = "";
-      showToast("Мастер-PIN изменён");
+      showToast(window.t("toast_pin_changed"));
     };
 
     window.bindCurrentTgToOwner = async function() {
       if (!state.currentUser || !state.currentUser.tgId) {
-        showToast("Нет активного Telegram ID");
+        showToast(window.t("toast_no_tg_id"));
         return;
       }
       state.ownerTgId = String(state.currentUser.tgId);
       state.currentUser.role = "owner";
       await upsertUserInDb(state.currentUser);
       await saveOwnerSecurity();
-      showToast(`TG ID ${state.ownerTgId} привязан`);
+      showToast(window.t("toast_tg_bound", { id: state.ownerTgId }));
     };
 
     window.saveGuide = async function(e) {
@@ -2532,7 +3341,7 @@
       const pinVal = document.getElementById("guide-pin-input").value.trim();
 
       if (pinVal === state.ownerPin) {
-        showToast("PIN гида не должен совпадать с PIN владельца");
+        showToast(window.t("toast_pin_same_owner"));
         return;
       }
 
@@ -2549,8 +3358,8 @@
 
       if (state.cloudEnabled && state.db) {
         try {
-          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "guides", id), guideData);
-          showToast(editId ? "Гид обновлён" : "Гид добавлен");
+          await set(ref(state.db, rtdbPath("guides", id)), guideData);
+          showToast(editId ? window.t("toast_guide_updated") : window.t("toast_guide_added"));
         } catch (err) {}
       } else {
         if (editId) {
@@ -2561,7 +3370,7 @@
         }
         persistLocalFallback();
         renderAll();
-        showToast(editId ? "Гид обновлён" : "Гид добавлен");
+        showToast(editId ? window.t("toast_guide_updated") : window.t("toast_guide_added"));
       }
 
       if (guideData.tgId) {
@@ -2584,38 +3393,40 @@
       document.getElementById("guide-spec-input").value = g.specialty;
       document.getElementById("guide-tgid-input").value = g.tgId || "";
       document.getElementById("guide-username-input").value = g.username || "";
-      document.getElementById("guide-form-heading").textContent = "РЕДАКТИРОВАТЬ ГИДА";
-      document.getElementById("save-guide-btn").textContent = "СОХРАНИТЬ ГИДА";
+      document.getElementById("guide-form-heading").textContent = window.t("edit_guide_heading");
+      document.getElementById("save-guide-btn").textContent = window.t("save_guide_btn");
       document.getElementById("cancel-guide-edit-btn").classList.remove("hidden");
     };
 
     window.resetGuideForm = function() {
       document.getElementById("guide-form").reset();
       document.getElementById("edit-guide-id").value = "";
-      document.getElementById("guide-form-heading").textContent = "ДОБАВИТЬ ГИДА";
-      document.getElementById("save-guide-btn").textContent = "СОЗДАТЬ ГИДА";
+      document.getElementById("guide-form-heading").textContent = window.t("add_guide_heading");
+      document.getElementById("save-guide-btn").textContent = window.t("create_guide_btn");
       document.getElementById("cancel-guide-edit-btn").classList.add("hidden");
     };
 
     window.deleteGuide = async function(id) {
       if (state.cloudEnabled && state.db) {
         try {
-          await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "guides", id));
-          showToast("Гид удалён");
+          await remove(ref(state.db, rtdbPath("guides", id)));
+          showToast(window.t("toast_guide_deleted"));
         } catch (e) {}
       } else {
         state.guides = state.guides.filter((g) => g.id !== id);
         persistLocalFallback();
         renderAll();
-        showToast("Гид удалён");
+        showToast(window.t("toast_guide_deleted"));
       }
     };
 
     function renderGuidesList() {
       const el = document.getElementById("guides-list");
-      document.getElementById("guides-count-badge").textContent = `${state.guides.length} гидов`;
+      const badge = document.getElementById("guides-count-badge");
+      if (!el) return;
+      if (badge) badge.textContent = window.t("guides_count_suffix", { n: state.guides.length });
       if (state.guides.length === 0) {
-        el.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Гидов пока нет</p>`;
+        el.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">${escapeHtml(window.t("no_guides"))}</p>`;
         return;
       }
       el.innerHTML = state.guides.map((g) => `
@@ -2630,10 +3441,10 @@
             </span>
           </div>
           <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-brand-sand/10">
-            <span class="text-[10px] text-brand-earth truncate">${escapeHtml(g.tgId ? "TG ID: " + g.tgId : (g.username || "По PIN"))}</span>
+            <span class="text-[10px] text-brand-earth truncate">${escapeHtml(g.tgId ? "TG ID: " + g.tgId : (g.username || "PIN"))}</span>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Изм.</button>
-              <button type="button" onclick="deleteGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[10px] text-rose-200">Удал.</button>
+              <button type="button" onclick="editGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">${escapeHtml(window.t("edit_short"))}</button>
+              <button type="button" onclick="deleteGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[10px] text-rose-200">${escapeHtml(window.t("delete_short"))}</button>
             </div>
           </div>
         </div>
@@ -2646,11 +3457,11 @@
       document.getElementById("edit-guide-id").value = "";
       document.getElementById("guide-name-input").value = [u.firstName, u.lastName].filter(Boolean).join(" ");
       document.getElementById("guide-pin-input").value = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("guide-spec-input").value = "Горный гид Adventure Club KZ";
+      document.getElementById("guide-spec-input").value = window.t("guide_spec_ph");
       document.getElementById("guide-tgid-input").value = String(u.tgId);
       document.getElementById("guide-username-input").value = u.username || "";
       document.getElementById("guide-form").scrollIntoView({ behavior: "smooth" });
-      showToast("Данные подставлены в форму гида");
+      showToast(window.t("toast_guide_prefilled"));
     };
 
     window.renderUsersDatabase = function() {
@@ -2658,7 +3469,7 @@
       const badgeEl = document.getElementById("users-total-badge");
       if (!listEl) return;
 
-      badgeEl.textContent = `${state.users.length} чел.`;
+      if (badgeEl) badgeEl.textContent = window.t("users_count_suffix", { n: state.users.length });
       const q = (document.getElementById("users-search-input")?.value || "").trim().toLowerCase();
 
       const filtered = state.users.filter((u) => {
@@ -2667,7 +3478,7 @@
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-3">Пользователей не найдено</p>`;
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-3">${escapeHtml(window.t("no_users_found"))}</p>`;
         return;
       }
 
@@ -2677,20 +3488,20 @@
           <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml([u.firstName, u.lastName].filter(Boolean).join(" ") || "Участник")}</div>
+                <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml([u.firstName, u.lastName].filter(Boolean).join(" ") || window.t("role_participant"))}</div>
                 <div class="text-[11px] text-brand-earth truncate">${escapeHtml((u.username ? u.username + " • " : "") + "ID: " + u.tgId)}</div>
               </div>
               <span class="px-2 py-0.5 rounded bg-brand-card border border-brand-sand/15 text-[10px] text-brand-sand shrink-0">
-                ${u.role === "owner" ? "Владелец" : (u.role === "guide" ? "Гид" : "Участник")}
+                ${escapeHtml(formatRoleLabel(u.role))}
               </span>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-brand-sand/10">
               ${cleanUser
-                ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-brand-olive/70 border border-brand-sand/20 text-[10px] text-brand-sand">Написать в ТГ</a>`
-                : `<span class="text-[10px] text-brand-earth">Нет @username</span>`
+                ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-brand-olive/70 border border-brand-sand/20 text-[10px] text-brand-sand">${escapeHtml(window.t("write_tg"))}</a>`
+                : `<span class="text-[10px] text-brand-earth">${escapeHtml(window.t("no_username"))}</span>`
               }
               ${u.role === "participant"
-                ? `<button type="button" onclick="promoteUserToGuide('${u.tgId}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Сделать гидом</button>`
+                ? `<button type="button" onclick="promoteUserToGuide('${u.tgId}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">${escapeHtml(window.t("make_guide"))}</button>`
                 : ""
               }
             </div>
@@ -2716,9 +3527,8 @@
         input.setAttribute("accept", acceptAttr || "image/*");
         input.value = "";
         input.click();
-        setPhotoStatus("Открыто меню выбора фото/файла...");
       } catch (err) {
-        setPhotoStatus("Ошибка вызова выбора файла: " + (err?.message || "проверьте доступ к фото"), true);
+        setPhotoStatus(err?.message || "Picker error", true);
       }
     };
 
@@ -2727,7 +3537,7 @@
       const input = document.getElementById("photo-upload");
       if (input) input.value = "";
       document.getElementById("reset-photo-btn")?.classList.add("hidden");
-      setPhotoStatus("Фото сброшено. Используется фон Brandbook 2026.");
+      setPhotoStatus(window.t("photo_status_idle"));
       renderCanvas();
     };
 
@@ -2736,46 +3546,43 @@
       if (!input) return;
 
       input.onerror = function() {
-        setPhotoStatus("Ошибка файлового поля в WebView. Попробуйте «Выбрать файл» или обновите Telegram.", true);
+        setPhotoStatus("WebView file input error.", true);
       };
 
       input.onchange = function(e) {
         const files = e.target && e.target.files ? e.target.files : null;
         if (!files || files.length === 0) {
-          setPhotoStatus("Файл не выбран или iOS не передал файл из галереи. Попробуйте «Выбрать файл».");
           return;
         }
 
         const file = files[0];
         if (file.type && !file.type.startsWith("image/") && !/\.(jpg|jpeg|png|webp|heic|heif|gif)$/i.test(file.name || "")) {
-          setPhotoStatus(`Формат "${file.type || file.name}" не поддерживается. Выберите JPG или PNG.`, true);
+          setPhotoStatus(file.name || "Unsupported file", true);
           return;
         }
 
-        setPhotoStatus(`Чтение "${file.name || "фото"}"...`);
-
         const reader = new FileReader();
         reader.onerror = function() {
-          setPhotoStatus("Не удалось прочитать файл (возможно, фото только в iCloud и не скачано на телефон).", true);
+          setPhotoStatus("File read error", true);
         };
 
         reader.onload = function(evt) {
           const resultUrl = evt.target && evt.target.result ? evt.target.result : "";
           if (!resultUrl) {
-            setPhotoStatus("Пустой результат чтения файла.", true);
+            setPhotoStatus("Empty file result", true);
             return;
           }
 
           const img = new Image();
           img.onerror = function() {
-            setPhotoStatus("Формат фото не декодируется браузером WebView. Сохраните кадр как JPG/PNG и выберите снова.", true);
+            setPhotoStatus("Image decode error", true);
           };
           img.onload = function() {
             state.uploadedImage = img;
             document.getElementById("reset-photo-btn")?.classList.remove("hidden");
-            setPhotoStatus(`Загружено: ${file.name || "изображение"} (${img.width}×${img.height})`);
+            setPhotoStatus(`${file.name || "image"} (${img.width}×${img.height})`);
             renderCanvas();
-            showToast("Фото загружено в макет");
+            showToast(window.t("toast_photo_loaded"));
           };
           img.src = resultUrl;
         };
@@ -2783,7 +3590,7 @@
         try {
           reader.readAsDataURL(file);
         } catch (err) {
-          setPhotoStatus("Ошибка FileReader: " + (err?.message || "неизвестная ошибка"), true);
+          setPhotoStatus(err?.message || "FileReader error", true);
         }
       };
     }
@@ -2792,7 +3599,7 @@
       const select = document.getElementById("post-trip-select");
       if (!select) return;
       const cur = select.value;
-      select.innerHTML = `<option value="">Выберите маршрут из расписания...</option>` +
+      select.innerHTML = `<option value="">${escapeHtml(window.t("select_route_option"))}</option>` +
         state.trips.map((t) => `<option value="${t.id}">${escapeHtml(formatTripDate(t.date))} — ${escapeHtml(t.title)}</option>`).join("");
       if (cur) select.value = cur;
     }
@@ -2805,21 +3612,21 @@
       const prettyDate = formatTripDate(trip.date);
       document.getElementById("canvas-headline").value = trip.title.toUpperCase();
       document.getElementById("canvas-subtitle").value =
-        `${prettyDate} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
+        `${prettyDate} • ${trip.time} • ${trip.location} • ${trip.spotsFree}/${trip.spotsTotal}`;
 
       document.getElementById("post-caption").value = [
         `${trip.title} (${trip.category || "Поход"})`,
-        `Дата: ${prettyDate}, старт в ${trip.time}`,
-        `Сбор: ${trip.location}`,
-        `Сложность: ${trip.difficulty} • Взнос: ${trip.price}`,
+        `${prettyDate}, ${trip.time}`,
+        `${trip.location}`,
+        `${trip.difficulty} • ${trip.price}`,
         ``,
         `${trip.description}`,
         ``,
-        `Запись в WhatsApp: +7 705 412 7588`
+        `WhatsApp: +7 705 412 7588`
       ].join("\n");
 
       renderCanvas();
-      showToast("Данные маршрута подставлены");
+      showToast(window.t("toast_route_filled"));
     };
 
     window.clearOverlayText = function() {
@@ -3107,9 +3914,9 @@
           a.click();
           document.body.removeChild(a);
         }
-        showToast("PNG готов к сохранению");
+        showToast(window.t("toast_png_ready"));
       } catch (e) {
-        showToast("Удерживайте картинку для сохранения");
+        showToast(window.t("toast_hold_to_save"));
       }
     };
 
@@ -3119,7 +3926,7 @@
       ta.setSelectionRange(0, 99999);
       try {
         document.execCommand("copy");
-        showToast("Текст скопирован");
+        showToast(window.t("toast_text_copied"));
       } catch (e) {}
     };
 
@@ -3134,7 +3941,7 @@
     };
 
     // =========================================================================
-    // ВСТРОЕННАЯ САМОПРОВЕРКА (ДИАГНОСТИКА)
+    // ВСТРОЕННАЯ САМОПРОВЕРКА (ДИАГНОСТИКА REALTIME DATABASE)
     // =========================================================================
     window.runSelfDiagnostics = function() {
       const dateInput = document.getElementById("trip-date");
@@ -3144,10 +3951,9 @@
       const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1;
       const diag = window.__ackzDiagState;
 
-      const hasValidFirebaseConfig = Boolean(
+      const hasValidRtdbConfig = Boolean(
         MANUAL_FIREBASE_CONFIG &&
-        MANUAL_FIREBASE_CONFIG.apiKey &&
-        MANUAL_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY" &&
+        MANUAL_FIREBASE_CONFIG.databaseURL &&
         MANUAL_FIREBASE_CONFIG.projectId
       );
 
@@ -3162,43 +3968,43 @@
 
       const tgUserStatus = tgRawUser
         ? `ID ${tgRawUser.id}${tgRawUser.username ? " (@" + tgRawUser.username.replace(/^@/, "") + ")" : ""}`
-        : (state.currentUser ? `Тест ID ${state.currentUser.tgId}` : "Браузер / не передан");
+        : (state.currentUser ? `Test ID ${state.currentUser.tgId}` : "Browser");
 
       const checks = [
         {
-          name: "Конфиг Firebase",
-          ok: hasValidFirebaseConfig,
-          detail: hasValidFirebaseConfig ? `Проект: ${MANUAL_FIREBASE_CONFIG.projectId}` : "Не задан"
+          name: "RTDB Config",
+          ok: hasValidRtdbConfig,
+          detail: hasValidRtdbConfig ? MANUAL_FIREBASE_CONFIG.projectId : "Missing"
         },
         {
-          name: "Связь Firestore",
-          ok: state.cloudEnabled && diag.firestoreReadOk,
-          detail: state.cloudEnabled ? (diag.firestoreWriteOk ? "Чтение + Запись ОК" : "Только чтение / отказ записи") : "Резерв localStorage"
+          name: "RTDB Sync",
+          ok: state.cloudEnabled && diag.rtdbReadOk,
+          detail: state.cloudEnabled ? (diag.rtdbWriteOk ? "Read + Write OK" : "Read only") : "Local fallback"
         },
         {
-          name: "Пользователь TG",
+          name: "TG User",
           ok: Boolean(tgRawUser || state.currentUser),
           detail: tgUserStatus
         },
         {
-          name: "Хранилище",
+          name: "Storage",
           ok: storageOk,
-          detail: storageOk ? (state.cloudEnabled ? "Firestore + localStorage" : "localStorage активен") : "Недоступно"
+          detail: storageOk ? (state.cloudEnabled ? "RTDB + localStorage" : "localStorage") : "Unavailable"
         },
         {
-          name: "Календарь и время",
+          name: "Date / Time",
           ok: dateInput?.type === "date" && timeInput?.type === "time",
           detail: "type=date / type=time"
         },
         {
-          name: "Галерея и холст",
+          name: "Canvas",
           ok: Boolean(fileInput && canvas && canvas.width > 0),
-          detail: `Canvas ${canvas?.width || 0}×${canvas?.height || 0}`
+          detail: `${canvas?.width || 0}×${canvas?.height || 0}`
         },
         {
-          name: "Горизонтальный скролл",
+          name: "Horizontal Scroll",
           ok: !overflowX,
-          detail: overflowX ? "Обнаружен перехлёст" : "В норме"
+          detail: overflowX ? "Overflow" : "Clean"
         }
       ];
 
@@ -3206,10 +4012,21 @@
     };
 
     function renderAll() {
+      updateSyncBadge(
+        state.cloudEnabled ? "cloud" : "local",
+        state.cloudEnabled ? window.t("sync_cloud") : window.t("sync_local")
+      );
       renderPublicTrips();
       renderProfileView();
       populateTripGuideSelect();
       if (state.staffRole) {
+        if (state.staffRole === "owner") {
+          const banner = document.getElementById("staff-role-banner");
+          if (banner) banner.textContent = window.t("owner_cabinet_banner");
+        } else if (state.staffRole === "guide" && state.currentGuide) {
+          const banner = document.getElementById("staff-role-banner");
+          if (banner) banner.textContent = window.t("guide_cabinet_banner", { name: state.currentGuide.name });
+        }
         renderPendingBookings();
         renderAdminTrips();
         populatePostTripSelect();
@@ -3221,7 +4038,13 @@
       }
     }
 
+    window.__ackzOnLanguageChange = function() {
+      renderAll();
+      runSelfDiagnostics();
+    };
+
     window.addEventListener("load", () => {
+      window.applyLanguageDom();
       bindPhotoFileInput();
       const d = document.getElementById("trip-date");
       if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
