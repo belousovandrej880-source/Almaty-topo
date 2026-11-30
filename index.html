@@ -56,6 +56,16 @@
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      color-scheme: dark;
+    }
+
+    /* Нативные календарь и крутилки времени для iOS / Android в тёмной теме */
+    input[type="date"],
+    input[type="time"] {
+      color-scheme: dark;
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 44px;
     }
 
     /* Жёсткая защита от вылета select и input за границы экрана в iOS Safari / TG WebView */
@@ -284,6 +294,12 @@
           <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-pill active shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition">
             Все выезды
           </button>
+          <button type="button" data-filter="Поход" onclick="setFilter('Поход')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Поход
+          </button>
+          <button type="button" data-filter="Скалы" onclick="setFilter('Скалы')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
+            Скалы
+          </button>
           <button type="button" data-filter="available" onclick="setFilter('available')" class="filter-pill shrink-0 px-3.5 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/80 border border-brand-sand/15 transition">
             Есть места
           </button>
@@ -378,10 +394,10 @@
           </form>
         </div>
 
-        <!-- Отмеченные маршруты пользователя -->
+        <!-- Отмеченные маршруты пользователя и статусы заявок -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
           <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand mb-2">
-            МОИ ИНТЕРЕСЫ И ЗАПИСИ
+            МОИ ЗАЯВКИ И СТАТУСЫ
           </h3>
           <div id="user-interests-list" class="space-y-2 text-xs text-brand-earth">
             Вы ещё не переходили к записи на маршруты.
@@ -457,9 +473,29 @@
       </div>
 
       <!-- =========================================================
-           ВКЛАДКА 1: УПРАВЛЕНИЕ ВЫЕЗДАМИ (ДЛЯ ВЛАДЕЛЬЦА И ГИДА)
+           ВКЛАДКА 1: УПРАВЛЕНИЕ ВЫЕЗДАМИ И ОЧЕРЕДЬ ПОДТВЕРЖДЕНИЯ
       ========================================================== -->
-      <div id="admin-tab-schedule" class="tab-panel active space-y-5">
+      <div id="admin-tab-schedule" class="tab-panel space-y-5">
+        <!-- Полуавтоматическая очередь подтверждения заявок после WhatsApp -->
+        <div class="bg-brand-card border border-brand-sand/20 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <p class="font-display font-semibold text-[10px] tracking-[0.16em] uppercase text-brand-earth">
+                ПОЛУАВТОМАТ WHATSAPP → ТГ
+              </p>
+              <h3 class="font-display font-extrabold text-sm uppercase text-brand-sand mt-0.5">
+                ЗАЯВКИ НА ПОДТВЕРЖДЕНИЕ
+              </h3>
+            </div>
+            <span id="pending-bookings-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/30 font-display font-bold text-xs text-amber-200 shrink-0">
+              0 новых
+            </span>
+          </div>
+          <div id="pending-bookings-list" class="space-y-2.5">
+            <p class="text-xs text-brand-earth text-center py-2">Новых заявок на подтверждение нет</p>
+          </div>
+        </div>
+
         <!-- Карточка личного кабинета гида (отображается, когда вошёл Гид) -->
         <div id="guide-cabinet-card" class="hidden bg-brand-card border border-brand-sand/20 rounded-2xl p-4">
           <div class="flex items-start justify-between gap-2 mb-2">
@@ -492,6 +528,30 @@
 
           <form id="trip-form" onsubmit="saveTrip(event)" class="space-y-3.5">
             <input type="hidden" id="edit-trip-id" value="" />
+            <input type="hidden" id="trip-category" value="Поход" />
+
+            <!-- Выбор формата выезда: Поход или Скалы -->
+            <div>
+              <label class="block text-xs text-brand-sand/80 mb-1.5">Формат выезда *</label>
+              <div class="grid grid-cols-2 gap-2 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
+                <button
+                  type="button"
+                  data-cat="Поход"
+                  onclick="setTripCategory('Поход')"
+                  class="cat-btn py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition"
+                >
+                  ПОХОД
+                </button>
+                <button
+                  type="button"
+                  data-cat="Скалы"
+                  onclick="setTripCategory('Скалы')"
+                  class="cat-btn py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition"
+                >
+                  СКАЛЫ
+                </button>
+              </div>
+            </div>
 
             <div>
               <label class="block text-xs text-brand-sand/80 mb-1">Название маршрута *</label>
@@ -544,20 +604,19 @@
                 <label class="block text-xs text-brand-sand/80 mb-1">Дата выезда *</label>
                 <input
                   id="trip-date"
-                  type="text"
+                  type="date"
                   required
-                  placeholder="Пт, 4 дек"
-                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 />
               </div>
               <div>
                 <label class="block text-xs text-brand-sand/80 mb-1">Время старта *</label>
                 <input
                   id="trip-time"
-                  type="text"
+                  type="time"
+                  value="06:30"
                   required
-                  placeholder="06:30"
-                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
+                  class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
                 />
               </div>
             </div>
@@ -675,25 +734,25 @@
             <button type="button" data-fmt="tg" onclick="setCanvasFormat('tg')" class="fmt-btn py-2 px-1 rounded-xl bg-brand-input text-brand-sand text-center border border-brand-sand/15">
               <div class="font-display font-bold text-[11px]">TG Пост</div>
               <div class="text-[10px] text-brand-earth">16:10</div>
-            </button>
-          </div>
-
-          <!-- Живой холст предпросмотра -->
-          <div class="w-full bg-brand-input rounded-xl border border-brand-sand/15 p-2 flex items-center justify-center overflow-hidden">
-            <canvas id="post-canvas" class="max-h-[360px] w-auto max-w-full rounded-lg shadow-lg cursor-pointer" onclick="openPreviewModal()"></canvas>
-          </div>
-
-          <!-- Кнопки загрузки фото и скачивания PNG -->
+          <!-- Кнопки загрузки фото (прямой нативный input поверх кнопки для iOS TG WebView) и скачивания PNG -->
           <div class="grid grid-cols-2 gap-2.5 mt-3">
-            <label class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-input border border-brand-sand/20 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99]">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span class="truncate">Загрузить фото</span>
-              <input id="photo-upload" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
-            </label>
+            <div class="relative overflow-hidden rounded-xl bg-brand-input border border-brand-sand/20 active:scale-[0.99] transition">
+              <div class="flex items-center justify-center gap-1.5 py-3 px-2.5 text-xs font-medium text-brand-sand pointer-events-none">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span class="truncate">Загрузить фото</span>
+              </div>
+              <input
+                id="photo-upload"
+                type="file"
+                accept="image/*"
+                onchange="handlePhotoUpload(event)"
+                style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;z-index:5;"
+              />
+            </div>
 
             <button type="button" onclick="openPreviewModal()" class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-[11px] tracking-[0.06em] uppercase active:scale-[0.99]">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1121,8 +1180,9 @@
     const DEFAULT_TRIPS = [
       {
         id: "trip-tuyuksu-1",
+        category: "Поход",
         title: "Гляциологическая станция Т1 и ледник Туюксу",
-        date: "Пт, 4 дек",
+        date: "2026-12-04",
         time: "06:30",
         difficulty: "Средний",
         location: "Ворота Туюксу (сбор на Медеу)",
@@ -1134,8 +1194,9 @@
       },
       {
         id: "trip-lesnichestvo-2",
+        category: "Скалы",
         title: "Скальные занятия и страховка: Лесничество",
-        date: "Сб, 5 дек",
+        date: "2026-12-05",
         time: "09:00",
         difficulty: "Новичок",
         location: "Малое Алматинское ущелье, сектор Лесничество",
@@ -1147,8 +1208,9 @@
       },
       {
         id: "trip-bao-3",
+        category: "Поход",
         title: "Рассветный треккинг: Большое Алматинское озеро и пик Советов",
-        date: "Пт, 11 дек",
+        date: "2026-12-11",
         time: "05:30",
         difficulty: "Сложный",
         location: "Ущелье Проходное / БАО",
@@ -1163,6 +1225,7 @@
     // Глобальное состояние приложения
     const state = {
       trips: [],
+      bookings: [],          // Очередь подтверждения заявок (pending / confirmed / rejected)
       guides: [],
       users: [],
       ownerPin: "2026",
@@ -1242,6 +1305,19 @@
       }
     }
 
+    // Красивое форматирование даты YYYY-MM-DD -> "Вс, 6 дек" (с поддержкой старых текстовых дат)
+    function formatTripDate(dateStr) {
+      if (!dateStr) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const weekdays = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+        const months = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+        return `${weekdays[dt.getDay()]}, ${d} ${months[m - 1]}`;
+      }
+      return dateStr;
+    }
+
     // =========================================================================
     // ИНИЦИАЛИЗАЦИЯ FIREBASE FIRESTORE И АВТОРЕГИСТРАЦИЯ ПОЛЬЗОВАТЕЛЯ ТГ
     // =========================================================================
@@ -1283,6 +1359,7 @@
         updateSyncBadge("cloud", "Облако");
 
         const tripsCol = collection(db, "artifacts", state.appId, "public", "data", "trips");
+        const bookingsCol = collection(db, "artifacts", state.appId, "public", "data", "bookings");
         const guidesCol = collection(db, "artifacts", state.appId, "public", "data", "guides");
         const usersCol = collection(db, "artifacts", state.appId, "public", "data", "users");
         const settingsCol = collection(db, "artifacts", state.appId, "public", "data", "settings");
@@ -1297,8 +1374,17 @@
           }
           const loaded = [];
           snapshot.forEach((d) => loaded.push({ id: d.id, ...d.data() }));
-          loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          loaded.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.createdAt || 0) - (b.createdAt || 0));
           state.trips = loaded;
+          renderAll();
+        });
+
+        // 1.5. Синхронизация заявок (bookings) для полуавтоматического подтверждения
+        onSnapshot(bookingsCol, (snapshot) => {
+          const loadedBookings = [];
+          snapshot.forEach((d) => loadedBookings.push({ id: d.id, ...d.data() }));
+          loadedBookings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.bookings = loadedBookings;
           renderAll();
         });
 
@@ -1358,11 +1444,13 @@
     function loadFromLocalFallback() {
       try {
         const sTrips = localStorage.getItem("ackz_trips_2026");
+        const sBookings = localStorage.getItem("ackz_bookings_2026");
         const sGuides = localStorage.getItem("ackz_guides_2026");
         const sUsers = localStorage.getItem("ackz_users_2026");
         const sSec = localStorage.getItem("ackz_security_2026");
 
         state.trips = sTrips ? JSON.parse(sTrips) : [...DEFAULT_TRIPS];
+        state.bookings = sBookings ? JSON.parse(sBookings) : [];
         state.guides = sGuides ? JSON.parse(sGuides) : [...DEFAULT_GUIDES];
         state.users = sUsers ? JSON.parse(sUsers) : [];
         if (sSec) {
@@ -1372,6 +1460,7 @@
         }
       } catch (e) {
         state.trips = [...DEFAULT_TRIPS];
+        state.bookings = [];
         state.guides = [...DEFAULT_GUIDES];
         state.users = [];
       }
@@ -1381,6 +1470,7 @@
     function persistLocalFallback() {
       try {
         localStorage.setItem("ackz_trips_2026", JSON.stringify(state.trips));
+        localStorage.setItem("ackz_bookings_2026", JSON.stringify(state.bookings));
         localStorage.setItem("ackz_guides_2026", JSON.stringify(state.guides));
         localStorage.setItem("ackz_users_2026", JSON.stringify(state.users));
         localStorage.setItem("ackz_security_2026", JSON.stringify({
@@ -1546,16 +1636,29 @@
       document.getElementById("profile-phone-input").value = u.phone || "";
       document.getElementById("profile-level-select").value = u.level || "Новичок";
 
-      const list = u.interestedTrips || [];
-      if (list.length === 0) {
+      const myBookings = state.bookings.filter((b) => String(b.tgId) === String(u.tgId));
+      if (myBookings.length === 0) {
         interestsEl.innerHTML = `<p class="text-brand-earth">Вы ещё не переходили к записи на маршруты.</p>`;
       } else {
-        interestsEl.innerHTML = list.slice(0, 6).map((item) => `
-          <div class="bg-brand-input border border-brand-sand/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <span class="text-brand-sand font-medium truncate">${escapeHtml(item.title)}</span>
-            <span class="text-[10px] text-brand-earth shrink-0">${escapeHtml(item.date)}</span>
-          </div>
-        `).join("");
+        interestsEl.innerHTML = myBookings.slice(0, 10).map((b) => {
+          const statusMap = {
+            pending: { label: "Ожидает подтверждения после WhatsApp", cls: "text-amber-300 bg-amber-500/15 border-amber-400/30" },
+            confirmed: { label: "Подтверждено гидом", cls: "text-emerald-300 bg-emerald-500/15 border-emerald-400/30" },
+            rejected: { label: "Отклонено / мест нет", cls: "text-rose-300 bg-rose-500/15 border-rose-400/30" }
+          };
+          const st = statusMap[b.status] || statusMap.pending;
+          return `
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-brand-sand font-semibold truncate">${escapeHtml(b.tripTitle)}</span>
+                <span class="text-[10px] text-brand-earth shrink-0">${escapeHtml(formatTripDate(b.tripDate))}</span>
+              </div>
+              <div class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-medium ${st.cls}">
+                ${st.label}
+              </div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
@@ -1574,7 +1677,7 @@
     };
 
     // =========================================================================
-    // ПЕРЕХОД В WHATSAPP С УЧЁТОМ ДАННЫХ ПОЛЬЗОВАТЕЛЯ ТГ И ГИДА
+    // ПОЛУАВТОМАТИЧЕСКАЯ ЗАПИСЬ ЧЕРЕЗ WHATSAPP + ОЧЕРЕДЬ ПОДТВЕРЖДЕНИЯ В ТГ
     // =========================================================================
     window.openWhatsAppBooking = async function(tripId) {
       const trip = state.trips.find((t) => t.id === tripId);
@@ -1582,26 +1685,61 @@
 
       const guide = state.guides.find((g) => g.id === trip.guideId);
       const u = state.currentUser;
+      const prettyDate = formatTripDate(trip.date);
 
       // Фиксируем интерес пользователя в базе
       if (u) {
         u.clicksCount = (Number(u.clicksCount) || 0) + 1;
         u.lastSeen = Date.now();
-        const prev = Array.isArray(u.interestedTrips) ? u.interestedTrips : [];
-        const filtered = prev.filter((item) => item.id !== trip.id);
-        filtered.unshift({ id: trip.id, title: trip.title, date: trip.date });
-        u.interestedTrips = filtered.slice(0, 10);
         await upsertUserInDb(u);
       }
 
+      // Создаём или обновляем заявку в коллекции bookings со статусом 'pending'
+      const userKey = u ? String(u.tgId) : `guest-${Date.now()}`;
+      const existingPending = u
+        ? state.bookings.find((b) => b.tripId === trip.id && String(b.tgId) === String(u.tgId) && b.status === "pending")
+        : null;
+
+      const bookingId = existingPending ? existingPending.id : `bk-${trip.id}-${userKey}-${Date.now()}`;
+      const bookingRecord = {
+        id: bookingId,
+        tripId: trip.id,
+        tripTitle: trip.title,
+        tripDate: trip.date,
+        tripTime: trip.time,
+        guideId: trip.guideId || "",
+        tgId: u ? String(u.tgId) : "",
+        userName: u ? [u.firstName, u.lastName].filter(Boolean).join(" ") : "Гость из браузера",
+        username: u?.username || "",
+        phone: u?.phone || "",
+        status: "pending",
+        createdAt: existingPending ? existingPending.createdAt : Date.now()
+      };
+
+      if (state.cloudEnabled && state.db) {
+        try {
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "bookings", bookingId), bookingRecord);
+        } catch (err) {
+          console.error("Booking sync failed:", err);
+        }
+      } else {
+        const idx = state.bookings.findIndex((b) => b.id === bookingId);
+        if (idx !== -1) state.bookings[idx] = bookingRecord;
+        else state.bookings.unshift(bookingRecord);
+        persistLocalFallback();
+        renderAll();
+      }
+
+      showToast("Заявка создана и ждёт подтверждения гида");
+
       const lines = [
         `Салем, Adventure Club KZ! Хочу записаться на выезд:`,
-        `🏔 Маршрут: ${trip.title}`,
-        `📅 Дата и старт: ${trip.date}, ${trip.time}`,
+        `🏔 Маршрут (${trip.category || "Поход"}): ${trip.title}`,
+        `📅 Дата и старт: ${prettyDate}, ${trip.time}`,
         `📍 Сбор: ${trip.location}`,
         guide ? `🧭 Гид: ${guide.name}` : null,
         `💳 Взнос: ${trip.price}`,
-        u ? `👤 От: ${[u.firstName, u.lastName].filter(Boolean).join(" ")} ${u.username ? "(" + u.username + ")" : ""}` : null,
+        u ? `👤 От: ${[u.firstName, u.lastName].filter(Boolean).join(" ")} ${u.username ? "(" + u.username + ")" : ""} [ID: ${u.tgId}]` : null,
         ``,
         `Подскажите, пожалуйста, есть ли ещё свободные места?`
       ].filter((line) => line !== null);
@@ -1614,6 +1752,122 @@
         window.open(url, "_blank", "noopener,noreferrer");
       }
     };
+
+    // Подтверждение или отклонение заявки гидом / владельцем
+    window.resolveBooking = async function(bookingId, action) {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      const updatedBooking = {
+        ...booking,
+        status: action,
+        resolvedAt: Date.now()
+      };
+
+      // Если подтверждаем — списываем 1 место на маршруте (не уводя в минус)
+      let updatedTrip = null;
+      if (action === "confirmed") {
+        const trip = state.trips.find((t) => t.id === booking.tripId);
+        if (trip) {
+          const nextFree = Math.max(0, (Number(trip.spotsFree) || 0) - 1);
+          updatedTrip = { ...trip, spotsFree: nextFree };
+        }
+      }
+
+      if (state.cloudEnabled && state.db) {
+        try {
+          await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "bookings", bookingId), updatedBooking);
+          if (updatedTrip) {
+            await setDoc(doc(state.db, "artifacts", state.appId, "public", "data", "trips", updatedTrip.id), updatedTrip);
+          }
+          showToast(action === "confirmed" ? "Заявка подтверждена, −1 место" : "Заявка отклонена");
+        } catch (err) {
+          console.error(err);
+          showToast("Ошибка обновления заявки");
+        }
+      } else {
+        const bIdx = state.bookings.findIndex((b) => b.id === bookingId);
+        if (bIdx !== -1) state.bookings[bIdx] = updatedBooking;
+        if (updatedTrip) {
+          const tIdx = state.trips.findIndex((t) => t.id === updatedTrip.id);
+          if (tIdx !== -1) state.trips[tIdx] = updatedTrip;
+        }
+        persistLocalFallback();
+        renderAll();
+        showToast(action === "confirmed" ? "Заявка подтверждена, −1 место" : "Заявка отклонена");
+      }
+    };
+
+    function renderPendingBookings() {
+      const listEl = document.getElementById("pending-bookings-list");
+      const badgeEl = document.getElementById("pending-bookings-badge");
+      if (!listEl || !badgeEl) return;
+
+      let pending = state.bookings.filter((b) => b.status === "pending");
+      if (state.staffRole === "guide" && state.currentGuide) {
+        pending = pending.filter((b) => !b.guideId || b.guideId === state.currentGuide.id);
+      }
+
+      badgeEl.textContent = `${pending.length} новых`;
+
+      if (pending.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Новых заявок на подтверждение нет</p>`;
+        return;
+      }
+
+      listEl.innerHTML = pending.map((b) => {
+        const cleanUser = (b.username || "").replace(/^@/, "");
+        return `
+          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-display font-bold text-xs text-brand-sand truncate">
+                  ${escapeHtml(b.userName || "Участник")}
+                </div>
+                <div class="text-[11px] text-brand-earth truncate">
+                  ${b.username ? escapeHtml(b.username) + " • " : ""}${b.tgId ? "ID: " + escapeHtml(b.tgId) : "Гость"}
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-[10px] font-medium text-amber-200 shrink-0">
+                Ожидает
+              </span>
+            </div>
+
+            <div class="text-xs text-brand-sand/90 bg-brand-card/80 border border-brand-sand/10 rounded-lg px-2.5 py-2">
+              <div class="font-medium truncate">${escapeHtml(b.tripTitle)}</div>
+              <div class="text-[10px] text-brand-earth mt-0.5">${escapeHtml(formatTripDate(b.tripDate))} • ${escapeHtml(b.tripTime || "")}</div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="resolveBooking('${b.id}', 'confirmed')"
+                class="flex-1 py-2.5 px-2 rounded-lg bg-emerald-600 text-white font-display font-bold text-[10px] tracking-[0.08em] uppercase active:scale-[0.99]"
+              >
+                ПОДТВЕРДИТЬ (−1 МЕСТО)
+              </button>
+              <button
+                type="button"
+                onclick="resolveBooking('${b.id}', 'rejected')"
+                class="py-2.5 px-3 rounded-lg bg-rose-950/70 border border-rose-500/30 font-display font-bold text-[10px] tracking-[0.08em] uppercase text-rose-200 active:scale-[0.99]"
+              >
+                ОТКЛОНИТЬ
+              </button>
+              ${cleanUser ? `
+                <a
+                  href="https://t.me/${encodeURIComponent(cleanUser)}"
+                  target="_blank"
+                  rel="noopener"
+                  class="py-2.5 px-2.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] font-medium text-brand-sand shrink-0"
+                >
+                  ТГ
+                </a>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     // =========================================================================
     // РЕНДЕР ПУБЛИЧНОГО РАСПИСАНИЯ
@@ -1635,6 +1889,8 @@
 
       if (state.filter === "available") {
         list = list.filter((t) => Number(t.spotsFree) > 0);
+      } else if (state.filter === "Поход" || state.filter === "Скалы") {
+        list = list.filter((t) => (t.category || "Поход") === state.filter);
       } else if (state.filter !== "all") {
         list = list.filter((t) => t.difficulty === state.filter);
       }
@@ -1654,16 +1910,28 @@
         const total = Number(trip.spotsTotal) || 12;
         const isSoldOut = free <= 0;
         const guide = state.guides.find((g) => g.id === trip.guideId);
+        const category = trip.category || "Поход";
+        const prettyDate = formatTripDate(trip.date);
+
+        // Проверяем, есть ли у текущего пользователя заявка на этот выезд
+        const myBooking = state.currentUser
+          ? state.bookings.find((b) => b.tripId === trip.id && String(b.tgId) === String(state.currentUser.tgId) && b.status !== "rejected")
+          : null;
 
         return `
           <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-md overflow-hidden">
             <div class="flex items-center justify-between gap-2 mb-3">
               <span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 text-xs font-medium text-brand-sand truncate">
-                ${escapeHtml(trip.date)} • ${escapeHtml(trip.time)}
+                ${escapeHtml(prettyDate)} • ${escapeHtml(trip.time)}
               </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth shrink-0">
-                ${escapeHtml(trip.difficulty)}
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${category === "Скалы" ? "bg-amber-500/15 border-amber-400/30 text-amber-200" : "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"} border text-[10px] font-display font-bold uppercase">
+                  ${escapeHtml(category)}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth">
+                  ${escapeHtml(trip.difficulty)}
+                </span>
+              </div>
             </div>
 
             <h2 class="font-display font-bold text-base leading-snug text-brand-sand mb-2.5">
@@ -1705,6 +1973,16 @@
                 ${isSoldOut ? 'Мест нет (лист ожидания)' : `${free} из ${total} мест`}
               </span>
             </div>
+
+            ${myBooking ? `
+              <div class="mb-3 px-3 py-2 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${
+                myBooking.status === "confirmed"
+                  ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"
+                  : "bg-amber-500/15 border-amber-400/30 text-amber-200"
+              }">
+                <span>${myBooking.status === "confirmed" ? "✓ Подтверждено гидом" : "⏳ Ожидает подтверждения после WhatsApp"}</span>
+              </div>
+            ` : ""}
 
             <button
               type="button"
@@ -1843,6 +2121,16 @@
     // =========================================================================
     // УПРАВЛЕНИЕ ВЫЕЗДАМИ (ВЛАДЕЛЕЦ И ГИД)
     // =========================================================================
+    window.setTripCategory = function(cat) {
+      document.getElementById("trip-category").value = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? "cat-btn py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition"
+          : "cat-btn py-2.5 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition";
+      });
+    };
+
     function populateTripGuideSelect() {
       const sel = document.getElementById("trip-guide-id");
       if (!sel) return;
@@ -1864,12 +2152,13 @@
 
       const tripData = {
         id,
+        category: document.getElementById("trip-category").value || "Поход",
         title: document.getElementById("trip-title").value.trim(),
         guideId: assignedGuideId,
         location: document.getElementById("trip-location").value.trim(),
         difficulty: document.getElementById("trip-difficulty").value,
-        date: document.getElementById("trip-date").value.trim(),
-        time: document.getElementById("trip-time").value.trim(),
+        date: document.getElementById("trip-date").value,
+        time: document.getElementById("trip-time").value,
         spotsFree: Math.max(0, parseInt(document.getElementById("trip-spots-free").value, 10) || 0),
         spotsTotal: Math.max(1, parseInt(document.getElementById("trip-spots-total").value, 10) || 12),
         price: document.getElementById("trip-price").value.trim(),
@@ -1907,12 +2196,13 @@
       if (!trip) return;
 
       document.getElementById("edit-trip-id").value = trip.id;
+      setTripCategory(trip.category || "Поход");
       document.getElementById("trip-title").value = trip.title;
       document.getElementById("trip-guide-id").value = trip.guideId || "";
       document.getElementById("trip-location").value = trip.location;
       document.getElementById("trip-difficulty").value = trip.difficulty;
-      document.getElementById("trip-date").value = trip.date;
-      document.getElementById("trip-time").value = trip.time;
+      document.getElementById("trip-date").value = /^\d{4}-\d{2}-\d{2}$/.test(trip.date) ? trip.date : new Date().toISOString().slice(0, 10);
+      document.getElementById("trip-time").value = /^\d{2}:\d{2}$/.test(trip.time) ? trip.time : "06:30";
       document.getElementById("trip-spots-free").value = trip.spotsFree;
       document.getElementById("trip-spots-total").value = trip.spotsTotal;
       document.getElementById("trip-price").value = trip.price;
@@ -1927,6 +2217,9 @@
     window.resetTripForm = function() {
       document.getElementById("trip-form").reset();
       document.getElementById("edit-trip-id").value = "";
+      setTripCategory("Поход");
+      document.getElementById("trip-date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("trip-time").value = "06:30";
       document.getElementById("trip-spots-free").value = "8";
       document.getElementById("trip-spots-total").value = "12";
       document.getElementById("trip-price").value = "16 000 ₸";
@@ -1988,10 +2281,11 @@
 
       listEl.innerHTML = visibleTrips.map((t) => {
         const g = state.guides.find((item) => item.id === t.guideId);
+        const cat = t.category || "Поход";
         return `
           <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
             <div class="flex items-start justify-between gap-2 mb-1.5">
-              <span class="text-[11px] text-brand-earth">${escapeHtml(t.date)} • ${escapeHtml(t.time)} • ${escapeHtml(t.difficulty)}</span>
+              <span class="text-[11px] text-brand-earth">${escapeHtml(cat)} • ${escapeHtml(formatTripDate(t.date))} • ${escapeHtml(t.time)} • ${escapeHtml(t.difficulty)}</span>
               <span class="text-xs font-semibold text-brand-sand shrink-0">${t.spotsFree}/${t.spotsTotal} мест</span>
             </div>
             <div class="font-display font-bold text-xs text-brand-sand mb-1">${escapeHtml(t.title)}</div>
@@ -2270,7 +2564,7 @@
       if (!select) return;
       const currentVal = select.value;
       select.innerHTML = `<option value="">Выберите маршрут из расписания...</option>` +
-        state.trips.map((t) => `<option value="${t.id}">${escapeHtml(t.date)} — ${escapeHtml(t.title)}</option>`).join("");
+        state.trips.map((t) => `<option value="${t.id}">${escapeHtml(formatTripDate(t.date))} — ${escapeHtml(t.title)}</option>`).join("");
       if (currentVal) select.value = currentVal;
     }
 
@@ -2283,14 +2577,15 @@
       }
 
       const guide = state.guides.find((g) => g.id === trip.guideId);
+      const prettyDate = formatTripDate(trip.date);
 
       document.getElementById("canvas-headline").value = trip.title.toUpperCase();
       document.getElementById("canvas-subtitle").value =
-        `${trip.date} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
+        `${prettyDate} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
 
       document.getElementById("post-caption").value = [
-        `${trip.title}`,
-        `Дата: ${trip.date}, старт в ${trip.time}`,
+        `${trip.title} (${trip.category || "Поход"})`,
+        `Дата: ${prettyDate}, старт в ${trip.time}`,
         `Сбор: ${trip.location}`,
         guide ? `Гид маршрута: ${guide.name}` : null,
         `Сложность: ${trip.difficulty} • Взнос: ${trip.price}`,
@@ -2379,6 +2674,7 @@
         img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = "";
     };
 
     // Отрисовка фирменного знака Adventure Club KZ строго по Брендбуку 2026 (без теней и обводок)
@@ -2653,8 +2949,10 @@
 
     function renderAll() {
       renderPublicTrips();
+      renderProfileView();
       populateTripGuideSelect();
       if (state.staffRole) {
+        renderPendingBookings();
         renderAdminTrips();
         populatePostTripSelect();
         if (state.staffRole === "owner") {
@@ -2667,6 +2965,10 @@
 
     // Запуск при загрузке
     window.addEventListener("load", () => {
+      const dateInput = document.getElementById("trip-date");
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
       initDataLayer();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => renderCanvas());
