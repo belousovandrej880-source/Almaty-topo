@@ -1195,14 +1195,12 @@
     window.__ackzDiagState = {
       online: typeof navigator !== "undefined" ? navigator.onLine : true,
       sdkLoaded: false,
-      stage: "Загрузка модульного скрипта Firebase SDK...",
-      authOk: false,
-      authUid: "",
+      stage: "Загрузка модульного скрипта Firestore SDK...",
       firestoreReadOk: false,
       firestoreWriteOk: false,
       errorCode: "",
       errorMessage: "",
-      hint: "Ожидаем ответ от https://www.gstatic.com/firebasejs/11.6.1/...",
+      hint: "Выполняется прямое подключение к Cloud Firestore...",
       path: "artifacts/adventure-club-kz/public/data/...",
       collections: { trips: 0, guides: 0, users: 0, bookings: 0 },
       lastCheckedAt: new Date().toLocaleTimeString()
@@ -1217,9 +1215,8 @@
 
       var checks = customChecks || [
         { name: "Сеть устройства", ok: d.online, detail: d.online ? "Онлайн" : "Нет интернета" },
-        { name: "Firebase SDK (gstatic)", ok: d.sdkLoaded, detail: d.sdkLoaded ? "Загружен" : "Ожидание / блок CDN" },
-        { name: "Firebase Auth", ok: d.authOk, detail: d.authOk ? ("UID: " + d.authUid.slice(0, 8) + "...") : (d.errorCode || "Не авторизован") },
-        { name: "Firestore чтение", ok: d.firestoreReadOk, detail: d.firestoreReadOk ? "Подписка активна" : "Нет связи" },
+        { name: "Firestore SDK (gstatic)", ok: d.sdkLoaded, detail: d.sdkLoaded ? "Загружен" : "Ожидание / блок CDN" },
+        { name: "Firestore чтение", ok: d.firestoreReadOk, detail: d.firestoreReadOk ? "Подписка активна" : (d.errorCode || "Нет связи") },
         { name: "Firestore запись", ok: d.firestoreWriteOk, detail: d.firestoreWriteOk ? "Запись разрешена" : "Не проверено / отказ" }
       ];
 
@@ -1246,6 +1243,7 @@
 
       if (syncEl) {
         var html = '<div class="space-y-1.5">' +
+          '<div><span class="text-brand-sand font-semibold">Режим:</span> Прямой доступ к Cloud Firestore (без Auth)</div>' +
           '<div><span class="text-brand-sand font-semibold">Этап:</span> ' + d.stage + '</div>' +
           '<div><span class="text-brand-sand font-semibold">Путь БД:</span> <span class="font-mono text-[10px]">' + d.path + '</span></div>' +
           '<div><span class="text-brand-sand font-semibold">Документы:</span> выезды=' + d.collections.trips + ', гиды=' + d.collections.guides + ', юзеры=' + d.collections.users + ', заявки=' + d.collections.bookings + '</div>';
@@ -1298,7 +1296,7 @@
       } else {
         window.__ackzDiagState.lastCheckedAt = new Date().toLocaleTimeString();
         window.__ackzDiagState.errorCode = "sdk-not-loaded";
-        window.__ackzDiagState.hint = "Модульный скрипт Firebase ещё не загрузился. Проверьте интернет или доступность gstatic.com в сети.";
+        window.__ackzDiagState.hint = "Модульный скрипт Firestore ещё не загрузился. Проверьте интернет или доступность gstatic.com в сети.";
         window.renderDiagnosticsUI();
       }
     };
@@ -1309,9 +1307,9 @@
         "ADVENTURE CLUB KZ — ОТЧЁТ ДИАГНОСТИКИ",
         "Время: " + d.lastCheckedAt,
         "Сеть: " + (d.online ? "Онлайн" : "Офлайн"),
-        "Firebase SDK загружен: " + (d.sdkLoaded ? "Да" : "Нет"),
+        "Режим: Прямой доступ к Cloud Firestore (без Auth)",
+        "Firestore SDK загружен: " + (d.sdkLoaded ? "Да" : "Нет"),
         "Этап: " + d.stage,
-        "Auth OK: " + d.authOk + (d.authUid ? " (UID: " + d.authUid + ")" : ""),
         "Firestore Read OK: " + d.firestoreReadOk,
         "Firestore Write OK: " + d.firestoreWriteOk,
         "Путь: " + d.path,
@@ -1335,11 +1333,11 @@
       document.body.removeChild(ta);
     };
 
-    // Таймер контроля загрузки модульного Firebase SDK (4 сек)
+    // Таймер контроля загрузки модульного Firestore SDK (4 сек)
     setTimeout(function() {
       if (!window.__ackzModuleLoaded) {
         window.__ackzDiagState.sdkLoaded = false;
-        window.__ackzDiagState.stage = "Таймаут загрузки Firebase SDK с gstatic.com";
+        window.__ackzDiagState.stage = "Таймаут загрузки Firestore SDK с gstatic.com";
         window.__ackzDiagState.errorCode = "cdn/timeout-or-blocked";
         window.__ackzDiagState.errorMessage = "Браузер/WebView не смог загрузить модули https://www.gstatic.com/firebasejs/11.6.1/";
         window.__ackzDiagState.hint = "Проверьте интернет-соединение или убедитесь, что домен gstatic.com не заблокирован провайдером/VPN.";
@@ -1351,18 +1349,17 @@
 
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     window.__ackzModuleLoaded = true;
     window.__ackzDiagState.sdkLoaded = true;
-    window.__ackzDiagState.stage = "Firebase SDK загружен, инициализация...";
-    window.__ackzDiagState.hint = "Выполняется вход в Firebase Auth и подключение к Firestore...";
+    window.__ackzDiagState.stage = "Firestore SDK загружен, прямое подключение к БД...";
+    window.__ackzDiagState.hint = "Подключаемся напрямую к Cloud Firestore без использования Firebase Auth...";
     window.renderDiagnosticsUI();
 
     /**
-     * Конфигурация Firebase проекта ADVENTURE CLUB KZ для облачной синхронизации
-     * через Firestore с автоматическим резервным сохранением в localStorage.
+     * Конфигурация Firebase проекта ADVENTURE CLUB KZ для прямой синхронизации
+     * с Cloud Firestore и автоматическим резервным сохранением в localStorage.
      */
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBnJCXh3zcybyqQl4ko9SEjjaxkrNRy7tk",
@@ -1505,20 +1502,6 @@
       const code = err?.code || err?.name || "unknown-error";
       const message = err?.message || String(err);
 
-      if (code === "auth/operation-not-allowed") {
-        return {
-          code,
-          message,
-          hint: "В Firebase Console откройте Authentication → Sign-in method и включите «Anonymous» (Анонимный вход)."
-        };
-      }
-      if (code === "auth/unauthorized-domain") {
-        return {
-          code,
-          message,
-          hint: "В Firebase Console → Authentication → Settings → Authorized domains добавьте домен вашего мини-приложения."
-        };
-      }
       if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") {
         return {
           code,
@@ -1530,7 +1513,7 @@
         return {
           code: "permission-denied",
           message,
-          hint: "Правила безопасности Firestore запрещают доступ. В Firebase Console → Firestore Database → Rules разрешите чтение/запись для авторизованных пользователей (request.auth != null) по пути /artifacts/{appId}/public/data/{document=**}."
+          hint: "Правила Firestore запрещают прямой доступ без Auth. В Firebase Console → Firestore Database → Rules задайте «allow read, write: if true;» и нажмите Publish."
         };
       }
       if (code === "unavailable" || message.toLowerCase().includes("offline") || message.toLowerCase().includes("network")) {
@@ -1550,7 +1533,7 @@
       return {
         code,
         message,
-        hint: "Проверьте в Firebase Console: 1) Создана ли Firestore Database, 2) Включён ли Anonymous Auth, 3) Разрешены ли правила чтения/записи."
+        hint: "Проверьте в Firebase Console: 1) Создана ли Firestore Database, 2) Разрешены ли правила «allow read, write: if true;» в Firestore Rules."
       };
     }
 
@@ -1575,7 +1558,7 @@
     }
 
     // =========================================================================
-    // ДАННЫЕ: FIREBASE FIRESTORE + LOCALSTORAGE FALLBACK + ДИАГНОСТИКА
+    // ДАННЫЕ: ПРЯМОЙ ДОСТУП К CLOUD FIRESTORE + LOCALSTORAGE FALLBACK + ДИАГНОСТИКА
     // =========================================================================
     async function initDataLayer(isRecheck = false) {
       const diag = window.__ackzDiagState;
@@ -1613,25 +1596,11 @@
       }
 
       try {
-        diag.stage = "Шаг 1/3: Авторизация Firebase Auth...";
+        diag.stage = "Шаг 1/2: Подключение напрямую к Cloud Firestore...";
         runSelfDiagnostics();
 
         const app = getApps().length ? getApp() : initializeApp(configToUse);
-        const auth = getAuth(app);
         const db = getFirestore(app);
-
-        let userCred;
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          userCred = await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          userCred = await signInAnonymously(auth);
-        }
-
-        diag.authOk = true;
-        diag.authUid = userCred?.user?.uid || auth.currentUser?.uid || "";
-        diag.stage = "Шаг 2/3: Подключение к коллекциям Firestore...";
-        runSelfDiagnostics();
-
         state.db = db;
 
         const tripsCol = collection(db, "artifacts", state.appId, "public", "data", "trips");
@@ -1660,8 +1629,8 @@
           diag.firestoreReadOk = true;
           diag.errorCode = "";
           diag.errorMessage = "";
-          diag.stage = "Шаг 3/3: Синхронизация Firestore активна";
-          diag.hint = "Облачная база подключена. Изменения синхронизируются между всеми устройствами.";
+          diag.stage = "Шаг 2/2: Прямая синхронизация с Firestore активна";
+          diag.hint = "Облачная база подключена напрямую без Auth. Изменения синхронизируются между устройствами.";
           diag.lastCheckedAt = new Date().toLocaleTimeString();
           updateSyncBadge("cloud", "Облако");
 
@@ -1739,19 +1708,19 @@
 
         activeUnsubscribers = [unsubTrips, unsubBookings, unsubGuides, unsubUsers, unsubSettings];
 
-        // Тестовая запись для точной проверки прав Firestore Rules
+        // Тестовая запись для проверки прав Firestore Rules при прямом доступе
         try {
           await setDoc(doc(db, "artifacts", state.appId, "public", "data", "diagnostics", "ping"), {
             lastPingAt: Date.now(),
-            uid: diag.authUid
+            mode: "direct-firestore"
           });
           diag.firestoreWriteOk = true;
           state.cloudEnabled = true;
           diag.firestoreReadOk = true;
           diag.errorCode = "";
           diag.errorMessage = "";
-          diag.stage = "Синхронизация Firestore подтверждена (чтение и запись ОК)";
-          diag.hint = "Облачная синхронизация работает штатно.";
+          diag.stage = "Прямая синхронизация Firestore подтверждена (чтение и запись ОК)";
+          diag.hint = "Облачная синхронизация работает напрямую через Firestore.";
           updateSyncBadge("cloud", "Облако");
         } catch (pingErr) {
           const info = explainFirebaseError(pingErr);
@@ -1767,13 +1736,12 @@
         runSelfDiagnostics();
         if (isRecheck) showToast(diag.firestoreWriteOk ? "Облако подключено" : "Ошибка облака — см. отчёт");
       } catch (err) {
-        console.error("Firebase init error:", err);
+        console.error("Firestore init error:", err);
         const info = explainFirebaseError(err);
         state.cloudEnabled = false;
-        diag.authOk = false;
         diag.firestoreReadOk = false;
         diag.firestoreWriteOk = false;
-        diag.stage = "Сбой подключения к Firebase";
+        diag.stage = "Сбой подключения к Firestore";
         diag.errorCode = info.code;
         diag.errorMessage = info.message;
         diag.hint = info.hint;
@@ -3201,11 +3169,6 @@
           name: "Конфиг Firebase",
           ok: hasValidFirebaseConfig,
           detail: hasValidFirebaseConfig ? `Проект: ${MANUAL_FIREBASE_CONFIG.projectId}` : "Не задан"
-        },
-        {
-          name: "Firebase Auth",
-          ok: diag.authOk,
-          detail: diag.authOk ? `UID: ${diag.authUid.slice(0, 8)}...` : (diag.errorCode || "Ошибка входа")
         },
         {
           name: "Связь Firestore",
