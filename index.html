@@ -3856,6 +3856,55 @@
         renderUsersDatabase();
       }
 
+      function normalizePhoneForWhatsApp(phoneRaw) {
+        let digits = String(phoneRaw || "").replace(/\D+/g, "");
+        if (!digits) return "";
+        if (digits.length === 10) {
+          digits = "7" + digits;
+        }
+        return digits;
+      }
+
+      window.openUserWhatsAppChat = function (phoneRaw) {
+        const digits = normalizePhoneForWhatsApp(phoneRaw);
+        if (!digits) {
+          showToast("У пользователя не указан номер телефона");
+          return;
+        }
+        const waUrl = `https://wa.me/${digits}`;
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+          window.Telegram.WebApp.openLink(waUrl);
+        } else {
+          window.open(waUrl, "_blank");
+        }
+      };
+
+      window.deleteUserRecord = async function (userId) {
+        if (state.staffRole !== "owner") return;
+        const target = state.users.find((u) => String(u.id) === String(userId));
+        if (!target) return;
+
+        const targetId = String(target.id);
+        state.users = state.users.filter((u) => String(u.id) !== targetId);
+        if (state.currentUser && String(state.currentUser.id) === targetId) {
+          state.currentUser = null;
+        }
+        persistLocalFallback();
+        renderUsersDatabase();
+
+        if (state.cloudEnabled) {
+          try {
+            await rtdbDelete(`users/${targetId}`);
+            addAdminLog("OK", `Удалён пользователь: ${target.fullName || targetId}`);
+          } catch (err) {
+            addAdminLog("ERR", `Ошибка удаления пользователя: ${err.message}`);
+            showToast("Удалено локально (проверьте сеть)");
+            return;
+          }
+        }
+        showToast("Пользователь удалён из базы");
+      };
+
       window.renderUsersDatabase = function () {
         if (state.staffRole !== "owner") return;
         const listEl = document.getElementById("users-db-list");
@@ -3880,6 +3929,9 @@
           const userBookingsCount = state.bookings.filter((b) => String(b.userTgId) === String(u.tgId)).length;
           const cleanUsername = (u.username || "").trim();
           const cleanTgId = String(u.tgId || "").trim();
+          const hasPhone = Boolean(normalizePhoneForWhatsApp(u.phone));
+          const safeId = escapeHtml(String(u.id || ""));
+          const safePhone = escapeHtml(String(u.phone || ""));
           return `
             <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 space-y-2.5">
               <div class="flex items-start justify-between gap-2.5">
@@ -3898,17 +3950,38 @@
                 </span>
               </div>
 
-              <button
-                type="button"
-                onclick="openUserTelegramChat('${escapeHtml(cleanUsername)}', '${escapeHtml(cleanTgId)}')"
-                class="w-full py-2.5 px-3 rounded-lg bg-brand-olive/70 border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-sand flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
-              >
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 2L11 13"></path>
-                  <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
-                </svg>
-                <span>НАПИСАТЬ В ТГ</span>
-              </button>
+              <div class="grid ${hasPhone ? "grid-cols-2" : "grid-cols-1"} gap-2">
+                <button
+                  type="button"
+                  onclick="openUserTelegramChat('${escapeHtml(cleanUsername)}', '${escapeHtml(cleanTgId)}')"
+                  class="w-full py-2.5 px-3 rounded-lg bg-brand-olive/70 border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-sand flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13"></path>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                  </svg>
+                  <span class="truncate">НАПИСАТЬ В ТГ</span>
+                </button>
+                ${hasPhone ? `
+                  <button
+                    type="button"
+                    onclick="openUserWhatsAppChat('${safePhone}')"
+                    class="w-full py-2.5 px-3 rounded-lg bg-brand-sand border border-brand-sand font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-dark flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
+                  >
+                    <span class="truncate">НАПИСАТЬ В WHATSAPP</span>
+                  </button>
+                ` : ""}
+              </div>
+
+              ${state.staffRole === "owner" ? `
+                <button
+                  type="button"
+                  onclick="deleteUserRecord('${safeId}')"
+                  class="w-full py-2 px-3 rounded-lg bg-brand-card border border-rose-500/30 font-display font-bold text-[10px] tracking-[0.1em] uppercase text-rose-300 active:scale-[0.99] transition"
+                >
+                  УДАЛИТЬ
+                </button>
+              ` : ""}
             </div>
           `;
         }).join("");
