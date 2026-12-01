@@ -3256,6 +3256,17 @@
                 Отклонить
               </button>
             </div>
+            <button
+              type="button"
+              onclick="openUserTelegramChat('${escapeHtml(b.userUsername || "")}', '${escapeHtml(String(b.userTgId || ""))}')"
+              class="w-full py-2 px-3 rounded-lg bg-brand-olive/70 border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.08em] uppercase text-brand-sand flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13"></path>
+                <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+              </svg>
+              <span>НАПИСАТЬ В ТГ</span>
+            </button>
           </div>
         `).join("");
       }
@@ -3401,24 +3412,73 @@
 
         listEl.innerHTML = filtered.map((u) => {
           const userBookingsCount = state.bookings.filter((b) => String(b.userTgId) === String(u.tgId)).length;
+          const cleanUsername = (u.username || "").trim();
+          const cleanTgId = String(u.tgId || "").trim();
           return `
-            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 flex items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="font-display font-bold text-xs text-brand-sand truncate">
-                  ${escapeHtml(u.fullName || "Без имени")}
-                  ${u.username ? `<span class="text-brand-earth font-normal">(${escapeHtml(u.username)})</span>` : ""}
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-xs text-brand-sand truncate">
+                    ${escapeHtml(u.fullName || "Без имени")}
+                    ${cleanUsername ? `<span class="text-brand-earth font-normal">(${escapeHtml(cleanUsername)})</span>` : ""}
+                  </div>
+                  <div class="text-[11px] text-brand-earth mt-0.5 truncate">
+                    ID: ${escapeHtml(cleanTgId)} • Уровень: ${escapeHtml(u.level || "Новичок")}
+                  </div>
+                  ${u.phone ? `<div class="text-[11px] text-brand-sand/85 mt-0.5">Тел: ${escapeHtml(u.phone)}</div>` : ""}
                 </div>
-                <div class="text-[11px] text-brand-earth mt-0.5 truncate">
-                  ID: ${escapeHtml(String(u.tgId))} • Уровень: ${escapeHtml(u.level || "Новичок")}
-                </div>
-                ${u.phone ? `<div class="text-[11px] text-brand-sand/85 mt-0.5">Тел: ${escapeHtml(u.phone)}</div>` : ""}
+                <span class="shrink-0 px-2 py-1 rounded-lg bg-brand-card border border-brand-sand/15 text-[10px] font-medium text-brand-sand">
+                  Заявок: ${userBookingsCount}
+                </span>
               </div>
-              <span class="shrink-0 px-2 py-1 rounded-lg bg-brand-card border border-brand-sand/15 text-[10px] font-medium text-brand-sand">
-                Заявок: ${userBookingsCount}
-              </span>
+
+              <button
+                type="button"
+                onclick="openUserTelegramChat('${escapeHtml(cleanUsername)}', '${escapeHtml(cleanTgId)}')"
+                class="w-full py-2.5 px-3 rounded-lg bg-brand-olive/70 border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-sand flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 2L11 13"></path>
+                  <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                </svg>
+                <span>НАПИСАТЬ В ТГ</span>
+              </button>
             </div>
           `;
         }).join("");
+      };
+
+      window.openUserTelegramChat = function (username, tgId) {
+        const cleanUser = String(username || "").trim().replace(/^@+/, "");
+        const cleanId = String(tgId || "").trim();
+        const isNumericId = /^\d+$/.test(cleanId);
+
+        if (cleanUser) {
+          const tgLink = `https://t.me/${encodeURIComponent(cleanUser)}`;
+          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+            window.Telegram.WebApp.openTelegramLink(tgLink);
+          } else {
+            window.open(tgLink, "_blank");
+          }
+          return;
+        }
+
+        if (isNumericId) {
+          const deepLink = `tg://user?id=${cleanId}`;
+          const webFallback = `https://t.me/@id${cleanId}`;
+          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+            try {
+              window.Telegram.WebApp.openTelegramLink(webFallback);
+            } catch (e) {
+              window.location.href = deepLink;
+            }
+          } else {
+            window.location.href = deepLink;
+          }
+          return;
+        }
+
+        showToast("У пользователя не указан @username или Telegram ID");
       };
 
       // =========================================================================
