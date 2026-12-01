@@ -79,6 +79,7 @@
       min-height: 44px;
     }
 
+    /* Нативный инпут за пределами видимой области (без display:none, чтобы iOS/Android WebView открывал галерею без сбоев) */
     .offscreen-file-input {
       position: fixed;
       left: -9999px;
@@ -134,11 +135,126 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* Стартовый экран-обложка по первой странице Брендбука 2026 */
+    #brandbook-splash {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform, opacity;
+    }
+
+    #brandbook-splash.splash-transition {
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    @keyframes swipeChevronFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.65; }
+      50% { transform: translateY(-7px); opacity: 1; }
+    }
+
+    .swipe-chevron-anim {
+      animation: swipeChevronFloat 1.7s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen w-full max-w-full overflow-x-hidden bg-brand-dark text-brand-sand selection:bg-brand-olive selection:text-brand-sand">
 
-  <!-- Offscreen файловый инпут для выбора фото из галереи/файлов в iOS и Android WebView -->
+  <!-- =========================================================
+       СТАРТОВЫЙ ЭКРАН-ОБЛОЖКА ПО 1-Й СТРАНИЦЕ БРЕНДБУКА 2026
+  ========================================================== -->
+  <div
+    id="brandbook-splash"
+    aria-label="ADVENTURE CLUB KZ Brandbook Cover"
+    class="fixed inset-0 z-50 bg-brand-dark text-brand-sand flex flex-col justify-between px-6 pt-7 pb-9 overflow-hidden"
+  >
+    <!-- Фоновая векторная геометрия горных хребтов (без теней и обводок согласно Брендбуку) -->
+    <svg
+      class="absolute inset-0 w-full h-full pointer-events-none"
+      viewBox="0 0 430 932"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M-40 650L115 470L245 595L365 430L490 580V940H-40V650Z" fill="#1C2622" />
+      <path d="M-30 740L155 565L295 695L460 545V940H-30V740Z" fill="#45483A" fill-opacity="0.22" />
+      <line x1="24" y1="118" x2="406" y2="118" stroke="#D8CDBE" stroke-opacity="0.12" stroke-width="1" />
+      <line x1="24" y1="812" x2="406" y2="812" stroke="#D8CDBE" stroke-opacity="0.12" stroke-width="1" />
+    </svg>
+
+    <!-- Верхняя строка метаданных Брендбука 2026 -->
+    <div class="relative z-10 w-full max-w-lg mx-auto flex items-center justify-between gap-3 pt-1">
+      <span data-i18n="splash_meta_left" class="font-display font-semibold text-[10px] tracking-[0.26em] uppercase text-brand-earth">
+        БРЕНДБУК 2026
+      </span>
+      <span class="font-display font-semibold text-[10px] tracking-[0.22em] uppercase text-brand-earth/80">
+        IDENTITY GUIDELINES
+      </span>
+    </div>
+
+    <!-- Центральная композиция 1-й страницы Брендбука -->
+    <div class="relative z-10 w-full max-w-lg mx-auto my-auto py-6 flex flex-col items-start">
+      <div class="mb-7">
+        <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ADVENTURE CLUB KZ Logo">
+          <path d="M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z" fill="#D8CDBE"/>
+          <path d="M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z" fill="#D8CDBE"/>
+        </svg>
+      </div>
+
+      <div class="mb-6">
+        <div class="font-display font-extrabold text-4xl sm:text-5xl tracking-[0.16em] uppercase text-brand-sand leading-[1.02]">
+          ADVENTURE
+        </div>
+        <div class="font-display font-bold text-sm sm:text-base tracking-[0.42em] uppercase text-brand-earth mt-2.5">
+          CLUB KZ
+        </div>
+      </div>
+
+      <div class="w-14 h-[2px] bg-brand-olive mb-6"></div>
+
+      <h2 data-i18n="splash_headline" class="font-display font-extrabold text-xl sm:text-2xl tracking-[0.06em] uppercase text-brand-sand leading-snug mb-3">
+        БОЛЬШЕ, ЧЕМ ПУТЕШЕСТВИЯ.
+      </h2>
+      <p data-i18n="splash_pillars" class="font-sans text-xs sm:text-sm tracking-[0.08em] text-brand-sand/80 leading-relaxed">
+        Природа. Люди. Маршруты. Сообщество.
+      </p>
+    </div>
+
+    <!-- Нижний интерактивный блок: прогресс загрузки -> свайп вверх -->
+    <div class="relative z-10 w-full max-w-lg mx-auto">
+      <div id="splash-loading-box" class="space-y-2.5">
+        <div class="flex items-center justify-between text-[10px] font-display font-semibold tracking-[0.2em] uppercase text-brand-earth">
+          <span id="splash-loading-label" data-i18n="splash_loading">ЗАГРУЗКА МАРШРУТОВ...</span>
+          <span id="splash-loading-pct" class="text-brand-sand">35%</span>
+        </div>
+        <div class="w-full h-[3px] bg-brand-card rounded-full overflow-hidden">
+          <div id="splash-progress-fill" class="h-full w-1/3 bg-brand-sand rounded-full transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <button
+        id="splash-ready-box"
+        type="button"
+        onclick="dismissBrandbookSplash()"
+        class="hidden w-full flex flex-col items-center justify-center pt-1 pb-1 text-center focus:outline-none group"
+      >
+        <div class="swipe-chevron-anim w-9 h-9 rounded-full border border-brand-sand/25 bg-brand-card/70 flex items-center justify-center text-brand-sand mb-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </div>
+        <span data-i18n="splash_swipe_hint" class="font-display font-bold text-[11px] tracking-[0.2em] uppercase text-brand-sand">
+          СВАЙПНИТЕ ВВЕРХ, ЧТОБЫ ОТКРЫТЬ
+        </span>
+        <span data-i18n="splash_tap_sub" class="text-[10px] text-brand-earth mt-1">
+          или нажмите для перехода к расписанию
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Offscreen файловый инпут для выбора фото из медиатеки/файлов в iOS и Android WebView -->
   <input
     id="photo-upload"
     type="file"
@@ -232,7 +348,6 @@
     <!-- Шапка: логотип Brandbook 2026 + переключатель RU/EN/ҚАЗ + кнопка кабинета -->
     <header class="sticky top-0 z-30 w-full bg-brand-dark/95 backdrop-blur-md border-b border-brand-sand/15 px-3.5 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Лаконичный горный силуэт в форме «А» с извилистой тропой -->
         <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ADVENTURE CLUB KZ">
           <path d="M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z" fill="#D8CDBE"/>
           <path d="M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z" fill="#D8CDBE"/>
@@ -261,7 +376,7 @@
           </button>
         </div>
 
-        <!-- Статус синхронизации (кликабельный только для владельца) -->
+        <!-- Статус синхронизации -->
         <button
           type="button"
           id="sync-badge"
@@ -430,7 +545,7 @@
     </main>
 
     <!-- =========================================================
-         КАБИНЕТ ГИДА И ВЛАДЕЛЬЦА (ТОЧНО КАК В ОРИГИНАЛЕ)
+         КАБИНЕТ ГИДА И ВЛАДЕЛЬЦА
     ========================================================== -->
     <section id="admin-view" class="hidden w-full px-3.5 pt-4 flex-1">
       <div class="flex items-center justify-between gap-2 bg-brand-olive/40 border border-brand-sand/15 rounded-xl px-3.5 py-2.5 mb-4">
@@ -478,7 +593,6 @@
 
       <!-- ПОДВКЛАДКА 1: ЗАЯВКИ НА ПОДТВЕРЖДЕНИЕ + УПРАВЛЕНИЕ ВЫЕЗДАМИ -->
       <div id="admin-tab-schedule" class="tab-panel space-y-5">
-        <!-- Полуавтоматическая очередь заявок после WhatsApp -->
         <div class="bg-brand-card border border-brand-sand/20 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="min-w-0">
@@ -511,7 +625,6 @@
             <input type="hidden" id="edit-trip-id" value="" />
             <input type="hidden" id="trip-category" value="Поход" />
 
-            <!-- Выбор типа выезда: Поход или Скалы -->
             <div>
               <label data-i18n="trip_type_lbl" class="block text-xs text-brand-sand/80 mb-1.5">Тип выезда *</label>
               <div class="grid grid-cols-2 gap-2 bg-brand-input p-1 rounded-xl border border-brand-sand/15">
@@ -672,7 +785,7 @@
           </form>
         </div>
 
-        <!-- Список активных выездов с быстрыми кнопками −1 место / +1 -->
+        <!-- Список активных выездов -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 id="admin-trips-heading" data-i18n="active_trips_title" class="font-display font-bold text-xs tracking-[0.14em] uppercase text-brand-sand">
@@ -717,10 +830,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <button
+            <!-- Нативный label напрямую открывает галерею без программного .click() -->
+            <label
               id="upload-photo-btn"
-              type="button"
-              onclick="openGalleryPicker('image/*')"
+              for="photo-upload"
+              onclick="preparePhotoPicker('image/*')"
               class="flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl bg-brand-input border border-brand-sand/25 text-xs font-medium text-brand-sand cursor-pointer active:scale-[0.99] transition select-none"
             >
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -729,7 +843,7 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
               <span data-i18n="upload_photo_btn" class="truncate">ЗАГРУЗИТЬ ФОТО</span>
-            </button>
+            </label>
 
             <button
               type="button"
@@ -746,14 +860,14 @@
           </div>
 
           <div class="flex items-center justify-between gap-2 mt-2.5">
-            <button
-              type="button"
+            <label
+              for="photo-upload"
               data-i18n="choose_file_btn"
-              onclick="openGalleryPicker('image/jpeg,image/png,image/webp')"
-              class="text-[11px] text-brand-earth underline"
+              onclick="preparePhotoPicker('image/jpeg,image/png,image/webp,image/heic,image/heif')"
+              class="text-[11px] text-brand-earth underline cursor-pointer select-none"
             >
               Выбрать файл
-            </button>
+            </label>
             <button
               id="reset-photo-btn"
               type="button"
@@ -985,7 +1099,6 @@
 
       <!-- ПОДВКЛАДКА 3: КОМАНДА И БАЗА (ТОЛЬКО ВЛАДЕЛЕЦ + ЛОГИ И ДИАГНОСТИКА) -->
       <div id="admin-tab-team" class="tab-panel space-y-5">
-        <!-- Мастер-PIN и привязка TG ID владельца -->
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 space-y-3.5">
           <div>
             <p class="font-display font-semibold text-[10px] tracking-[0.14em] uppercase text-brand-earth">
@@ -1153,7 +1266,7 @@
           <div id="users-db-list" class="space-y-2.5 max-h-[380px] overflow-y-auto"></div>
         </div>
 
-        <!-- ДИАГНОСТИКА И ЖУРНАЛ ЛОГОВ (ВИДНЫ ТОЛЬКО АДМИНИСТРАТОРУ ПОСЛЕ ВВОДА PIN) -->
+        <!-- ДИАГНОСТИКА И ЖУРНАЛ ЛОГОВ (ТОЛЬКО ВЛАДЕЛЕЦ) -->
         <div id="owner-diag-card" class="bg-brand-card border border-brand-sand/20 rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
@@ -1180,7 +1293,6 @@
             </div>
           </div>
 
-          <!-- Журнал событий и действий в системе -->
           <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-display font-bold text-[10px] tracking-[0.12em] uppercase text-brand-sand">
@@ -1217,7 +1329,7 @@
 
   </div>
 
-  <!-- Основной синхронный скрипт приложения: прямой REST API к Firebase Realtime Database (без gstatic.com) -->
+  <!-- Основной синхронный скрипт: прямой REST API к Firebase Realtime Database (без gstatic.com) -->
   <script>
     (function () {
       "use strict";
@@ -1293,7 +1405,6 @@
         tg: { w: 1280, h: 800, label: "1280 × 800 (TG 16:10)" }
       };
 
-      // Локализация интерфейса (RU / EN / ҚАЗ)
       const I18N = {
         ru: {
           pub_tab_schedule: "РАСПИСАНИЕ",
@@ -1353,7 +1464,13 @@
           spots_none: "Мест нет",
           spots_of: "из",
           sync_cloud: "Облако",
-          sync_local: "Локально"
+          sync_local: "Локально",
+          splash_meta_left: "БРЕНДБУК 2026",
+          splash_headline: "БОЛЬШЕ, ЧЕМ ПУТЕШЕСТВИЯ.",
+          splash_pillars: "Природа. Люди. Маршруты. Сообщество.",
+          splash_loading: "ЗАГРУЗКА МАРШРУТОВ...",
+          splash_swipe_hint: "СВАЙПНИТЕ ВВЕРХ, ЧТОБЫ ОТКРЫТЬ",
+          splash_tap_sub: "или нажмите для перехода к расписанию"
         },
         en: {
           pub_tab_schedule: "SCHEDULE",
@@ -1413,7 +1530,13 @@
           spots_none: "Sold out",
           spots_of: "of",
           sync_cloud: "Cloud",
-          sync_local: "Local"
+          sync_local: "Local",
+          splash_meta_left: "BRANDBOOK 2026",
+          splash_headline: "MORE THAN TRAVEL.",
+          splash_pillars: "Nature. People. Routes. Community.",
+          splash_loading: "LOADING ROUTES...",
+          splash_swipe_hint: "SWIPE UP TO ENTER",
+          splash_tap_sub: "or tap to open schedule"
         },
         kk: {
           pub_tab_schedule: "КЕСТЕ",
@@ -1473,7 +1596,13 @@
           spots_none: "Орын жоқ",
           spots_of: "ішінен",
           sync_cloud: "Бұлт",
-          sync_local: "Жергілікті"
+          sync_local: "Жергілікті",
+          splash_meta_left: "БРЕНДБУК 2026",
+          splash_headline: "САЯХАТТАН ДА АРТЫҚ.",
+          splash_pillars: "Табиғат. Адамдар. Бағыттар. Қауымдастық.",
+          splash_loading: "БАҒЫТТАР ЖҮКТЕЛУДЕ...",
+          splash_swipe_hint: "АШУ ҮШІН ЖОҒАРЫ СЫРҒЫТЫҢЫЗ",
+          splash_tap_sub: "немесе кестеге өту үшін басыңыз"
         }
       };
 
@@ -1490,58 +1619,148 @@
         ownerPin: "2026",
         ownerTgId: "",
         currentUser: null,
-        staffRole: null, // 'owner' | 'guide' | null
+        staffRole: null,
         currentGuide: null,
         filter: "all",
         cloudEnabled: false,
         canvasFormat: "ig45",
         uploadedImage: null,
+        uploadedObjectUrl: "",
         textPos: "bottom",
         textAlign: "left",
         textColor: "#D8CDBE",
         logoMode: "contrast",
-        lastPngDataUrl: ""
+        lastPngDataUrl: "",
+        lastSyncHash: "",
+        lastEtag: "",
+        isSyncingNow: false,
+        pollTimerId: null
       };
-
-      if (!I18N[state.lang]) state.lang = "ru";
 
       const diagState = {
-        online: typeof navigator !== "undefined" ? navigator.onLine : true,
-        stage: "Инициализация REST Realtime Database...",
+        sdkLoaded: true,
         readOk: false,
         writeOk: false,
+        stage: "Инициализация REST API...",
         errorCode: "",
         errorMessage: "",
-        hint: "Прямое подключение к Firebase Realtime Database без gstatic.com.",
-        lastCheckedAt: new Date().toLocaleTimeString()
+        hint: "",
+        lastCheckedAt: ""
       };
 
-      let tgRawUser = null;
-      try {
-        if (window.Telegram && window.Telegram.WebApp) {
-          const tg = window.Telegram.WebApp;
-          tg.ready();
-          tg.expand();
-          if (tg.setHeaderColor) tg.setHeaderColor("#17201D");
-          if (tg.setBackgroundColor) tg.setBackgroundColor("#17201D");
-          if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            tgRawUser = tg.initDataUnsafe.user;
-          }
-        }
-      } catch (e) {}
-
       function t(key) {
-        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key;
+        const pack = I18N[state.lang] || I18N.ru;
+        return pack[key] || I18N.ru[key] || key;
       }
 
+      // =========================================================================
+      // УПРАВЛЕНИЕ ОБЛОЖКОЙ BRANDBOOK 2026 И СВАЙПОМ ВВЕРХ
+      // =========================================================================
+      let splashDismissed = false;
+      let splashReady = false;
+      let splashProgress = 35;
+      let splashProgressTimer = null;
+
+      function updateSplashProgress(val) {
+        splashProgress = Math.min(100, Math.max(splashProgress, val));
+        const fill = document.getElementById("splash-progress-fill");
+        const pct = document.getElementById("splash-loading-pct");
+        if (fill) fill.style.width = splashProgress + "%";
+        if (pct) pct.textContent = Math.round(splashProgress) + "%";
+      }
+
+      function markSplashReady() {
+        if (splashReady) return;
+        splashReady = true;
+        if (splashProgressTimer) clearInterval(splashProgressTimer);
+        updateSplashProgress(100);
+
+        setTimeout(() => {
+          const loadBox = document.getElementById("splash-loading-box");
+          const readyBox = document.getElementById("splash-ready-box");
+          if (loadBox) loadBox.classList.add("hidden");
+          if (readyBox) readyBox.classList.remove("hidden");
+        }, 220);
+      }
+
+      window.dismissBrandbookSplash = function () {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        const splash = document.getElementById("brandbook-splash");
+        if (!splash) return;
+        splash.classList.add("splash-transition");
+        splash.style.transform = "translateY(-102%)";
+        splash.style.opacity = "0";
+        setTimeout(() => {
+          splash.style.display = "none";
+        }, 520);
+      };
+
+      function initBrandbookSplashGestures() {
+        const splash = document.getElementById("brandbook-splash");
+        if (!splash) return;
+
+        splashProgressTimer = setInterval(() => {
+          if (!splashReady && splashProgress < 88) {
+            updateSplashProgress(splashProgress + 7);
+          }
+        }, 240);
+
+        // Гарантированный переход в режим готовности даже при очень медленной сети
+        setTimeout(() => {
+          markSplashReady();
+        }, 2800);
+
+        let startY = 0;
+        let currentDeltaY = 0;
+        let isDragging = false;
+
+        splash.addEventListener("touchstart", (e) => {
+          if (splashDismissed || !e.touches || !e.touches.length) return;
+          isDragging = true;
+          startY = e.touches[0].clientY;
+          currentDeltaY = 0;
+          splash.classList.remove("splash-transition");
+        }, { passive: true });
+
+        splash.addEventListener("touchmove", (e) => {
+          if (!isDragging || splashDismissed || !e.touches || !e.touches.length) return;
+          const y = e.touches[0].clientY;
+          currentDeltaY = y - startY;
+          if (currentDeltaY < 0) {
+            splash.style.transform = `translateY(${currentDeltaY}px)`;
+            const ratio = Math.min(1, Math.abs(currentDeltaY) / (window.innerHeight * 0.7));
+            splash.style.opacity = String(1 - ratio * 0.45);
+          }
+        }, { passive: true });
+
+        splash.addEventListener("touchend", () => {
+          if (!isDragging || splashDismissed) return;
+          isDragging = false;
+          if (currentDeltaY < -65) {
+            dismissBrandbookSplash();
+          } else {
+            splash.classList.add("splash-transition");
+            splash.style.transform = "translateY(0)";
+            splash.style.opacity = "1";
+          }
+        });
+      }
+
+      // =========================================================================
+      // ЖУРНАЛ ЛОГОВ АДМИНИСТРАТОРА
+      // =========================================================================
       function addAdminLog(level, message) {
-        const entry = {
-          ts: new Date().toLocaleTimeString(),
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        state.logs.unshift({
+          time: timeStr,
           level: level || "INFO",
-          msg: String(message || "")
-        };
-        state.logs.unshift(entry);
-        if (state.logs.length > 60) state.logs.length = 60;
+          message: String(message || "")
+        });
+        if (state.logs.length > 60) {
+          state.logs = state.logs.slice(0, 60);
+        }
         try {
           localStorage.setItem("ackz_admin_logs_2026", JSON.stringify(state.logs));
         } catch (e) {}
@@ -1560,160 +1779,186 @@
       };
 
       function renderAdminLogs() {
-        const el = document.getElementById("admin-logs-list");
-        if (!el) return;
+        const container = document.getElementById("admin-logs-list");
+        if (!container) return;
         if (!state.logs || state.logs.length === 0) {
-          el.innerHTML = `<div class="text-brand-earth">Логов пока нет.</div>`;
+          container.innerHTML = `<div class="text-brand-earth">Логов пока нет.</div>`;
           return;
         }
-        el.innerHTML = state.logs.map((item) => {
-          const badgeColor =
-            item.level === "ERR"
-              ? "text-rose-300"
-              : item.level === "OK"
+        container.innerHTML = state.logs.map((entry) => {
+          const colorCls = entry.level === "ERR"
+            ? "text-rose-300"
+            : entry.level === "OK"
               ? "text-emerald-300"
-              : "text-amber-300";
-          return `<div class="py-0.5 border-b border-brand-sand/5 break-words"><span class="text-brand-earth">[${escapeHtml(item.ts)}]</span> <span class="${badgeColor} font-bold">${escapeHtml(item.level)}</span> ${escapeHtml(item.msg)}</div>`;
+              : "text-brand-sand/85";
+          return `
+            <div class="border-b border-brand-sand/10 pb-1 last:border-none">
+              <span class="text-brand-earth">[${escapeHtml(entry.time)}]</span>
+              <span class="${colorCls}">${escapeHtml(entry.message)}</span>
+            </div>
+          `;
         }).join("");
       }
 
       // =========================================================================
-      // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА (RU / EN / ҚАЗ)
+      // ДИАГНОСТИКА REALTIME DATABASE (ВИДНА ТОЛЬКО В КАБИНЕТЕ ВЛАДЕЛЬЦА)
       // =========================================================================
-      window.setLanguage = function (lang) {
-        if (!I18N[lang]) return;
-        state.lang = lang;
-        localStorage.setItem("ackz_lang", lang);
-        applyTranslations();
-        renderAll();
-      };
+      function renderOwnerDiagnostics() {
+        if (state.staffRole !== "owner") return;
 
-      function applyTranslations() {
-        document.documentElement.lang = state.lang === "kk" ? "kk" : state.lang;
-        document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
-          const active = btn.dataset.lang === state.lang;
-          btn.className = active
-            ? "lang-switch-btn px-2 py-1 rounded-full font-display font-bold text-[10px] bg-brand-sand text-brand-dark transition"
-            : "lang-switch-btn px-2 py-1 rounded-full font-display font-bold text-[10px] text-brand-earth hover:text-brand-sand transition";
-        });
+        const online = typeof navigator !== "undefined" ? navigator.onLine : true;
+        const okCount = [online, diagState.sdkLoaded, diagState.readOk, diagState.writeOk].filter(Boolean).length;
 
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-          const key = el.getAttribute("data-i18n");
-          if (key && I18N[state.lang][key]) {
-            el.textContent = I18N[state.lang][key];
-          }
-        });
-
-        updateSyncBadge(
-          state.cloudEnabled ? "cloud" : "local",
-          state.cloudEnabled ? t("sync_cloud") : t("sync_local")
-        );
-      }
-
-      let toastTimer = null;
-      window.showToast = function (msg) {
-        const el = document.getElementById("toast");
-        const box = document.getElementById("toast-box");
-        box.textContent = msg;
-        el.classList.remove("opacity-0");
-        el.classList.add("opacity-100");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.remove("opacity-100");
-          el.classList.add("opacity-0");
-        }, 2400);
-      };
-
-      function updateSyncBadge(mode, text) {
-        const dot = document.getElementById("sync-dot");
-        const label = document.getElementById("sync-label");
-        if (label) label.textContent = text;
+        const dot = document.getElementById("diag-status-dot");
+        const summary = document.getElementById("diag-summary");
         if (dot) {
-          dot.className = "w-1.5 h-1.5 rounded-full " + (mode === "cloud" ? "bg-emerald-400" : "bg-amber-400");
+          dot.className = "w-2 h-2 rounded-full shrink-0 " + (okCount === 4 ? "bg-emerald-400" : "bg-amber-400");
         }
+        if (summary) {
+          summary.textContent = `САМОПРОВЕРКА: ${okCount}/4 OK`;
+        }
+
+        const checksEl = document.getElementById("diag-checks-list");
+        if (checksEl) {
+          checksEl.innerHTML = `
+            <div class="flex justify-between gap-2">
+              <span class="text-emerald-300">✓ Сеть / Network</span>
+              <span class="text-brand-sand">${online ? "Online" : "Offline"}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-emerald-300">✓ RTDB REST Engine</span>
+              <span class="text-brand-sand">Direct JSON (без gstatic)</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="${diagState.readOk ? "text-emerald-300" : "text-amber-300"}">${diagState.readOk ? "✓" : "•"} RTDB Read</span>
+              <span class="text-brand-earth truncate">${diagState.readOk ? "200 OK" : (diagState.errorCode || "Pending")}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="${diagState.writeOk ? "text-emerald-300" : "text-amber-300"}">${diagState.writeOk ? "✓" : "•"} RTDB Write</span>
+              <span class="text-brand-earth truncate">${diagState.writeOk ? "200 OK" : "Pending / Denied"}</span>
+            </div>
+          `;
+        }
+
+        const syncContent = document.getElementById("diag-sync-content");
+        if (syncContent) {
+          let errBlock = "";
+          if (diagState.errorMessage) {
+            errBlock = `
+              <div class="mt-2 p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-200">
+                <div class="font-bold">Code: ${escapeHtml(diagState.errorCode || "network-error")}</div>
+                <div class="mt-0.5">${escapeHtml(diagState.errorMessage)}</div>
+              </div>
+            `;
+          }
+          let hintBlock = "";
+          if (diagState.hint) {
+            hintBlock = `
+              <div class="mt-1.5 p-2.5 rounded-lg bg-brand-card border border-brand-sand/15 text-brand-sand/90">
+                <span class="text-amber-300 font-bold">Hint:</span> ${escapeHtml(diagState.hint)}
+              </div>
+            `;
+          }
+
+          syncContent.innerHTML = `
+            <div><span class="text-brand-sand font-semibold">DB:</span> Firebase Realtime Database (REST)</div>
+            <div><span class="text-brand-sand font-semibold">URL:</span> ${RTDB_BASE_URL}</div>
+            <div><span class="text-brand-sand font-semibold">Stage:</span> ${escapeHtml(diagState.stage)}</div>
+            <div><span class="text-brand-sand font-semibold">Path:</span> ${RTDB_ROOT}/...</div>
+            <div><span class="text-brand-sand font-semibold">Data:</span> trips=${state.trips.length}, guides=${state.guides.length}, users=${state.users.length}, bookings=${state.bookings.length}</div>
+            ${errBlock}
+            ${hintBlock}
+            <div class="text-[10px] text-brand-earth mt-1.5">${escapeHtml(diagState.lastCheckedAt || "")}</div>
+          `;
+        }
+
+        renderAdminLogs();
       }
 
-      window.handleSyncBadgeClick = function () {
-        if (state.staffRole === "owner") {
-          switchAdminTab("team");
-          const diagCard = document.getElementById("owner-diag-card");
-          if (diagCard) diagCard.scrollIntoView({ behavior: "smooth" });
-        } else {
-          handleAdminToggle();
-        }
+      window.copyDiagnosticReport = function () {
+        const report = [
+          "ADVENTURE CLUB KZ — REALTIME DB DIAGNOSTICS (REST)",
+          `Time: ${diagState.lastCheckedAt || new Date().toTimeString().slice(0, 8)}`,
+          `Lang: ${state.lang}`,
+          `Online: ${navigator.onLine}`,
+          `DatabaseURL: ${RTDB_BASE_URL}`,
+          `Stage: ${diagState.stage}`,
+          `RTDB Read OK: ${diagState.readOk}`,
+          `RTDB Write OK: ${diagState.writeOk}`,
+          `Path: ${RTDB_ROOT}/...`,
+          `Counts: ${JSON.stringify({
+            trips: state.trips.length,
+            guides: state.guides.length,
+            users: state.users.length,
+            bookings: state.bookings.length
+          })}`,
+          diagState.errorMessage ? `Error: ${diagState.errorCode} — ${diagState.errorMessage}` : "Error: none",
+          "",
+          "RECENT LOGS:",
+          ...state.logs.slice(0, 20).map((l) => `[${l.time}] (${l.level}) ${l.message}`)
+        ].join("\n");
+
+        copyTextSafe(report, "Диагностический отчёт и логи скопированы");
       };
 
-      function formatTripDate(dateStr) {
-        if (!dateStr) return "";
-        if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-          const [y, m, d] = dateStr.split("-").map(Number);
-          const dt = new Date(y, m - 1, d);
-          const weekdays =
-            state.lang === "en"
-              ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-              : state.lang === "kk"
-              ? ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"]
-              : ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-          const months =
-            state.lang === "en"
-              ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-              : state.lang === "kk"
-              ? ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"]
-              : ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
-          return `${weekdays[dt.getDay()]}, ${d} ${months[m - 1]}`;
-        }
-        return dateStr;
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function mapToArray(val) {
-        if (!val) return [];
-        if (Array.isArray(val)) return val.filter(Boolean);
-        if (typeof val === "object") {
-          return Object.keys(val).map((k) => ({ id: k, ...val[k] }));
-        }
-        return [];
-      }
-
-      function arrayToMap(arr) {
-        const obj = {};
-        (arr || []).forEach((item) => {
-          if (item && item.id) obj[item.id] = item;
-        });
-        return obj;
-      }
-
       // =========================================================================
-      // ПРЯМОЙ REST API К FIREBASE REALTIME DATABASE (БЕЗ GSTATIC.COM)
+      // ПРЯМЫЕ REST-ЗАПРОСЫ К FIREBASE REALTIME DATABASE
       // =========================================================================
       function rtdbUrl(subPath) {
-        const clean = subPath ? `/${subPath.replace(/^\/+/, "")}` : "";
+        const clean = subPath ? "/" + subPath.replace(/^\/+/, "") : "";
         return `${RTDB_BASE_URL}/${RTDB_ROOT}${clean}.json`;
       }
 
       async function rtdbGet(subPath) {
         const res = await fetch(rtdbUrl(subPath), {
           method: "GET",
+          cache: "no-store",
           headers: { Accept: "application/json" }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status} GET ${subPath || "/"}`);
         return await res.json();
       }
 
-      async function rtdbPut(subPath, payload) {
+      async function rtdbGetWithEtag(subPath) {
+        const headers = {
+          Accept: "application/json",
+          "X-Firebase-ETag": "true"
+        };
+        if (state.lastEtag) {
+          headers["If-None-Match"] = state.lastEtag;
+        }
+        const res = await fetch(rtdbUrl(subPath), {
+          method: "GET",
+          cache: "no-store",
+          headers
+        });
+        if (res.status === 304) {
+          return { notModified: true, data: null };
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status} GET ${subPath || "/"}`);
+        const etag = res.headers.get("ETag");
+        if (etag) state.lastEtag = etag;
+        const data = await res.json();
+        return { notModified: false, data };
+      }
+
+      async function rtdbPut(subPath, data) {
         const res = await fetch(rtdbUrl(subPath), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(data)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status} PUT ${subPath || "/"}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} PUT ${subPath}`);
+        return await res.json();
+      }
+
+      async function rtdbPatch(subPath, data) {
+        const res = await fetch(rtdbUrl(subPath), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} PATCH ${subPath}`);
         return await res.json();
       }
 
@@ -1721,79 +1966,89 @@
         const res = await fetch(rtdbUrl(subPath), {
           method: "DELETE"
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status} DELETE ${subPath || "/"}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} DELETE ${subPath}`);
         return true;
       }
 
-      async function initDataLayer(isRecheck = false) {
-        diagState.online = navigator.onLine;
-        diagState.lastCheckedAt = new Date().toLocaleTimeString();
+      function mapToArray(obj) {
+        if (!obj || typeof obj !== "object") return [];
+        return Object.keys(obj)
+          .filter((key) => obj[key] && typeof obj[key] === "object")
+          .map((key) => ({ id: key, ...obj[key] }));
+      }
 
-        // Сначала поднимаем локальный кэш для мгновенного отображения и сохранения флагов удаления
+      async function initDataLayer(isRecheck) {
+        diagState.lastCheckedAt = new Date().toTimeString().slice(0, 8);
+        diagState.stage = "Шаг 1/2: Чтение данных по REST API...";
+        updateSyncBadge("syncing", "Синхр...");
+        renderOwnerDiagnostics();
+
+        const tgRawUser = initTelegramWebApp();
         loadFromLocalFallback();
 
         try {
-          diagState.stage = "Шаг 1/2: Чтение данных из Realtime Database (REST)...";
-          renderOwnerDiagnostics();
-
           const remote = await rtdbGet("");
           diagState.readOk = true;
           state.cloudEnabled = true;
 
-          if (remote && typeof remote === "object") {
-            const remoteMeta = remote.meta || {};
-            const remoteDelTrips = Array.isArray(remoteMeta.deletedTripIds) ? remoteMeta.deletedTripIds : [];
-            const remoteDelGuides = Array.isArray(remoteMeta.deletedGuideIds) ? remoteMeta.deletedGuideIds : [];
+          const remoteMeta = (remote && remote.meta) || {};
+          const remoteDelTrips = Array.isArray(remoteMeta.deletedTripIds) ? remoteMeta.deletedTripIds : [];
+          const remoteDelGuides = Array.isArray(remoteMeta.deletedGuideIds) ? remoteMeta.deletedGuideIds : [];
 
-            state.deletedTripIds = Array.from(new Set([...state.deletedTripIds, ...remoteDelTrips]));
-            state.deletedGuideIds = Array.from(new Set([...state.deletedGuideIds, ...remoteDelGuides]));
-            state.seeded = Boolean(remoteMeta.seeded || state.seeded);
+          state.deletedTripIds = Array.from(new Set([...state.deletedTripIds, ...remoteDelTrips]));
+          state.deletedGuideIds = Array.from(new Set([...state.deletedGuideIds, ...remoteDelGuides]));
+          state.seeded = Boolean(remoteMeta.seeded || state.seeded);
 
-            let tripsArr = mapToArray(remote.trips).filter((item) => !state.deletedTripIds.includes(item.id));
-            if (!state.seeded && tripsArr.length === 0 && state.deletedTripIds.length === 0) {
-              tripsArr = [...DEFAULT_TRIPS];
-              state.seeded = true;
-              await rtdbPut("trips", arrayToMap(tripsArr));
-            }
-            tripsArr.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-            state.trips = tripsArr;
-
-            let guidesArr = mapToArray(remote.guides).filter((item) => !state.deletedGuideIds.includes(item.id));
-            if (!state.seeded && guidesArr.length === 0 && state.deletedGuideIds.length === 0) {
-              guidesArr = [...DEFAULT_GUIDES];
-              await rtdbPut("guides", arrayToMap(guidesArr));
-            }
-            state.guides = guidesArr;
-
-            const bookingsArr = mapToArray(remote.bookings);
-            bookingsArr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            state.bookings = bookingsArr;
-
-            const usersArr = mapToArray(remote.users);
-            usersArr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-            state.users = usersArr;
-
-            if (remote.settings && remote.settings.security) {
-              if (remote.settings.security.ownerPin) state.ownerPin = String(remote.settings.security.ownerPin);
-              if (remote.settings.security.ownerTgId !== undefined) {
-                state.ownerTgId = String(remote.settings.security.ownerTgId || "");
-              }
-            }
-
-            // Синхронизируем мета-флаг seeded и список удалённых ID в БД
-            await rtdbPut("meta", {
-              seeded: true,
-              deletedTripIds: state.deletedTripIds,
-              deletedGuideIds: state.deletedGuideIds,
-              updatedAt: Date.now()
-            });
+          if (remote && remote.settings && remote.settings.security) {
+            if (remote.settings.security.ownerPin) state.ownerPin = String(remote.settings.security.ownerPin);
+            if (remote.settings.security.ownerTgId) state.ownerTgId = String(remote.settings.security.ownerTgId);
           } else {
-            // Первичная инициализация пустой базы один раз с установкой seeded: true
-            state.seeded = true;
-            state.trips = [...DEFAULT_TRIPS];
+            await rtdbPut("settings/security", {
+              ownerPin: state.ownerPin,
+              ownerTgId: state.ownerTgId
+            });
+          }
+
+          if (remote && remote.guides) {
+            state.guides = mapToArray(remote.guides).filter((g) => !state.deletedGuideIds.includes(g.id));
+          } else if (!state.seeded) {
+            const guidesMap = {};
+            DEFAULT_GUIDES.forEach((g) => { guidesMap[g.id] = g; });
+            await rtdbPut("guides", guidesMap);
             state.guides = [...DEFAULT_GUIDES];
-            await rtdbPut("trips", arrayToMap(state.trips));
-            await rtdbPut("guides", arrayToMap(state.guides));
+          } else {
+            state.guides = [];
+          }
+
+          if (remote && remote.trips) {
+            const list = mapToArray(remote.trips).filter((item) => !state.deletedTripIds.includes(item.id));
+            list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+            state.trips = list;
+          } else if (!state.seeded) {
+            const tripsMap = {};
+            DEFAULT_TRIPS.forEach((tr) => { tripsMap[tr.id] = tr; });
+            await rtdbPut("trips", tripsMap);
+            state.trips = [...DEFAULT_TRIPS];
+          } else {
+            state.trips = [];
+          }
+
+          if (remote && remote.bookings) {
+            const bList = mapToArray(remote.bookings);
+            bList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.bookings = bList;
+          } else {
+            state.bookings = [];
+          }
+
+          if (remote && remote.users) {
+            const uList = mapToArray(remote.users);
+            uList.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+            state.users = uList;
+          }
+
+          if (!state.seeded) {
+            state.seeded = true;
             await rtdbPut("meta", {
               seeded: true,
               deletedTripIds: state.deletedTripIds,
@@ -1802,10 +2057,11 @@
             });
           }
 
+          state.lastSyncHash = computeRemoteSnapshotHash(remote);
           diagState.writeOk = true;
           diagState.errorCode = "";
           diagState.errorMessage = "";
-          diagState.stage = "Шаг 2/2: REST синхронизация активна (чтение + запись ОК)";
+          diagState.stage = "Шаг 2/2: REST синхронизация активна (автообновление 4с)";
           diagState.hint = "Прямой обмен с Realtime Database работает без внешних CDN-скриптов.";
           updateSyncBadge("cloud", t("sync_cloud"));
           persistLocalFallback();
@@ -1814,25 +2070,152 @@
           state.cloudEnabled = false;
           diagState.readOk = false;
           diagState.writeOk = false;
-          diagState.errorCode = "rtdb-rest-error";
-          diagState.errorMessage = err && err.message ? err.message : String(err);
-          diagState.stage = "Ошибка REST-подключения к Realtime Database";
-          diagState.hint = "Проверьте интернет и правила Realtime Database Rules (.read / .write).";
+          diagState.errorCode = err && err.message && err.message.includes("401") ? "permission-denied" : "rest-fetch-failed";
+          diagState.errorMessage = err && err.message ? err.message : "Ошибка соединения с Realtime Database";
+          diagState.stage = "Ошибка запроса к Realtime Database";
+          diagState.hint = "Проверьте Rules (Publish) в Firebase Realtime Database или мобильный интернет.";
           updateSyncBadge("local", t("sync_local"));
-          addAdminLog("ERR", `Ошибка REST RTDB: ${diagState.errorMessage}`);
+          addAdminLog("ERR", `RTDB ошибка: ${diagState.errorMessage}`);
         }
 
         await registerOrSyncTelegramUser(tgRawUser);
         checkAutoRoleLogin();
         renderAll();
         renderOwnerDiagnostics();
+        markSplashReady();
+        startRealtimeBackgroundSync();
 
         if (isRecheck) {
           showToast(state.cloudEnabled ? "База Realtime Database подключена" : "Нет связи с базой — см. логи");
         }
       }
 
+      // =========================================================================
+      // ФОНОВАЯ АВТО-СИНХРОНИЗАЦИЯ РЕАЛЬНОГО ВРЕМЕНИ (ETAG + VISIBILITY)
+      // =========================================================================
+      function computeRemoteSnapshotHash(remote) {
+        if (!remote || typeof remote !== "object") return "empty";
+        try {
+          return JSON.stringify({
+            trips: remote.trips || null,
+            bookings: remote.bookings || null,
+            guides: remote.guides || null,
+            users: remote.users || null,
+            meta: remote.meta || null,
+            security: remote.settings && remote.settings.security ? remote.settings.security : null
+          });
+        } catch (e) {
+          return String(Date.now());
+        }
+      }
+
+      function isUserActivelyEditingForm() {
+        const active = document.activeElement;
+        if (!active) return false;
+        const tag = (active.tagName || "").toUpperCase();
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return false;
+        if (active.id === "users-search-input") return false;
+        return true;
+      }
+
+      async function pollRealtimeChanges() {
+        if (state.isSyncingNow) return;
+        if (typeof document !== "undefined" && document.hidden) return;
+        state.isSyncingNow = true;
+
+        try {
+          const { notModified, data: remote } = await rtdbGetWithEtag("");
+          if (!state.cloudEnabled) {
+            state.cloudEnabled = true;
+            diagState.readOk = true;
+            diagState.writeOk = true;
+            diagState.errorCode = "";
+            diagState.errorMessage = "";
+            diagState.stage = "Авто-синхронизация восстановлена (4с)";
+            updateSyncBadge("cloud", t("sync_cloud"));
+          }
+
+          if (notModified || !remote || typeof remote !== "object") {
+            return;
+          }
+
+          const newHash = computeRemoteSnapshotHash(remote);
+          if (newHash === state.lastSyncHash) {
+            return;
+          }
+          state.lastSyncHash = newHash;
+
+          const remoteMeta = remote.meta || {};
+          const remoteDelTrips = Array.isArray(remoteMeta.deletedTripIds) ? remoteMeta.deletedTripIds : [];
+          const remoteDelGuides = Array.isArray(remoteMeta.deletedGuideIds) ? remoteMeta.deletedGuideIds : [];
+
+          state.deletedTripIds = Array.from(new Set([...state.deletedTripIds, ...remoteDelTrips]));
+          state.deletedGuideIds = Array.from(new Set([...state.deletedGuideIds, ...remoteDelGuides]));
+          state.seeded = Boolean(remoteMeta.seeded || state.seeded);
+
+          const tripsArr = mapToArray(remote.trips).filter((item) => !state.deletedTripIds.includes(item.id));
+          tripsArr.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+          state.trips = tripsArr;
+
+          const guidesArr = mapToArray(remote.guides).filter((item) => !state.deletedGuideIds.includes(item.id));
+          state.guides = guidesArr;
+
+          const bookingsArr = mapToArray(remote.bookings);
+          bookingsArr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.bookings = bookingsArr;
+
+          const usersArr = mapToArray(remote.users);
+          usersArr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+          state.users = usersArr;
+
+          if (remote.settings && remote.settings.security) {
+            if (remote.settings.security.ownerPin) state.ownerPin = String(remote.settings.security.ownerPin);
+            if (remote.settings.security.ownerTgId !== undefined) {
+              state.ownerTgId = String(remote.settings.security.ownerTgId || "");
+            }
+          }
+
+          persistLocalFallback();
+
+          if (!isUserActivelyEditingForm()) {
+            renderAll();
+          } else {
+            renderPublicTrips();
+            if (state.staffRole) {
+              renderPendingBookings();
+              renderAdminTrips();
+            }
+          }
+        } catch (err) {
+          // Игнорируем кратковременный обрыв сети при фоновом опросе
+        } finally {
+          state.isSyncingNow = false;
+        }
+      }
+
+      function startRealtimeBackgroundSync() {
+        if (state.pollTimerId) {
+          clearInterval(state.pollTimerId);
+        }
+        state.pollTimerId = setInterval(() => {
+          pollRealtimeChanges();
+        }, 4000);
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            state.lastEtag = "";
+            pollRealtimeChanges();
+          }
+        });
+
+        window.addEventListener("focus", () => {
+          state.lastEtag = "";
+          pollRealtimeChanges();
+        });
+      }
+
       window.recheckCloudSync = function () {
+        state.lastEtag = "";
         initDataLayer(true);
       };
 
@@ -1846,7 +2229,10 @@
           const sMeta = localStorage.getItem("ackz_meta_2026");
           const sLogs = localStorage.getItem("ackz_admin_logs_2026");
 
-          if (sLogs) state.logs = JSON.parse(sLogs);
+          if (sLogs) {
+            state.logs = JSON.parse(sLogs);
+          }
+
           if (sMeta) {
             const meta = JSON.parse(sMeta);
             state.seeded = Boolean(meta.seeded);
@@ -1863,27 +2249,24 @@
             state.trips = [];
           }
 
-          state.bookings = sBookings ? JSON.parse(sBookings) : [];
+          if (sBookings) state.bookings = JSON.parse(sBookings);
 
           if (sGuides) {
-            state.guides = JSON.parse(sGuides).filter((item) => !state.deletedGuideIds.includes(item.id));
+            state.guides = JSON.parse(sGuides).filter((g) => !state.deletedGuideIds.includes(g.id));
           } else if (!state.seeded) {
             state.guides = [...DEFAULT_GUIDES];
           } else {
             state.guides = [];
           }
 
-          state.users = sUsers ? JSON.parse(sUsers) : [];
+          if (sUsers) state.users = JSON.parse(sUsers);
+
           if (sSec) {
             const sec = JSON.parse(sSec);
-            if (sec.ownerPin) state.ownerPin = String(sec.ownerPin);
-            if (sec.ownerTgId) state.ownerTgId = String(sec.ownerTgId);
+            if (sec.ownerPin) state.ownerPin = sec.ownerPin;
+            if (sec.ownerTgId) state.ownerTgId = sec.ownerTgId;
           }
-        } catch (e) {
-          state.trips = [...DEFAULT_TRIPS];
-          state.guides = [...DEFAULT_GUIDES];
-        }
-        renderAll();
+        } catch (e) {}
       }
 
       function persistLocalFallback() {
@@ -1897,461 +2280,245 @@
             ownerTgId: state.ownerTgId
           }));
           localStorage.setItem("ackz_meta_2026", JSON.stringify({
-            seeded: true,
+            seeded: state.seeded,
             deletedTripIds: state.deletedTripIds,
             deletedGuideIds: state.deletedGuideIds
           }));
         } catch (e) {}
       }
 
-      async function syncMetaFlags() {
-        state.seeded = true;
+      async function syncMetaToCloud() {
         persistLocalFallback();
-        if (state.cloudEnabled) {
-          try {
-            await rtdbPut("meta", {
-              seeded: true,
-              deletedTripIds: state.deletedTripIds,
-              deletedGuideIds: state.deletedGuideIds,
-              updatedAt: Date.now()
-            });
-          } catch (e) {
-            addAdminLog("ERR", `Не удалось обновить meta в RTDB: ${e.message}`);
-          }
+        if (!state.cloudEnabled) return;
+        try {
+          await rtdbPut("meta", {
+            seeded: true,
+            deletedTripIds: state.deletedTripIds,
+            deletedGuideIds: state.deletedGuideIds,
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          addAdminLog("ERR", `Ошибка записи meta: ${e.message}`);
         }
       }
 
+      function updateSyncBadge(mode, text) {
+        const dot = document.getElementById("sync-dot");
+        const label = document.getElementById("sync-label");
+        if (!dot || !label) return;
+        label.textContent = text;
+        if (mode === "cloud") {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        } else if (mode === "local") {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        } else {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse";
+        }
+      }
+
+      window.handleSyncBadgeClick = function () {
+        if (state.staffRole === "owner") {
+          switchAdminTab("team");
+          document.getElementById("owner-diag-card")?.scrollIntoView({ behavior: "smooth" });
+        } else {
+          showToast(state.cloudEnabled ? "Синхронизация активна" : "Локальный режим");
+        }
+      };
+
       // =========================================================================
-      // ПОЛЬЗОВАТЕЛИ ТГ И АВТО-ОПРЕДЕЛЕНИЕ РОЛИ
+      // ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP И РЕГИСТРАЦИЯ ПОЛЬЗОВАТЕЛЯ
       // =========================================================================
-      async function registerOrSyncTelegramUser(tgUser) {
-        if (!tgUser) {
-          const savedDemoId = localStorage.getItem("ackz_demo_tg_id");
-          if (savedDemoId) {
-            const found = state.users.find((u) => String(u.tgId) === String(savedDemoId));
-            if (found) {
-              state.currentUser = found;
-              renderProfileView();
-              return;
+      function initTelegramWebApp() {
+        try {
+          if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#17201D");
+            if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#17201D");
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+              return tg.initDataUnsafe.user;
             }
           }
-          document.getElementById("browser-demo-login-box").classList.remove("hidden");
-          renderProfileView();
-          return;
+        } catch (e) {}
+        return null;
+      }
+
+      async function registerOrSyncTelegramUser(tgRawUser) {
+        let userObj = null;
+
+        if (tgRawUser && tgRawUser.id) {
+          const tgIdStr = String(tgRawUser.id);
+          const existing = state.users.find((u) => String(u.tgId) === tgIdStr);
+          const fullName = [tgRawUser.first_name, tgRawUser.last_name].filter(Boolean).join(" ").trim() || "Участник Telegram";
+
+          userObj = {
+            id: `tg_${tgIdStr}`,
+            tgId: tgIdStr,
+            firstName: tgRawUser.first_name || "",
+            lastName: tgRawUser.last_name || "",
+            fullName: fullName,
+            username: tgRawUser.username ? `@${tgRawUser.username.replace(/^@/, "")}` : "",
+            languageCode: tgRawUser.language_code || "ru",
+            photoUrl: tgRawUser.photo_url || "",
+            phone: existing ? (existing.phone || "") : "",
+            level: existing ? (existing.level || "Новичок") : "Новичок",
+            firstSeen: existing ? (existing.firstSeen || Date.now()) : Date.now(),
+            lastSeen: Date.now()
+          };
+        } else {
+          const savedDemo = localStorage.getItem("ackz_demo_user_2026");
+          if (savedDemo) {
+            try {
+              userObj = JSON.parse(savedDemo);
+              const existing = state.users.find((u) => String(u.tgId) === String(userObj.tgId));
+              if (existing) {
+                userObj.phone = existing.phone || userObj.phone || "";
+                userObj.level = existing.level || userObj.level || "Новичок";
+              }
+            } catch (e) {}
+          }
         }
 
-        const tgId = String(tgUser.id);
-        const existing = state.users.find((u) => String(u.tgId) === tgId);
-        const now = Date.now();
-
-        const record = {
-          id: tgId,
-          tgId,
-          firstName: tgUser.first_name || "Участник",
-          lastName: tgUser.last_name || "",
-          username: tgUser.username ? `@${tgUser.username.replace(/^@/, "")}` : "",
-          photoUrl: tgUser.photo_url || "",
-          phone: existing?.phone || "",
-          level: existing?.level || "Новичок",
-          role: existing?.role || "participant",
-          clicksCount: existing?.clicksCount || 0,
-          joinedAt: existing?.joinedAt || now,
-          lastSeen: now
-        };
-
-        state.currentUser = record;
-        await upsertUserInDb(record);
-        renderProfileView();
+        if (userObj) {
+          state.currentUser = userObj;
+          await upsertUserRecord(userObj);
+        } else {
+          document.getElementById("browser-demo-login-box").classList.remove("hidden");
+        }
       }
 
       window.simulateTelegramUser = async function () {
-        const demo = {
-          id: 770123456,
-          first_name: "Алишер",
-          last_name: "Сериков",
-          username: "alisher_kz"
+        const demoUser = {
+          id: "tg_7701992026",
+          tgId: "7701992026",
+          firstName: "Алмас",
+          lastName: "Касымов",
+          fullName: "Алмас Касымов",
+          username: "@almas_kz",
+          languageCode: state.lang,
+          photoUrl: "",
+          phone: "+7 701 555 2026",
+          level: "Средний",
+          firstSeen: Date.now(),
+          lastSeen: Date.now()
         };
-        localStorage.setItem("ackz_demo_tg_id", String(demo.id));
+        localStorage.setItem("ackz_demo_user_2026", JSON.stringify(demoUser));
+        state.currentUser = demoUser;
         document.getElementById("browser-demo-login-box").classList.add("hidden");
-        await registerOrSyncTelegramUser(demo);
-        checkAutoRoleLogin();
-        showToast("Выполнен тестовый вход в ТГ");
+        await upsertUserRecord(demoUser);
+        renderAll();
+        showToast("Вы вошли в тестовый профиль ТГ");
       };
 
-      async function upsertUserInDb(record) {
-        const idx = state.users.findIndex((u) => String(u.tgId) === String(record.tgId));
-        if (idx !== -1) state.users[idx] = record;
-        else state.users.unshift(record);
+      async function upsertUserRecord(userObj) {
+        const idx = state.users.findIndex((u) => String(u.tgId) === String(userObj.tgId));
+        if (idx >= 0) {
+          state.users[idx] = { ...state.users[idx], ...userObj };
+        } else {
+          state.users.unshift(userObj);
+        }
         persistLocalFallback();
 
         if (state.cloudEnabled) {
           try {
-            await rtdbPut(`users/${record.tgId}`, record);
+            const { id, ...payload } = userObj;
+            await rtdbPut(`users/${userObj.id}`, payload);
           } catch (e) {}
-        }
-      }
-
-      function checkAutoRoleLogin() {
-        if (!state.currentUser || state.staffRole) return;
-        const myTgId = String(state.currentUser.tgId);
-        const myUsername = (state.currentUser.username || "").toLowerCase();
-
-        if (state.ownerTgId && String(state.ownerTgId) === myTgId) {
-          activateStaffSession("owner", null, true);
-          return;
-        }
-
-        const guide = state.guides.find(
-          (g) =>
-            (g.tgId && String(g.tgId) === myTgId) ||
-            (g.username && myUsername && g.username.toLowerCase() === myUsername)
-        );
-        if (guide) {
-          activateStaffSession("guide", guide, true);
-        }
-      }
-
-      // =========================================================================
-      // ВКЛАДКИ УЧАСТНИКА И ПРОФИЛЬ
-      // =========================================================================
-      window.switchPublicTab = function (tab) {
-        const isSched = tab === "schedule";
-        document.getElementById("pub-tab-schedule").classList.toggle("active", isSched);
-        document.getElementById("pub-tab-profile").classList.toggle("active", !isSched);
-
-        document.getElementById("pub-tab-btn-schedule").className = isSched
-          ? "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition truncate"
-          : "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition truncate";
-
-        document.getElementById("pub-tab-btn-profile").className = !isSched
-          ? "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition truncate"
-          : "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition truncate";
-
-        if (!isSched) renderProfileView();
-      };
-
-      function renderProfileView() {
-        const u = state.currentUser;
-        const avatarBox = document.getElementById("user-avatar-box");
-        const nameEl = document.getElementById("user-display-name");
-        const metaEl = document.getElementById("user-tg-meta");
-        const roleEl = document.getElementById("user-role-badge");
-        const bookingsEl = document.getElementById("user-bookings-list");
-
-        if (!u) {
-          nameEl.textContent = "Гость Adventure Club";
-          metaEl.textContent = "Telegram ID не определён (браузер)";
-          return;
-        }
-
-        nameEl.textContent = [u.firstName, u.lastName].filter(Boolean).join(" ") || "Участник";
-        metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
-
-        if (u.photoUrl) {
-          avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AC'" />`;
-        } else {
-          avatarBox.textContent = ((u.firstName?.[0] || "A") + (u.lastName?.[0] || "C")).toUpperCase();
-        }
-
-        roleEl.textContent = u.role === "owner" ? "Владелец" : u.role === "guide" ? "Гид" : "Участник";
-        document.getElementById("profile-phone-input").value = u.phone || "";
-        document.getElementById("profile-level-select").value = u.level || "Новичок";
-
-        const myBookings = state.bookings.filter((b) => String(b.tgId) === String(u.tgId));
-        if (myBookings.length === 0) {
-          bookingsEl.innerHTML = `<p class="text-brand-earth">Заявок пока нет.</p>`;
-        } else {
-          bookingsEl.innerHTML = myBookings.slice(0, 12).map((b) => {
-            const map = {
-              pending: { label: "Ожидает подтверждения", cls: "text-amber-200 bg-amber-500/15 border-amber-400/30" },
-              confirmed: { label: "Подтверждено", cls: "text-emerald-200 bg-emerald-500/15 border-emerald-400/30" },
-              rejected: { label: "Отклонено", cls: "text-rose-200 bg-rose-500/15 border-rose-400/30" }
-            };
-            const st = map[b.status] || map.pending;
-            return `
-              <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-brand-sand font-semibold truncate">${escapeHtml(b.tripTitle)}</span>
-                  <span class="text-[10px] text-brand-earth shrink-0">${escapeHtml(formatTripDate(b.tripDate))}</span>
-                </div>
-                <span class="inline-block px-2.5 py-0.5 rounded-md border text-[10px] font-medium ${st.cls}">${st.label}</span>
-              </div>
-            `;
-          }).join("");
         }
       }
 
       window.saveUserProfileExtras = async function (e) {
         e.preventDefault();
         if (!state.currentUser) {
-          showToast("Сначала выполните вход в ТГ");
+          showToast("Откройте в Telegram или нажмите «Тестовый вход в ТГ»");
           return;
         }
-        state.currentUser.phone = document.getElementById("profile-phone-input").value.trim();
-        state.currentUser.level = document.getElementById("profile-level-select").value;
+        const phone = document.getElementById("profile-phone-input").value.trim();
+        const level = document.getElementById("profile-level-select").value;
+        state.currentUser.phone = phone;
+        state.currentUser.level = level;
         state.currentUser.lastSeen = Date.now();
-        await upsertUserInDb(state.currentUser);
+        localStorage.setItem("ackz_demo_user_2026", JSON.stringify(state.currentUser));
+        await upsertUserRecord(state.currentUser);
+        renderUsersDatabase();
         showToast("Профиль сохранён");
       };
 
+      function checkAutoRoleLogin() {
+        if (!state.currentUser || !state.currentUser.tgId) return;
+        const myTgId = String(state.currentUser.tgId);
+
+        if (state.ownerTgId && String(state.ownerTgId) === myTgId) {
+          state.staffRole = "owner";
+          state.currentGuide = null;
+          updateLockHeaderUI();
+          return;
+        }
+
+        const matchedGuide = state.guides.find((g) => g.active !== false && g.tgId && String(g.tgId) === myTgId);
+        if (matchedGuide) {
+          state.staffRole = "guide";
+          state.currentGuide = matchedGuide;
+          updateLockHeaderUI();
+        }
+      }
+
       // =========================================================================
-      // РАСПИСАНИЕ И ЗАПИСЬ В WHATSAPP
+      // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА (RU / EN / ҚАЗ)
       // =========================================================================
-      window.setFilter = function (filterVal) {
-        state.filter = filterVal;
-        document.querySelectorAll(".filter-pill").forEach((btn) => {
-          const active = btn.dataset.filter === filterVal;
-          btn.className = active
-            ? "filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition"
-            : "filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition";
+      window.setLanguage = function (lang) {
+        if (!I18N[lang]) return;
+        state.lang = lang;
+        localStorage.setItem("ackz_lang", lang);
+
+        document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-lang") === lang;
+          btn.className = "lang-switch-btn px-2 py-1 rounded-full font-display font-bold text-[10px] transition " +
+            (active ? "bg-brand-sand text-brand-dark" : "text-brand-earth hover:text-brand-sand");
         });
-        renderPublicTrips();
-      };
 
-      function renderPublicTrips() {
-        const container = document.getElementById("trips-list");
-        let list = [...state.trips];
-        if (state.filter === "Поход" || state.filter === "Скалы") {
-          list = list.filter((tItem) => (tItem.category || "Поход") === state.filter);
-        }
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key) el.textContent = t(key);
+        });
 
-        if (list.length === 0) {
-          container.innerHTML = `
-            <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-6 text-center">
-              <p class="text-sm text-brand-sand font-medium">Выездов в этом разделе пока нет</p>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = list.map((trip) => {
-          const free = Number(trip.spotsFree) || 0;
-          const total = Number(trip.spotsTotal) || 12;
-          const isSoldOut = free <= 0;
-          const category = trip.category || "Поход";
-          const prettyDate = formatTripDate(trip.date);
-
-          const myBooking = state.currentUser
-            ? state.bookings.find((b) => b.tripId === trip.id && String(b.tgId) === String(state.currentUser.tgId))
-            : null;
-
-          let statusHtml = "";
-          if (myBooking) {
-            if (myBooking.status === "confirmed") {
-              statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-medium">✓ Заявка подтверждена</div>`;
-            } else if (myBooking.status === "rejected") {
-              statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs font-medium">✕ Заявка отклонена</div>`;
-            } else {
-              statusHtml = `<div class="mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-medium">⏳ Ожидает подтверждения</div>`;
-            }
-          }
-
-          return `
-            <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-md overflow-hidden">
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center px-3 py-1 rounded-lg bg-brand-olive/60 border border-brand-sand/15 text-xs font-medium text-brand-sand truncate">
-                  ${escapeHtml(prettyDate)} • ${escapeHtml(trip.time || "")}
-                </span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${category === "Скалы" ? "bg-amber-500/15 border-amber-400/30 text-amber-200" : "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"} border text-[10px] font-display font-bold uppercase">
-                    ${escapeHtml(category)}
-                  </span>
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-dark border border-brand-sand/15 text-[11px] font-medium text-brand-earth">
-                    ${escapeHtml(trip.difficulty)}
-                  </span>
-                </div>
-              </div>
-
-              <h2 class="font-display font-bold text-base leading-snug text-brand-sand mb-2">
-                ${escapeHtml(trip.title)}
-              </h2>
-
-              <div class="flex items-start justify-between gap-3 text-xs mb-2.5">
-                <div class="text-brand-earth min-w-0 break-words">
-                  📍 ${escapeHtml(trip.location)}
-                </div>
-                <div class="font-display font-bold text-sm text-brand-sand shrink-0">
-                  ${escapeHtml(trip.price)}
-                </div>
-              </div>
-
-              <p class="text-xs text-brand-sand/75 leading-relaxed mb-4">
-                ${escapeHtml(trip.description)}
-              </p>
-
-              <div class="flex items-center justify-between pt-3 border-t border-brand-sand/10 mb-3 text-xs">
-                <span class="text-brand-earth">${escapeHtml(t("spots_free_lbl"))}</span>
-                <span class="font-semibold ${isSoldOut ? "text-rose-400" : "text-brand-sand"}">
-                  ${isSoldOut ? escapeHtml(t("spots_none")) : `${free} ${escapeHtml(t("spots_of"))} ${total}`}
-                </span>
-              </div>
-
-              ${statusHtml}
-
-              <button
-                type="button"
-                onclick="openWhatsAppBooking('${trip.id}')"
-                class="w-full py-3.5 px-3 rounded-xl font-display font-bold text-xs tracking-[0.1em] uppercase flex items-center justify-center gap-2 transition active:scale-[0.99] ${
-                  isSoldOut
-                    ? "bg-brand-olive/70 text-brand-sand border border-brand-sand/25"
-                    : "bg-brand-sand text-brand-dark"
-                }"
-              >
-                <span class="truncate">${escapeHtml(t("book_wa_btn"))}</span>
-              </button>
-            </article>
-          `;
-        }).join("");
-      }
-
-      window.openWhatsAppBooking = async function (tripId) {
-        const trip = state.trips.find((item) => item.id === tripId);
-        if (!trip) return;
-
-        const u = state.currentUser;
-        const prettyDate = formatTripDate(trip.date);
-
-        if (u) {
-          u.clicksCount = (Number(u.clicksCount) || 0) + 1;
-          u.lastSeen = Date.now();
-          await upsertUserInDb(u);
-        }
-
-        const bookingId = `bk-${trip.id}-${u ? u.tgId : "guest"}-${Date.now()}`;
-        const bookingRecord = {
-          id: bookingId,
-          tripId: trip.id,
-          tripTitle: trip.title,
-          tripDate: trip.date,
-          tripTime: trip.time,
-          guideId: trip.guideId || "",
-          tgId: u ? String(u.tgId) : "",
-          userName: u ? [u.firstName, u.lastName].filter(Boolean).join(" ") : "Гость из браузера",
-          username: u?.username || "",
-          status: "pending",
-          createdAt: Date.now()
-        };
-
-        state.bookings.unshift(bookingRecord);
-        persistLocalFallback();
+        updateSyncBadge(state.cloudEnabled ? "cloud" : "local", state.cloudEnabled ? t("sync_cloud") : t("sync_local"));
         renderAll();
-
-        if (state.cloudEnabled) {
-          try {
-            await rtdbPut(`bookings/${bookingId}`, bookingRecord);
-            addAdminLog("OK", `Новая заявка: ${bookingRecord.userName} -> ${trip.title}`);
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка записи заявки в RTDB: ${e.message}`);
-          }
-        }
-
-        showToast("Заявка добавлена: Ожидает подтверждения");
-
-        const cleanPhone = String(WHATSAPP_PHONE || "").replace(/\D+/g, "");
-        const msgLines = [
-          `Салем, Adventure Club KZ! Хочу записаться на выезд:`,
-          `• Формат: ${trip.category || "Поход"}`,
-          `• Маршрут: ${trip.title}`,
-          `• Дата и время: ${prettyDate}, ${trip.time}`,
-          `• Локация: ${trip.location}`,
-          `• Взнос: ${trip.price}`,
-          u ? `• Участник: ${[u.firstName, u.lastName].filter(Boolean).join(" ")} ${u.username || ""} (ID: ${u.tgId})` : null
-        ].filter(Boolean);
-
-        const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msgLines.join("\n"))}`;
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
-          window.Telegram.WebApp.openLink(waUrl);
-        } else {
-          window.open(waUrl, "_blank", "noopener,noreferrer");
-        }
       };
-
-      window.resolveBooking = async function (bookingId, nextStatus) {
-        const booking = state.bookings.find((b) => b.id === bookingId);
-        if (!booking) return;
-
-        const updatedBooking = { ...booking, status: nextStatus, resolvedAt: Date.now() };
-        const bIdx = state.bookings.findIndex((b) => b.id === bookingId);
-        if (bIdx !== -1) state.bookings[bIdx] = updatedBooking;
-
-        let updatedTrip = null;
-        if (nextStatus === "confirmed") {
-          const trip = state.trips.find((item) => item.id === booking.tripId);
-          if (trip) {
-            trip.spotsFree = Math.max(0, (Number(trip.spotsFree) || 0) - 1);
-            updatedTrip = trip;
-          }
-        }
-
-        persistLocalFallback();
-        renderAll();
-
-        if (state.cloudEnabled) {
-          try {
-            await rtdbPut(`bookings/${bookingId}`, updatedBooking);
-            if (updatedTrip) {
-              await rtdbPut(`trips/${updatedTrip.id}`, updatedTrip);
-            }
-            addAdminLog("OK", `Заявка ${booking.userName}: ${nextStatus}`);
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка обновления заявки: ${e.message}`);
-          }
-        }
-
-        showToast(nextStatus === "confirmed" ? "Подтверждено (−1 место)" : "Заявка отклонена");
-      };
-
-      function renderPendingBookings() {
-        const listEl = document.getElementById("pending-bookings-list");
-        const badgeEl = document.getElementById("pending-bookings-badge");
-        if (!listEl || !badgeEl) return;
-
-        let pending = state.bookings.filter((b) => b.status === "pending");
-        if (state.staffRole === "guide" && state.currentGuide) {
-          pending = pending.filter((b) => !b.guideId || b.guideId === state.currentGuide.id);
-        }
-
-        badgeEl.textContent = String(pending.length);
-
-        if (pending.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Ожидающих заявок нет</p>`;
-          return;
-        }
-
-        listEl.innerHTML = pending.map((b) => `
-          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(b.userName)}</div>
-                <div class="text-[11px] text-brand-earth truncate">${escapeHtml(b.username || (b.tgId ? "ID: " + b.tgId : "Гость"))}</div>
-              </div>
-              <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-[10px] text-amber-200 shrink-0">Ожидает</span>
-            </div>
-            <div class="text-xs text-brand-sand/90 truncate">${escapeHtml(b.tripTitle)}</div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="resolveBooking('${b.id}', 'confirmed')" class="py-2 px-2 rounded-lg bg-emerald-600 text-white font-display font-bold text-[10px] uppercase truncate">
-                ПОДТВЕРДИТЬ (−1 МЕСТО)
-              </button>
-              <button type="button" onclick="resolveBooking('${b.id}', 'rejected')" class="py-2 px-2 rounded-lg bg-rose-950/80 border border-rose-500/30 font-display font-bold text-[10px] text-rose-200 uppercase truncate">
-                ОТКЛОНИТЬ
-              </button>
-            </div>
-          </div>
-        `).join("");
-      }
 
       // =========================================================================
-      // КАБИНЕТ ВЛАДЕЛЬЦА И ГИДОВ (ТОЧНАЯ АРХИТЕКТУРА ИЗ ОРИГИНАЛА)
+      // НАВИГАЦИЯ И АВТОРИЗАЦИЯ В КАБИНЕТЕ
       // =========================================================================
+      window.switchPublicTab = function (tab) {
+        document.getElementById("pub-tab-schedule").classList.toggle("active", tab === "schedule");
+        document.getElementById("pub-tab-profile").classList.toggle("active", tab === "profile");
+
+        const btnSch = document.getElementById("pub-tab-btn-schedule");
+        const btnProf = document.getElementById("pub-tab-btn-profile");
+        const activeCls = "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase bg-brand-sand text-brand-dark transition truncate";
+        const idleCls = "py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.1em] uppercase text-brand-sand/80 transition truncate";
+        btnSch.className = tab === "schedule" ? activeCls : idleCls;
+        btnProf.className = tab === "profile" ? activeCls : idleCls;
+
+        if (tab === "profile") renderUserProfile();
+      };
+
       window.handleAdminToggle = function () {
         if (state.staffRole) {
-          exitAdminMode();
-        } else {
-          document.getElementById("pin-input").value = "";
-          document.getElementById("pin-modal").classList.remove("hidden");
-          document.getElementById("pin-modal").classList.add("flex");
-          setTimeout(() => document.getElementById("pin-input").focus(), 50);
+          const adminView = document.getElementById("admin-view");
+          if (adminView.classList.contains("hidden")) {
+            enterAdminMode();
+          } else {
+            exitAdminMode();
+          }
+          return;
         }
+        document.getElementById("pin-modal").classList.remove("hidden");
+        document.getElementById("pin-modal").classList.add("flex");
+        const input = document.getElementById("pin-input");
+        input.value = "";
+        setTimeout(() => input.focus(), 60);
       };
 
       window.closePinModal = function () {
@@ -2360,53 +2527,73 @@
       };
 
       window.submitPin = function () {
-        const code = document.getElementById("pin-input").value.trim();
-        if (!code) {
-          showToast("Введите PIN-код");
-          return;
-        }
-        if (code === state.ownerPin) {
+        const val = document.getElementById("pin-input").value.trim();
+        if (!val) return;
+
+        if (val === String(state.ownerPin)) {
+          state.staffRole = "owner";
+          state.currentGuide = null;
           closePinModal();
-          addAdminLog("OK", "Вход по мастер-PIN владельца");
-          activateStaffSession("owner", null, false);
+          updateLockHeaderUI();
+          enterAdminMode();
+          addAdminLog("INFO", "Вход в кабинет владельца по PIN");
+          showToast("Вход выполнен: Владелец клуба");
           return;
         }
-        const guide = state.guides.find((g) => String(g.pin) === code && g.active !== false);
+
+        const guide = state.guides.find((g) => g.active !== false && String(g.pin) === val);
         if (guide) {
+          state.staffRole = "guide";
+          state.currentGuide = guide;
           closePinModal();
-          addAdminLog("OK", `Вход гида по PIN: ${guide.name}`);
-          activateStaffSession("guide", guide, false);
+          updateLockHeaderUI();
+          enterAdminMode();
+          addAdminLog("INFO", `Вход в кабинет гида: ${guide.name}`);
+          showToast(`Вход выполнен: Гид ${guide.name}`);
           return;
         }
-        addAdminLog("ERR", "Неудачная попытка входа в кабинет по PIN");
+
+        addAdminLog("ERR", "Неудачная попытка входа по PIN");
         showToast("Неверный PIN-код");
       };
 
-      function activateStaffSession(role, guideObj, silent) {
-        state.staffRole = role;
-        state.currentGuide = guideObj;
+      function updateLockHeaderUI() {
+        const closed = document.getElementById("lock-icon-closed");
+        const open = document.getElementById("lock-icon-open");
+        const btn = document.getElementById("admin-lock-btn");
+        if (state.staffRole) {
+          closed.classList.add("hidden");
+          open.classList.remove("hidden");
+          btn.classList.add("border-emerald-400/50");
+        } else {
+          closed.classList.remove("hidden");
+          open.classList.add("hidden");
+          btn.classList.remove("border-emerald-400/50");
+        }
+      }
 
+      function enterAdminMode() {
         document.getElementById("public-view").classList.add("hidden");
         document.getElementById("admin-view").classList.remove("hidden");
-        document.getElementById("lock-icon-closed").classList.add("hidden");
-        document.getElementById("lock-icon-open").classList.remove("hidden");
 
-        const grid = document.getElementById("staff-tabs-grid");
+        const isOwner = state.staffRole === "owner";
+        const banner = document.getElementById("staff-role-banner");
+        const tabsGrid = document.getElementById("staff-tabs-grid");
         const teamBtn = document.getElementById("tab-btn-team");
         const guideSelectWrap = document.getElementById("trip-guide-select-wrap");
 
-        if (role === "owner") {
-          document.getElementById("staff-role-banner").textContent = "КАБИНЕТ ВЛАДЕЛЬЦА";
-          grid.className = "grid grid-cols-3 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
+        if (isOwner) {
+          banner.textContent = "КАБИНЕТ ВЛАДЕЛЬЦА";
+          tabsGrid.className = "grid grid-cols-3 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
           teamBtn.classList.remove("hidden");
           guideSelectWrap.classList.remove("hidden");
-          if (!silent) showToast("Вход выполнен: Владелец");
+          renderOwnerDiagnostics();
         } else {
-          document.getElementById("staff-role-banner").textContent = `ГИД: ${guideObj.name}`;
-          grid.className = "grid grid-cols-2 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
+          const gName = state.currentGuide ? state.currentGuide.name : "ГИД";
+          banner.textContent = `КАБИНЕТ ГИДА: ${gName.toUpperCase()}`;
+          tabsGrid.className = "grid grid-cols-2 gap-1.5 p-1 bg-brand-card rounded-xl border border-brand-sand/15 mb-5";
           teamBtn.classList.add("hidden");
           guideSelectWrap.classList.add("hidden");
-          if (!silent) showToast(`Кабинет гида: ${guideObj.name}`);
         }
 
         switchAdminTab("schedule");
@@ -2414,110 +2601,109 @@
       }
 
       window.exitAdminMode = function () {
-        state.staffRole = null;
-        state.currentGuide = null;
         document.getElementById("admin-view").classList.add("hidden");
         document.getElementById("public-view").classList.remove("hidden");
-        document.getElementById("lock-icon-open").classList.add("hidden");
-        document.getElementById("lock-icon-closed").classList.remove("hidden");
+        renderPublicTrips();
       };
 
       window.switchAdminTab = function (tab) {
-        if (tab === "team" && state.staffRole !== "owner") return;
-
-        document.getElementById("admin-tab-schedule").classList.toggle("active", tab === "schedule");
-        document.getElementById("admin-tab-post").classList.toggle("active", tab === "post");
-        document.getElementById("admin-tab-team").classList.toggle("active", tab === "team");
-
-        const activeCls = "py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase bg-brand-sand text-brand-dark transition truncate";
-        const idleCls = "py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase text-brand-sand/80 transition truncate";
-
-        document.getElementById("tab-btn-schedule").className = tab === "schedule" ? activeCls : idleCls;
-        document.getElementById("tab-btn-post").className = tab === "post" ? activeCls : idleCls;
-        if (state.staffRole === "owner") {
-          document.getElementById("tab-btn-team").className = tab === "team" ? activeCls : idleCls;
+        if (tab === "team" && state.staffRole !== "owner") {
+          tab = "schedule";
         }
 
+        ["schedule", "post", "team"].forEach((tKey) => {
+          const panel = document.getElementById(`admin-tab-${tKey}`);
+          const btn = document.getElementById(`tab-btn-${tKey}`);
+          if (panel) panel.classList.toggle("active", tKey === tab);
+          if (btn) {
+            btn.className = tKey === tab
+              ? "py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase bg-brand-sand text-brand-dark transition truncate"
+              : "py-2.5 px-1.5 rounded-lg font-display font-bold text-[10px] sm:text-[11px] tracking-[0.06em] uppercase text-brand-sand/80 transition truncate";
+          }
+        });
+
         if (tab === "post") {
-          populatePostTripSelect();
+          populatePostTripSelector();
           renderCanvas();
         } else if (tab === "team") {
-          renderOwnerSecurityBox();
-          renderGuidesList();
-          renderUsersDatabase();
+          renderTeamAndDatabase();
           renderOwnerDiagnostics();
-          renderAdminLogs();
         }
       };
 
+      // =========================================================================
+      // УПРАВЛЕНИЕ ВЫЕЗДАМИ И ПОЛУАВТОМАТИЧЕСКОЕ СПИСАНИЕ МЕСТ ПОСЛЕ WHATSAPP
+      // =========================================================================
       window.setTripCategory = function (cat) {
         document.getElementById("trip-category").value = cat;
         document.querySelectorAll(".cat-btn").forEach((btn) => {
-          const active = btn.dataset.cat === cat;
-          btn.className = active
+          const isMatch = btn.getAttribute("data-cat") === cat;
+          btn.className = isMatch
             ? "cat-btn py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.08em] uppercase bg-brand-sand text-brand-dark transition truncate"
             : "cat-btn py-2.5 px-2 rounded-lg font-display font-bold text-xs tracking-[0.08em] uppercase text-brand-sand/80 transition truncate";
         });
       };
 
-      function populateTripGuideSelect() {
-        const sel = document.getElementById("trip-guide-id");
-        if (!sel) return;
-        const cur = sel.value;
-        sel.innerHTML = `<option value="">Команда Adventure Club KZ</option>` +
-          state.guides.map((g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join("");
-        if (cur) sel.value = cur;
-      }
-
       window.saveTrip = async function (e) {
         e.preventDefault();
         const editId = document.getElementById("edit-trip-id").value;
-        const id = editId || "trip-" + Date.now();
-        const guideId =
-          state.staffRole === "guide" && state.currentGuide
-            ? state.currentGuide.id
-            : document.getElementById("trip-guide-id").value;
+        const category = document.getElementById("trip-category").value || "Поход";
+        const title = document.getElementById("trip-title").value.trim();
+        const location = document.getElementById("trip-location").value.trim();
+        const difficulty = document.getElementById("trip-difficulty").value;
+        const date = document.getElementById("trip-date").value;
+        const time = document.getElementById("trip-time").value;
+        const spotsTotal = Math.max(1, parseInt(document.getElementById("trip-spots-total").value, 10) || 10);
+        const spotsFree = Math.min(spotsTotal, Math.max(0, parseInt(document.getElementById("trip-spots-free").value, 10) || 0));
+        const price = document.getElementById("trip-price").value.trim();
+        const description = document.getElementById("trip-desc").value.trim();
+
+        let guideId = "";
+        if (state.staffRole === "guide" && state.currentGuide) {
+          guideId = state.currentGuide.id;
+        } else {
+          guideId = document.getElementById("trip-guide-id").value || "";
+        }
 
         const tripData = {
-          id,
-          category: document.getElementById("trip-category").value || "Поход",
-          title: document.getElementById("trip-title").value.trim(),
+          category,
+          title,
+          location,
+          difficulty,
+          date,
+          time,
+          spotsFree,
+          spotsTotal,
+          price,
           guideId,
-          location: document.getElementById("trip-location").value.trim(),
-          difficulty: document.getElementById("trip-difficulty").value,
-          date: document.getElementById("trip-date").value,
-          time: document.getElementById("trip-time").value,
-          spotsFree: Math.max(0, parseInt(document.getElementById("trip-spots-free").value, 10) || 0),
-          spotsTotal: Math.max(1, parseInt(document.getElementById("trip-spots-total").value, 10) || 12),
-          price: document.getElementById("trip-price").value.trim(),
-          description: document.getElementById("trip-desc").value.trim()
+          description,
+          updatedAt: Date.now()
         };
 
-        state.deletedTripIds = state.deletedTripIds.filter((x) => x !== id);
+        const docId = editId || `trip-${Date.now()}`;
         if (editId) {
           const idx = state.trips.findIndex((item) => item.id === editId);
-          if (idx !== -1) state.trips[idx] = tripData;
+          if (idx >= 0) state.trips[idx] = { id: editId, ...tripData };
         } else {
-          state.trips.push(tripData);
+          state.trips.push({ id: docId, ...tripData });
         }
+
         state.trips.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-        await syncMetaFlags();
-        renderAll();
+        persistLocalFallback();
 
         if (state.cloudEnabled) {
           try {
-            await rtdbPut(`trips/${id}`, tripData);
-            addAdminLog("OK", `${editId ? "Обновлён" : "Создан"} выезд: ${tripData.title}`);
-            showToast(editId ? "Выезд обновлён" : "Выезд опубликован");
+            await rtdbPut(`trips/${docId}`, tripData);
+            addAdminLog("OK", `${editId ? "Обновлён" : "Создан"} выезд: ${title}`);
           } catch (err) {
-            addAdminLog("ERR", `Ошибка сохранения выезда в RTDB: ${err.message}`);
-            showToast("Сохранено локально");
+            addAdminLog("ERR", `Ошибка сохранения выезда: ${err.message}`);
+            showToast("Сохранено локально (ошибка сети)");
           }
-        } else {
-          showToast(editId ? "Выезд обновлён (локально)" : "Выезд сохранён (локально)");
         }
 
         resetTripForm();
+        renderAll();
+        showToast(editId ? "Выезд обновлён" : "Выезд опубликован в расписании");
       };
 
       window.editTrip = function (id) {
@@ -2525,224 +2711,291 @@
         if (!trip) return;
         document.getElementById("edit-trip-id").value = trip.id;
         setTripCategory(trip.category || "Поход");
-        document.getElementById("trip-title").value = trip.title;
+        document.getElementById("trip-title").value = trip.title || "";
         document.getElementById("trip-guide-id").value = trip.guideId || "";
-        document.getElementById("trip-location").value = trip.location;
-        document.getElementById("trip-difficulty").value = trip.difficulty;
-        document.getElementById("trip-date").value = /^\d{4}-\d{2}-\d{2}$/.test(trip.date)
-          ? trip.date
-          : new Date().toISOString().slice(0, 10);
-        document.getElementById("trip-time").value = /^\d{2}:\d{2}$/.test(trip.time) ? trip.time : "06:30";
+        document.getElementById("trip-location").value = trip.location || "";
+        document.getElementById("trip-difficulty").value = trip.difficulty || "Средний";
+        document.getElementById("trip-date").value = trip.date || "";
+        document.getElementById("trip-time").value = trip.time || "06:30";
         document.getElementById("trip-spots-free").value = trip.spotsFree;
         document.getElementById("trip-spots-total").value = trip.spotsTotal;
-        document.getElementById("trip-price").value = trip.price;
-        document.getElementById("trip-desc").value = trip.description;
+        document.getElementById("trip-price").value = trip.price || "";
+        document.getElementById("trip-desc").value = trip.description || "";
 
-        document.getElementById("form-heading").textContent = "РЕДАКТИРОВАНИЕ ВЫЕЗДА";
+        document.getElementById("form-heading").textContent = "РЕДАКТИРОВАТЬ ВЫЕЗД";
         document.getElementById("save-trip-btn").textContent = "СОХРАНИТЬ ИЗМЕНЕНИЯ";
         document.getElementById("cancel-edit-btn").classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("trip-form").scrollIntoView({ behavior: "smooth" });
       };
 
       window.resetTripForm = function () {
         document.getElementById("trip-form").reset();
         document.getElementById("edit-trip-id").value = "";
         setTripCategory("Поход");
-        document.getElementById("trip-date").value = new Date().toISOString().slice(0, 10);
         document.getElementById("trip-time").value = "06:30";
-        document.getElementById("trip-spots-free").value = "8";
-        document.getElementById("trip-spots-total").value = "12";
+        document.getElementById("trip-spots-free").value = 8;
+        document.getElementById("trip-spots-total").value = 12;
         document.getElementById("trip-price").value = "16 000 ₸";
         document.getElementById("form-heading").textContent = "НОВЫЙ ВЫЕЗД";
         document.getElementById("save-trip-btn").textContent = "ОПУБЛИКОВАТЬ ВЫЕЗД";
         document.getElementById("cancel-edit-btn").classList.add("hidden");
       };
 
-      window.adjustSpots = async function (id, delta) {
+      window.adjustTripSpots = async function (id, delta) {
         const trip = state.trips.find((item) => item.id === id);
         if (!trip) return;
-        const nextFree = Math.min(Number(trip.spotsTotal), Math.max(0, Number(trip.spotsFree) + delta));
+        const nextFree = Math.min(trip.spotsTotal, Math.max(0, Number(trip.spotsFree) + delta));
+        if (nextFree === Number(trip.spotsFree)) return;
         trip.spotsFree = nextFree;
         persistLocalFallback();
-        renderAll();
 
         if (state.cloudEnabled) {
           try {
-            await rtdbPut(`trips/${id}`, trip);
-            addAdminLog("OK", `Места (${trip.title}): ${nextFree}/${trip.spotsTotal}`);
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка обновления мест: ${e.message}`);
+            await rtdbPatch(`trips/${id}`, { spotsFree: nextFree, updatedAt: Date.now() });
+            addAdminLog("INFO", `Места изменены (${trip.title}): ${nextFree}/${trip.spotsTotal}`);
+          } catch (err) {
+            addAdminLog("ERR", `Ошибка обновления мест: ${err.message}`);
           }
         }
+        renderAll();
       };
 
       window.deleteTrip = async function (id) {
-        const removed = state.trips.find((item) => item.id === id);
+        const target = state.trips.find((item) => item.id === id);
         if (!state.deletedTripIds.includes(id)) {
           state.deletedTripIds.push(id);
         }
         state.trips = state.trips.filter((item) => item.id !== id);
-        await syncMetaFlags();
+        persistLocalFallback();
         renderAll();
 
         if (state.cloudEnabled) {
           try {
             await rtdbDelete(`trips/${id}`);
-            addAdminLog("OK", `Удалён выезд: ${removed ? removed.title : id}`);
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка удаления выезда из RTDB: ${e.message}`);
+            await syncMetaToCloud();
+            addAdminLog("OK", `Удалён выезд: ${target ? target.title : id}`);
+          } catch (err) {
+            addAdminLog("ERR", `Ошибка удаления выезда: ${err.message}`);
+            showToast("Удалено локально (проверьте сеть)");
+            return;
           }
         }
-        showToast("Выезд удалён");
+        showToast("Выезд удалён навсегда");
       };
 
-      function renderAdminTrips() {
-        const listEl = document.getElementById("admin-trips-list");
-        let list = [...state.trips];
-        if (state.staffRole === "guide" && state.currentGuide) {
-          list = list.filter((item) => item.guideId === state.currentGuide.id);
-        }
-        document.getElementById("admin-trips-count").textContent = `${list.length} выездов`;
+      // =========================================================================
+      // ЗАПИСЬ В WHATSAPP + ПОЛУАВТОМАТИЧЕСКАЯ ОЧЕРЕДЬ ЗАЯВОК
+      // =========================================================================
+      window.bookTripViaWhatsApp = async function (tripId) {
+        const trip = state.trips.find((item) => item.id === tripId);
+        if (!trip) return;
 
-        if (list.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Выездов пока нет</p>`;
-          return;
-        }
+        const userName = state.currentUser ? state.currentUser.fullName : "Участник Telegram";
+        const userUsername = state.currentUser && state.currentUser.username ? state.currentUser.username : "";
+        const userTgId = state.currentUser ? String(state.currentUser.tgId) : `guest_${Date.now()}`;
+        const userPhone = state.currentUser ? (state.currentUser.phone || "") : "";
 
-        listEl.innerHTML = list.map((item) => `
-          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
-            <div class="flex items-start justify-between gap-2 mb-1">
-              <span class="text-[11px] text-brand-earth truncate">${escapeHtml(item.category || "Поход")} • ${escapeHtml(formatTripDate(item.date))} • ${escapeHtml(item.time || "")}</span>
-              <span class="text-xs font-semibold text-brand-sand shrink-0">${item.spotsFree}/${item.spotsTotal}</span>
-            </div>
-            <div class="font-display font-bold text-xs text-brand-sand mb-2.5 truncate">${escapeHtml(item.title)}</div>
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="adjustSpots('${item.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">−1 место</button>
-                <button type="button" onclick="adjustSpots('${item.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-xs font-bold text-brand-sand">+1</button>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="editTrip('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-card border border-brand-sand/20 text-[11px] text-brand-sand">Изм.</button>
-                <button type="button" onclick="deleteTrip('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[11px] text-rose-200">Удал.</button>
-              </div>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      // Владелец: PIN, гиды, база пользователей
-      function renderOwnerSecurityBox() {
-        const pinEl = document.getElementById("owner-current-pin-display");
-        const tgEl = document.getElementById("owner-tg-id-display");
-        if (pinEl) pinEl.textContent = state.ownerPin;
-        if (tgEl) tgEl.textContent = state.ownerTgId ? `ID ${state.ownerTgId}` : "Не привязан";
-      }
-
-      async function saveOwnerSecurity() {
-        persistLocalFallback();
-        if (state.cloudEnabled) {
-          try {
-            await rtdbPut("settings/security", {
-              ownerPin: state.ownerPin,
-              ownerTgId: state.ownerTgId
-            });
-            addAdminLog("OK", "Настройки безопасности владельца обновлены");
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка сохранения security: ${e.message}`);
-          }
-        }
-        renderOwnerSecurityBox();
-      }
-
-      window.updateOwnerPin = async function () {
-        const val = document.getElementById("new-owner-pin-input").value.trim();
-        if (val.length < 4) {
-          showToast("Минимум 4 символа");
-          return;
-        }
-        state.ownerPin = val;
-        await saveOwnerSecurity();
-        document.getElementById("new-owner-pin-input").value = "";
-        showToast("Мастер-PIN изменён");
-      };
-
-      window.bindCurrentTgToOwner = async function () {
-        if (!state.currentUser || !state.currentUser.tgId) {
-          showToast("Нет активного Telegram ID");
-          return;
-        }
-        state.ownerTgId = String(state.currentUser.tgId);
-        state.currentUser.role = "owner";
-        await upsertUserInDb(state.currentUser);
-        await saveOwnerSecurity();
-        showToast(`TG ID ${state.ownerTgId} привязан`);
-      };
-
-      window.saveGuide = async function (e) {
-        e.preventDefault();
-        const editId = document.getElementById("edit-guide-id").value;
-        const id = editId || "guide-" + Date.now();
-        const pinVal = document.getElementById("guide-pin-input").value.trim();
-
-        if (pinVal === state.ownerPin) {
-          showToast("PIN гида не должен совпадать с PIN владельца");
-          return;
-        }
-
-        const rawUser = document.getElementById("guide-username-input").value.trim();
-        const guideData = {
-          id,
-          name: document.getElementById("guide-name-input").value.trim(),
-          pin: pinVal,
-          specialty: document.getElementById("guide-spec-input").value.trim(),
-          tgId: document.getElementById("guide-tgid-input").value.trim(),
-          username: rawUser ? `@${rawUser.replace(/^@/, "")}` : "",
-          active: true
+        const bookingId = `bk_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        const bookingObj = {
+          id: bookingId,
+          tripId: trip.id,
+          tripTitle: trip.title,
+          tripDate: trip.date,
+          tripTime: trip.time,
+          guideId: trip.guideId || "",
+          userTgId,
+          userName,
+          userUsername,
+          userPhone,
+          status: "pending",
+          createdAt: Date.now()
         };
 
-        state.deletedGuideIds = state.deletedGuideIds.filter((x) => x !== id);
-        if (editId) {
-          const idx = state.guides.findIndex((g) => g.id === editId);
-          if (idx !== -1) state.guides[idx] = guideData;
-        } else {
-          state.guides.push(guideData);
+        state.bookings.unshift(bookingObj);
+        persistLocalFallback();
+        renderUserProfile();
+        renderPendingBookings();
+
+        if (state.cloudEnabled) {
+          try {
+            const { id, ...payload } = bookingObj;
+            await rtdbPut(`bookings/${bookingId}`, payload);
+            addAdminLog("INFO", `Новая заявка: ${userName} → ${trip.title}`);
+          } catch (err) {
+            addAdminLog("ERR", `Ошибка сохранения заявки: ${err.message}`);
+          }
         }
-        await syncMetaFlags();
+
+        const dateLabel = formatDateShort(trip.date);
+        const msgLines = [
+          `Здравствуйте, ADVENTURE CLUB KZ! Хочу записаться на выезд:`,
+          `• Маршрут: ${trip.title} (${trip.category || "Поход"})`,
+          `• Дата и старт: ${dateLabel}, ${trip.time}`,
+          `• Взнос: ${trip.price}`,
+          `• Участник: ${userName}${userUsername ? " (" + userUsername + ")" : ""}`
+        ];
+        if (userPhone) msgLines.push(`• Телефон: ${userPhone}`);
+
+        const waUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msgLines.join("\n"))}`;
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+          window.Telegram.WebApp.openLink(waUrl);
+        } else {
+          window.open(waUrl, "_blank");
+        }
+      };
+
+      window.confirmBookingAndDeductSpot = async function (bookingId) {
+        const bk = state.bookings.find((item) => item.id === bookingId);
+        if (!bk || bk.status === "confirmed") return;
+
+        bk.status = "confirmed";
+        bk.confirmedAt = Date.now();
+
+        const trip = state.trips.find((item) => item.id === bk.tripId);
+        if (trip && Number(trip.spotsFree) > 0) {
+          trip.spotsFree = Number(trip.spotsFree) - 1;
+        }
+
+        persistLocalFallback();
         renderAll();
 
         if (state.cloudEnabled) {
           try {
-            await rtdbPut(`guides/${id}`, guideData);
-            addAdminLog("OK", `${editId ? "Обновлён" : "Добавлен"} гид: ${guideData.name}`);
+            await rtdbPatch(`bookings/${bookingId}`, { status: "confirmed", confirmedAt: bk.confirmedAt });
+            if (trip) {
+              await rtdbPatch(`trips/${trip.id}`, { spotsFree: trip.spotsFree });
+            }
+            addAdminLog("OK", `Подтверждена заявка: ${bk.userName} (${bk.tripTitle})`);
           } catch (err) {
-            addAdminLog("ERR", `Ошибка сохранения гида: ${err.message}`);
+            addAdminLog("ERR", `Ошибка подтверждения заявки: ${err.message}`);
           }
         }
 
-        if (guideData.tgId) {
-          const u = state.users.find((item) => String(item.tgId) === String(guideData.tgId));
-          if (u) {
-            u.role = "guide";
-            await upsertUserInDb(u);
-          }
+        showToast("Заявка подтверждена, 1 место списано");
+      };
+
+      window.rejectBooking = async function (bookingId) {
+        const bk = state.bookings.find((item) => item.id === bookingId);
+        if (!bk) return;
+        bk.status = "rejected";
+        persistLocalFallback();
+        renderAll();
+
+        if (state.cloudEnabled) {
+          try {
+            await rtdbPatch(`bookings/${bookingId}`, { status: "rejected" });
+            addAdminLog("INFO", `Отклонена заявка: ${bk.userName}`);
+          } catch (err) {}
         }
 
-        showToast(editId ? "Гид обновлён" : "Гид добавлен");
+        showToast("Заявка отклонена");
+      };
+
+      // =========================================================================
+      // УПРАВЛЕНИЕ ГИДАМИ И МАСТЕР-PIN ВЛАДЕЛЬЦА
+      // =========================================================================
+      window.updateOwnerPin = async function () {
+        if (state.staffRole !== "owner") return;
+        const newPin = document.getElementById("new-owner-pin-input").value.trim();
+        if (newPin.length < 4) {
+          showToast("PIN должен быть не короче 4 цифр");
+          return;
+        }
+        state.ownerPin = newPin;
+        document.getElementById("new-owner-pin-input").value = "";
+        persistLocalFallback();
+
+        if (state.cloudEnabled) {
+          try {
+            await rtdbPatch("settings/security", { ownerPin: newPin });
+            addAdminLog("INFO", "Обновлён мастер-PIN владельца");
+          } catch (err) {}
+        }
+        renderTeamAndDatabase();
+        showToast("Мастер-PIN владельца обновлён");
+      };
+
+      window.bindCurrentTgToOwner = async function () {
+        if (state.staffRole !== "owner") return;
+        if (!state.currentUser || !state.currentUser.tgId) {
+          showToast("Откройте приложение в Telegram или войдите в профиль ТГ");
+          return;
+        }
+        state.ownerTgId = String(state.currentUser.tgId);
+        persistLocalFallback();
+
+        if (state.cloudEnabled) {
+          try {
+            await rtdbPatch("settings/security", { ownerTgId: state.ownerTgId });
+            addAdminLog("INFO", `Привязан TG ID владельца: ${state.ownerTgId}`);
+          } catch (err) {}
+        }
+        renderTeamAndDatabase();
+        showToast(`Telegram ID ${state.ownerTgId} привязан к владельцу`);
+      };
+
+      window.saveGuide = async function (e) {
+        e.preventDefault();
+        if (state.staffRole !== "owner") return;
+
+        const editId = document.getElementById("edit-guide-id").value;
+        const name = document.getElementById("guide-name-input").value.trim();
+        const pin = document.getElementById("guide-pin-input").value.trim();
+        const specialty = document.getElementById("guide-spec-input").value.trim();
+        const tgId = document.getElementById("guide-tgid-input").value.trim();
+        let username = document.getElementById("guide-username-input").value.trim();
+        if (username && !username.startsWith("@")) username = `@${username}`;
+
+        if (pin === String(state.ownerPin)) {
+          showToast("PIN гида не должен совпадать с PIN владельца");
+          return;
+        }
+
+        const guideId = editId || `guide-${Date.now()}`;
+        const existing = state.guides.find((g) => g.id === guideId);
+        const guidePayload = {
+          name,
+          pin,
+          specialty,
+          tgId,
+          username,
+          active: existing ? existing.active !== false : true
+        };
+
+        if (editId) {
+          const idx = state.guides.findIndex((g) => g.id === editId);
+          if (idx >= 0) state.guides[idx] = { id: editId, ...guidePayload };
+        } else {
+          state.guides.push({ id: guideId, ...guidePayload });
+        }
+
+        persistLocalFallback();
+
+        if (state.cloudEnabled) {
+          try {
+            await rtdbPut(`guides/${guideId}`, guidePayload);
+            addAdminLog("OK", `${editId ? "Обновлён" : "Добавлен"} гид: ${name}`);
+          } catch (err) {}
+        }
+
         resetGuideForm();
+        renderAll();
+        showToast(editId ? "Карточка гида обновлена" : "Гид добавлен");
       };
 
       window.editGuide = function (id) {
         const g = state.guides.find((item) => item.id === id);
         if (!g) return;
         document.getElementById("edit-guide-id").value = g.id;
-        document.getElementById("guide-name-input").value = g.name;
-        document.getElementById("guide-pin-input").value = g.pin;
-        document.getElementById("guide-spec-input").value = g.specialty;
+        document.getElementById("guide-name-input").value = g.name || "";
+        document.getElementById("guide-pin-input").value = g.pin || "";
+        document.getElementById("guide-spec-input").value = g.specialty || "";
         document.getElementById("guide-tgid-input").value = g.tgId || "";
         document.getElementById("guide-username-input").value = g.username || "";
         document.getElementById("guide-form-heading").textContent = "РЕДАКТИРОВАТЬ ГИДА";
         document.getElementById("save-guide-btn").textContent = "СОХРАНИТЬ ГИДА";
         document.getElementById("cancel-guide-edit-btn").classList.remove("hidden");
+        document.getElementById("guide-form").scrollIntoView({ behavior: "smooth" });
       };
 
       window.resetGuideForm = function () {
@@ -2753,293 +3006,443 @@
         document.getElementById("cancel-guide-edit-btn").classList.add("hidden");
       };
 
+      window.toggleGuideActive = async function (id) {
+        const g = state.guides.find((item) => item.id === id);
+        if (!g) return;
+        g.active = !(g.active !== false);
+        persistLocalFallback();
+        if (state.cloudEnabled) {
+          try {
+            await rtdbPatch(`guides/${id}`, { active: g.active });
+          } catch (err) {}
+        }
+        renderAll();
+        showToast(g.active ? "Доступ гида включён" : "Доступ гида приостановлен");
+      };
+
       window.deleteGuide = async function (id) {
-        const removed = state.guides.find((g) => g.id === id);
         if (!state.deletedGuideIds.includes(id)) {
           state.deletedGuideIds.push(id);
         }
         state.guides = state.guides.filter((g) => g.id !== id);
-        await syncMetaFlags();
+        persistLocalFallback();
         renderAll();
-
         if (state.cloudEnabled) {
           try {
             await rtdbDelete(`guides/${id}`);
-            addAdminLog("OK", `Удалён гид: ${removed ? removed.name : id}`);
-          } catch (e) {
-            addAdminLog("ERR", `Ошибка удаления гида: ${e.message}`);
-          }
+            await syncMetaToCloud();
+            addAdminLog("OK", `Удалён гид: ${id}`);
+          } catch (err) {}
         }
         showToast("Гид удалён");
       };
 
-      function renderGuidesList() {
-        const el = document.getElementById("guides-list");
-        document.getElementById("guides-count-badge").textContent = `${state.guides.length} гидов`;
-        if (state.guides.length === 0) {
-          el.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Гидов пока нет</p>`;
+      // =========================================================================
+      // РЕНДЕР ВСЕХ ЭКРАНОВ
+      // =========================================================================
+      function renderAll() {
+        renderPublicTrips();
+        renderUserProfile();
+        renderPendingBookings();
+        renderAdminTrips();
+        populateTripGuideDropdown();
+        populatePostTripSelector();
+        renderTeamAndDatabase();
+        renderOwnerDiagnostics();
+      }
+
+      window.setFilter = function (filterVal) {
+        state.filter = filterVal;
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          const active = btn.getAttribute("data-filter") === filterVal;
+          btn.className = active
+            ? "filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-sand text-brand-dark border border-brand-sand transition"
+            : "filter-pill shrink-0 px-4 py-2 rounded-full text-xs font-medium bg-brand-card text-brand-sand/85 border border-brand-sand/15 transition";
+        });
+        renderPublicTrips();
+      };
+
+      function getGuideLabel(guideId) {
+        if (!guideId) return "";
+        const g = state.guides.find((item) => item.id === guideId);
+        return g ? g.name : "";
+      }
+
+      function renderPublicTrips() {
+        const container = document.getElementById("trips-list");
+        const filtered = state.filter === "all"
+          ? state.trips
+          : state.trips.filter((item) => (item.category || "Поход") === state.filter);
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-6 text-center">
+              <p class="font-display font-bold text-sm uppercase text-brand-sand mb-1">Выездов пока нет</p>
+              <p class="text-xs text-brand-earth">Выберите другую категорию или загляните позже.</p>
+            </div>
+          `;
           return;
         }
-        el.innerHTML = state.guides.map((g) => `
-          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
+
+        container.innerHTML = filtered.map((trip) => {
+          const isSoldOut = Number(trip.spotsFree) <= 0;
+          const dateLabel = formatDateShort(trip.date);
+          const cat = trip.category || "Поход";
+          const catBadgeCls = cat === "Скалы"
+            ? "bg-brand-sand/15 text-brand-sand border-brand-sand/30"
+            : "bg-brand-olive/60 text-brand-sand border-brand-sand/20";
+          const guideName = getGuideLabel(trip.guideId);
+
+          return `
+            <article class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 shadow-lg">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-brand-input border border-brand-sand/10 text-[11px] font-medium text-brand-sand truncate">
+                  ${escapeHtml(dateLabel)} • ${escapeHtml(trip.time)}
+                </span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2.5 py-1 rounded-lg border text-[10px] font-display font-bold uppercase tracking-wider ${catBadgeCls}">
+                    ${escapeHtml(cat)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-brand-input border border-brand-sand/15 text-[10px] font-medium text-brand-sand/90">
+                    ${escapeHtml(trip.difficulty || "Средний")}
+                  </span>
+                </div>
+              </div>
+
+              <h3 class="font-display font-bold text-base text-brand-sand leading-snug mb-2">
+                ${escapeHtml(trip.title)}
+              </h3>
+
+              <div class="flex items-center justify-between gap-2 text-xs text-brand-earth mb-2.5">
+                <span class="truncate">📍 ${escapeHtml(trip.location)}</span>
+                <span class="shrink-0 font-display font-bold text-sm text-brand-sand">${escapeHtml(trip.price)}</span>
+              </div>
+
+              ${guideName ? `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-input/80 border border-brand-sand/10 text-[11px] text-brand-sand/85 mb-2.5">
+                  <span>Гид:</span>
+                  <span class="font-medium text-brand-sand">${escapeHtml(guideName)}</span>
+                </div>
+              ` : ""}
+
+              <p class="text-xs text-brand-sand/80 leading-relaxed mb-4">
+                ${escapeHtml(trip.description)}
+              </p>
+
+              <div class="flex items-center justify-between pt-3 border-t border-brand-sand/10 mb-3">
+                <span class="text-xs text-brand-earth">${escapeHtml(t("spots_free_lbl"))}</span>
+                <span class="text-xs font-semibold ${isSoldOut ? "text-brand-earth" : "text-brand-sand"}">
+                  ${isSoldOut ? escapeHtml(t("spots_none")) : `${trip.spotsFree} ${escapeHtml(t("spots_of"))} ${trip.spotsTotal}`}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="bookTripViaWhatsApp('${trip.id}')"
+                ${isSoldOut ? "disabled" : ""}
+                class="w-full py-3.5 rounded-xl font-display font-bold text-xs tracking-[0.12em] uppercase transition ${
+                  isSoldOut
+                    ? "bg-brand-input text-brand-earth border border-brand-sand/10 cursor-not-allowed"
+                    : "bg-brand-sand text-brand-dark active:scale-[0.99]"
+                }"
+              >
+                ${isSoldOut ? escapeHtml(t("spots_none").toUpperCase()) : escapeHtml(t("book_wa_btn"))}
+              </button>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderUserProfile() {
+        const u = state.currentUser;
+        const avatarBox = document.getElementById("user-avatar-box");
+        const nameEl = document.getElementById("user-display-name");
+        const roleBadge = document.getElementById("user-role-badge");
+        const metaEl = document.getElementById("user-tg-meta");
+
+        if (u) {
+          nameEl.textContent = u.fullName || "Участник Telegram";
+          metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
+          document.getElementById("profile-phone-input").value = u.phone || "";
+          document.getElementById("profile-level-select").value = u.level || "Новичок";
+
+          if (u.photoUrl) {
+            avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+          } else {
+            const initials = (u.fullName || "AC").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+            avatarBox.textContent = initials || "AC";
+          }
+
+          if (state.staffRole === "owner") {
+            roleBadge.textContent = "Владелец";
+          } else if (state.staffRole === "guide") {
+            roleBadge.textContent = "Гид";
+          } else {
+            roleBadge.textContent = "Участник";
+          }
+        }
+
+        const listEl = document.getElementById("user-bookings-list");
+        const myBookings = u
+          ? state.bookings.filter((b) => String(b.userTgId) === String(u.tgId))
+          : state.bookings.slice(0, 5);
+
+        if (myBookings.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-brand-earth">Заявок пока нет.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = myBookings.map((b) => {
+          const stLabel = b.status === "confirmed" ? "Подтверждена" : b.status === "rejected" ? "Отклонена" : "Ожидает подтверждения";
+          const stColor = b.status === "confirmed" ? "text-emerald-300" : b.status === "rejected" ? "text-rose-300" : "text-amber-300";
+          return `
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-medium text-brand-sand truncate">${escapeHtml(b.tripTitle)}</div>
+                <div class="text-[11px] text-brand-earth mt-0.5">${escapeHtml(formatDateShort(b.tripDate))} • ${escapeHtml(b.tripTime || "")}</div>
+              </div>
+              <span class="shrink-0 text-[10px] font-semibold ${stColor}">${stLabel}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderPendingBookings() {
+        const listEl = document.getElementById("pending-bookings-list");
+        const badgeEl = document.getElementById("pending-bookings-badge");
+
+        const pending = state.bookings.filter((b) => {
+          if (b.status !== "pending") return false;
+          if (state.staffRole === "guide" && state.currentGuide) {
+            return b.guideId === state.currentGuide.id;
+          }
+          return true;
+        });
+
+        badgeEl.textContent = String(pending.length);
+
+        if (pending.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-2">Ожидающих заявок нет</p>`;
+          return;
+        }
+
+        listEl.innerHTML = pending.map((b) => `
+          <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(g.name)}</div>
-                <div class="text-[11px] text-brand-earth truncate">${escapeHtml(g.specialty)}</div>
+                <div class="font-display font-bold text-xs text-brand-sand truncate">
+                  ${escapeHtml(b.userName)} ${b.userUsername ? `<span class="text-brand-earth font-normal">(${escapeHtml(b.userUsername)})</span>` : ""}
+                </div>
+                <div class="text-[11px] text-brand-sand/85 mt-0.5 truncate">
+                  Маршрут: ${escapeHtml(b.tripTitle)} (${escapeHtml(formatDateShort(b.tripDate))})
+                </div>
+                ${b.userPhone ? `<div class="text-[11px] text-brand-earth mt-0.5">Тел: ${escapeHtml(b.userPhone)}</div>` : ""}
               </div>
-              <span class="px-2 py-0.5 rounded bg-brand-card border border-brand-sand/20 font-display font-bold text-[11px] text-brand-sand shrink-0">
-                PIN: ${escapeHtml(g.pin)}
-              </span>
             </div>
-            <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-brand-sand/10">
-              <span class="text-[10px] text-brand-earth truncate">${escapeHtml(g.tgId ? "TG ID: " + g.tgId : g.username || "По PIN")}</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="editGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Изм.</button>
-                <button type="button" onclick="deleteGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-500/30 text-[10px] text-rose-200">Удал.</button>
-              </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="confirmBookingAndDeductSpot('${b.id}')"
+                class="py-2 px-2 rounded-lg bg-brand-sand text-brand-dark font-display font-bold text-[10px] tracking-[0.06em] uppercase"
+              >
+                ПОДТВЕРДИТЬ (−1 МЕСТО)
+              </button>
+              <button
+                type="button"
+                onclick="rejectBooking('${b.id}')"
+                class="py-2 px-2 rounded-lg bg-brand-card border border-brand-sand/15 text-brand-earth text-[11px] font-medium"
+              >
+                Отклонить
+              </button>
             </div>
           </div>
         `).join("");
       }
 
-      window.promoteUserToGuide = function (tgId) {
-        const u = state.users.find((item) => String(item.tgId) === String(tgId));
-        if (!u) return;
-        document.getElementById("edit-guide-id").value = "";
-        document.getElementById("guide-name-input").value = [u.firstName, u.lastName].filter(Boolean).join(" ");
-        document.getElementById("guide-pin-input").value = String(Math.floor(1000 + Math.random() * 9000));
-        document.getElementById("guide-spec-input").value = "Горный гид Adventure Club KZ";
-        document.getElementById("guide-tgid-input").value = String(u.tgId);
-        document.getElementById("guide-username-input").value = u.username || "";
-        document.getElementById("guide-form").scrollIntoView({ behavior: "smooth" });
-        showToast("Данные подставлены в форму гида");
-      };
+      function renderAdminTrips() {
+        const container = document.getElementById("admin-trips-list");
+        const countEl = document.getElementById("admin-trips-count");
+        const headingEl = document.getElementById("admin-trips-heading");
+
+        const visibleTrips = (state.staffRole === "guide" && state.currentGuide)
+          ? state.trips.filter((item) => item.guideId === state.currentGuide.id)
+          : state.trips;
+
+        headingEl.textContent = state.staffRole === "guide" ? "МОИ ВЫЕЗДЫ" : t("active_trips_title");
+        countEl.textContent = `${visibleTrips.length} выездов`;
+
+        if (visibleTrips.length === 0) {
+          container.innerHTML = `<p class="text-xs text-brand-earth text-center py-4">Список выездов пуст.</p>`;
+          return;
+        }
+
+        container.innerHTML = visibleTrips.map((trip) => {
+          const cat = trip.category || "Поход";
+          const guideName = getGuideLabel(trip.guideId);
+          return `
+            <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3.5">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.5 rounded bg-brand-olive/60 text-[10px] font-display font-bold uppercase text-brand-sand">
+                      ${escapeHtml(cat)}
+                    </span>
+                    <span class="text-[11px] text-brand-earth truncate">
+                      ${escapeHtml(formatDateShort(trip.date))} • ${escapeHtml(trip.time)}
+                    </span>
+                  </div>
+                  <div class="font-display font-bold text-sm text-brand-sand truncate">${escapeHtml(trip.title)}</div>
+                  ${guideName ? `<div class="text-[11px] text-brand-earth mt-0.5 truncate">Гид: ${escapeHtml(guideName)}</div>` : ""}
+                </div>
+                <span class="text-xs font-semibold text-brand-sand shrink-0 bg-brand-card px-2 py-1 rounded-lg border border-brand-sand/10">
+                  ${trip.spotsFree}/${trip.spotsTotal}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-brand-sand/10">
+                <button type="button" onclick="adjustTripSpots('${trip.id}', -1)" class="py-2 rounded-lg bg-brand-card border border-brand-sand/15 text-[11px] font-medium text-brand-sand">
+                  −1 место
+                </button>
+                <button type="button" onclick="adjustTripSpots('${trip.id}', 1)" class="py-2 rounded-lg bg-brand-card border border-brand-sand/15 text-[11px] font-medium text-brand-sand">
+                  +1 место
+                </button>
+                <button type="button" onclick="editTrip('${trip.id}')" class="py-2 rounded-lg bg-brand-olive/70 border border-brand-sand/20 text-[11px] font-medium text-brand-sand">
+                  Изм.
+                </button>
+                <button type="button" onclick="deleteTrip('${trip.id}')" class="py-2 rounded-lg bg-brand-card border border-rose-500/30 text-[11px] font-medium text-rose-300">
+                  Удал.
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function populateTripGuideDropdown() {
+        const select = document.getElementById("trip-guide-id");
+        if (!select) return;
+        const current = select.value;
+        select.innerHTML = `<option value="">Команда Adventure Club KZ</option>` +
+          state.guides.map((g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join("");
+        select.value = current;
+      }
+
+      function renderTeamAndDatabase() {
+        if (state.staffRole !== "owner") return;
+
+        document.getElementById("owner-current-pin-display").textContent = state.ownerPin;
+        document.getElementById("owner-tg-id-display").textContent = state.ownerTgId || "Не привязан";
+
+        const guidesList = document.getElementById("guides-list");
+        document.getElementById("guides-count-badge").textContent = `${state.guides.length} гидов`;
+
+        if (state.guides.length === 0) {
+          guidesList.innerHTML = `<p class="text-xs text-brand-earth">Гиды ещё не добавлены.</p>`;
+        } else {
+          guidesList.innerHTML = state.guides.map((g) => {
+            const isActive = g.active !== false;
+            return `
+              <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml(g.name)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${isActive ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">
+                        ${isActive ? "Активен" : "Отключён"}
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-brand-earth mt-0.5 truncate">${escapeHtml(g.specialty || "")}</div>
+                    <div class="text-[11px] text-brand-sand/80 mt-1">
+                      PIN: <span class="font-display font-bold">${escapeHtml(g.pin)}</span>
+                      ${g.tgId ? ` • TG ID: ${escapeHtml(g.tgId)}` : ""}
+                      ${g.username ? ` • ${escapeHtml(g.username)}` : ""}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-brand-sand/10">
+                  <button type="button" onclick="editGuide('${g.id}')" class="py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-[11px] text-brand-sand">
+                    Изменить
+                  </button>
+                  <button type="button" onclick="toggleGuideActive('${g.id}')" class="py-1.5 rounded-lg bg-brand-card border border-brand-sand/15 text-[11px] text-brand-sand">
+                    ${isActive ? "Пауза" : "Включить"}
+                  </button>
+                  <button type="button" onclick="deleteGuide('${g.id}')" class="py-1.5 rounded-lg bg-brand-card border border-rose-500/30 text-[11px] text-rose-300">
+                    Удалить
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        renderUsersDatabase();
+      }
 
       window.renderUsersDatabase = function () {
+        if (state.staffRole !== "owner") return;
         const listEl = document.getElementById("users-db-list");
-        const badgeEl = document.getElementById("users-total-badge");
-        if (!listEl) return;
+        const totalBadge = document.getElementById("users-total-badge");
+        const query = (document.getElementById("users-search-input").value || "").trim().toLowerCase();
 
-        badgeEl.textContent = `${state.users.length} чел.`;
-        const q = (document.getElementById("users-search-input")?.value || "").trim().toLowerCase();
+        totalBadge.textContent = `${state.users.length} чел.`;
 
         const filtered = state.users.filter((u) => {
-          if (!q) return true;
-          return `${u.firstName} ${u.lastName} ${u.username} ${u.tgId} ${u.phone}`.toLowerCase().includes(q);
+          if (!query) return true;
+          const hay = `${u.fullName || ""} ${u.username || ""} ${u.tgId || ""} ${u.phone || ""}`.toLowerCase();
+          return hay.includes(query);
         });
 
         if (filtered.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-3">Пользователей не найдено</p>`;
+          listEl.innerHTML = `<p class="text-xs text-brand-earth text-center py-4">Пользователи не найдены.</p>`;
           return;
         }
 
         listEl.innerHTML = filtered.map((u) => {
-          const cleanUser = (u.username || "").replace(/^@/, "");
+          const userBookingsCount = state.bookings.filter((b) => String(b.userTgId) === String(u.tgId)).length;
           return `
-            <div class="bg-brand-input border border-brand-sand/15 rounded-xl p-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-display font-bold text-xs text-brand-sand truncate">${escapeHtml([u.firstName, u.lastName].filter(Boolean).join(" ") || "Участник")}</div>
-                  <div class="text-[11px] text-brand-earth truncate">${escapeHtml((u.username ? u.username + " • " : "") + "ID: " + u.tgId)}</div>
+            <div class="bg-brand-input border border-brand-sand/10 rounded-xl p-3 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="font-display font-bold text-xs text-brand-sand truncate">
+                  ${escapeHtml(u.fullName || "Без имени")}
+                  ${u.username ? `<span class="text-brand-earth font-normal">(${escapeHtml(u.username)})</span>` : ""}
                 </div>
-                <span class="px-2 py-0.5 rounded bg-brand-card border border-brand-sand/15 text-[10px] text-brand-sand shrink-0">
-                  ${u.role === "owner" ? "Владелец" : u.role === "guide" ? "Гид" : "Участник"}
-                </span>
+                <div class="text-[11px] text-brand-earth mt-0.5 truncate">
+                  ID: ${escapeHtml(String(u.tgId))} • Уровень: ${escapeHtml(u.level || "Новичок")}
+                </div>
+                ${u.phone ? `<div class="text-[11px] text-brand-sand/85 mt-0.5">Тел: ${escapeHtml(u.phone)}</div>` : ""}
               </div>
-              <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-brand-sand/10">
-                ${
-                  cleanUser
-                    ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-brand-olive/70 border border-brand-sand/20 text-[10px] text-brand-sand">Написать в ТГ</a>`
-                    : `<span class="text-[10px] text-brand-earth">Нет @username</span>`
-                }
-                ${
-                  u.role === "participant"
-                    ? `<button type="button" onclick="promoteUserToGuide('${u.tgId}')" class="px-2.5 py-1 rounded-lg bg-brand-card border border-brand-sand/20 text-[10px] text-brand-sand">Сделать гидом</button>`
-                    : ""
-                }
-              </div>
+              <span class="shrink-0 px-2 py-1 rounded-lg bg-brand-card border border-brand-sand/15 text-[10px] font-medium text-brand-sand">
+                Заявок: ${userBookingsCount}
+              </span>
             </div>
           `;
         }).join("");
       };
 
       // =========================================================================
-      // ДИАГНОСТИКА ВЛАДЕЛЬЦА (ТОЛЬКО В КАБИНЕТЕ ВЛАДЕЛЬЦА)
+      // КОНСТРУКТОР ПОСТОВ IG / TG И ВЫБОР ФОТО ИЗ МЕДИАТЕКИ
       // =========================================================================
-      function renderOwnerDiagnostics() {
-        if (state.staffRole !== "owner") return;
-        const dot = document.getElementById("diag-status-dot");
-        const summary = document.getElementById("diag-summary");
-        const checksEl = document.getElementById("diag-checks-list");
-        const syncEl = document.getElementById("diag-sync-content");
-
-        const checks = [
-          { name: "Сеть / Network", ok: navigator.onLine, detail: navigator.onLine ? "Online" : "Offline" },
-          { name: "Прямой REST RTDB", ok: true, detail: "Без gstatic.com" },
-          { name: "RTDB Read", ok: diagState.readOk, detail: diagState.readOk ? "OK" : diagState.errorCode || "Ошибка" },
-          { name: "RTDB Write", ok: diagState.writeOk, detail: diagState.writeOk ? "OK" : "Нет записи" }
-        ];
-
-        const passed = checks.filter((c) => c.ok).length;
-        if (dot) {
-          dot.className = "w-2 h-2 rounded-full shrink-0 " + (passed === checks.length ? "bg-emerald-400" : "bg-amber-400");
-        }
-        if (summary) {
-          summary.textContent = `ДИАГНОСТИКА АДМИНА: ${passed}/${checks.length} ОК`;
-        }
-        if (checksEl) {
-          checksEl.innerHTML = checks.map((c) => {
-            const cls = c.ok ? "text-emerald-300" : "text-amber-300";
-            const mark = c.ok ? "✓" : "•";
-            return `<div class="flex items-center justify-between gap-2 py-0.5"><span class="${cls}">${mark} ${c.name}</span><span class="text-brand-earth truncate">${c.detail}</span></div>`;
-          }).join("");
-        }
-        if (syncEl) {
-          let html = `<div class="space-y-1.5">
-            <div><span class="text-brand-sand font-semibold">URL:</span> <span class="font-mono text-[10px]">${RTDB_BASE_URL}</span></div>
-            <div><span class="text-brand-sand font-semibold">Этап:</span> ${escapeHtml(diagState.stage)}</div>
-            <div><span class="text-brand-sand font-semibold">Записи:</span> выезды=${state.trips.length}, гиды=${state.guides.length}, юзеры=${state.users.length}, заявки=${state.bookings.length}</div>
-            <div><span class="text-brand-sand font-semibold">Флаг seeded:</span> ${state.seeded} (удалено выездов: ${state.deletedTripIds.length})</div>`;
-          if (diagState.errorMessage) {
-            html += `<div class="p-2 rounded-lg bg-rose-950/70 border border-rose-500/30 text-rose-200"><div class="font-bold">${escapeHtml(diagState.errorCode)}</div><div class="text-[10px] mt-0.5">${escapeHtml(diagState.errorMessage)}</div></div>`;
-          }
-          html += `<div class="text-[10px] text-brand-earth/80">Обновлено: ${diagState.lastCheckedAt}</div></div>`;
-          syncEl.innerHTML = html;
-        }
-      }
-
-      window.copyDiagnosticReport = function () {
-        const text = [
-          "ADVENTURE CLUB KZ — ADMIN DIAGNOSTICS & LOGS",
-          `Time: ${new Date().toLocaleTimeString()}`,
-          `Lang: ${state.lang}`,
-          `Online: ${navigator.onLine}`,
-          `DatabaseURL: ${RTDB_BASE_URL}/${RTDB_ROOT}.json`,
-          `RTDB Read OK: ${diagState.readOk}`,
-          `RTDB Write OK: ${diagState.writeOk}`,
-          `Seeded: ${state.seeded}, DeletedTrips: ${JSON.stringify(state.deletedTripIds)}`,
-          `Counts: trips=${state.trips.length}, guides=${state.guides.length}, users=${state.users.length}, bookings=${state.bookings.length}`,
-          diagState.errorMessage ? `Error: ${diagState.errorMessage}` : "Error: none",
-          "--- RECENT LOGS ---",
-          ...state.logs.slice(0, 20).map((l) => `[${l.ts}] ${l.level}: ${l.msg}`)
-        ].join("\n");
-
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, 99999);
-        try {
-          document.execCommand("copy");
-          showToast("Технический лог скопирован");
-        } catch (e) {}
-        document.body.removeChild(ta);
-      };
-
-      // =========================================================================
-      // ГЕНЕРАТОР ПОСТОВ IG / TG И iOS-БЕЗОПАСНОЕ СОХРАНЕНИЕ PNG
-      // =========================================================================
-      function setPhotoStatus(msg, isError) {
-        const el = document.getElementById("photo-upload-status");
-        if (!el) return;
-        el.textContent = msg;
-        el.className = "mt-2 text-[11px] leading-snug break-words " + (isError ? "text-rose-300 font-medium" : "text-brand-earth");
-      }
-
-      window.openGalleryPicker = function (acceptAttr) {
-        const input = document.getElementById("photo-upload");
-        if (!input) return;
-        try {
-          input.setAttribute("accept", acceptAttr || "image/*");
-          input.value = "";
-          input.click();
-          setPhotoStatus("Открыто меню выбора фото/файла...");
-        } catch (err) {
-          setPhotoStatus("Ошибка вызова выбора файла: " + (err?.message || "проверьте доступ к фото"), true);
-        }
-      };
-
-      window.resetUploadedPhoto = function () {
-        state.uploadedImage = null;
-        const input = document.getElementById("photo-upload");
-        if (input) input.value = "";
-        document.getElementById("reset-photo-btn")?.classList.add("hidden");
-        setPhotoStatus("Фото сброшено. Используется фон Brandbook 2026.");
-        renderCanvas();
-      };
-
-      function bindPhotoFileInput() {
-        const input = document.getElementById("photo-upload");
-        if (!input) return;
-
-        input.onchange = function (e) {
-          const files = e.target && e.target.files ? e.target.files : null;
-          if (!files || files.length === 0) {
-            setPhotoStatus("Файл не выбран. Попробуйте «Выбрать файл».");
-            return;
-          }
-
-          const file = files[0];
-          setPhotoStatus(`Чтение "${file.name || "фото"}"...`);
-
-          const reader = new FileReader();
-          reader.onerror = function () {
-            setPhotoStatus("Не удалось прочитать файл (возможно, фото только в iCloud).", true);
-          };
-          reader.onload = function (evt) {
-            const resultUrl = evt.target && evt.target.result ? evt.target.result : "";
-            if (!resultUrl) return;
-            const img = new Image();
-            img.onerror = function () {
-              setPhotoStatus("Формат фото не поддерживается WebView. Выберите JPG или PNG.", true);
-            };
-            img.onload = function () {
-              state.uploadedImage = img;
-              document.getElementById("reset-photo-btn")?.classList.remove("hidden");
-              setPhotoStatus(`Загружено: ${file.name || "изображение"} (${img.width}×${img.height})`);
-              renderCanvas();
-              showToast("Фото загружено в макет");
-            };
-            img.src = resultUrl;
-          };
-          reader.readAsDataURL(file);
-        };
-      }
-
-      function populatePostTripSelect() {
+      function populatePostTripSelector() {
         const select = document.getElementById("post-trip-select");
-        if (!select) return;
-        const cur = select.value;
+        const prev = select.value;
         select.innerHTML = `<option value="">Выберите маршрут из расписания...</option>` +
-          state.trips.map((item) => `<option value="${item.id}">${escapeHtml(formatTripDate(item.date))} — ${escapeHtml(item.title)}</option>`).join("");
-        if (cur) select.value = cur;
+          state.trips.map((item) => `<option value="${item.id}">${escapeHtml(item.title)} (${escapeHtml(formatDateShort(item.date))})</option>`).join("");
+        if (prev) select.value = prev;
       }
 
       window.fillFromSelectedTrip = function () {
         const id = document.getElementById("post-trip-select").value;
-        const trip = state.trips.find((item) => item.id === id);
+        const trip = state.trips.find((item) => item.id === id) || state.trips[0];
         if (!trip) return;
 
-        const prettyDate = formatTripDate(trip.date);
+        const dateLabel = formatDateShort(trip.date);
         document.getElementById("canvas-headline").value = trip.title.toUpperCase();
-        document.getElementById("canvas-subtitle").value =
-          `${prettyDate} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
-
-        document.getElementById("post-caption").value = [
-          `${trip.title} (${trip.category || "Поход"})`,
-          `Дата: ${prettyDate}, старт в ${trip.time}`,
-          `Сбор: ${trip.location}`,
-          `Сложность: ${trip.difficulty} • Взнос: ${trip.price}`,
-          ``,
-          `${trip.description}`,
-          ``,
-          `Запись в WhatsApp: +7 705 412 7588`
-        ].join("\n");
-
+        document.getElementById("canvas-subtitle").value = `${dateLabel} • Старт в ${trip.time}. ${trip.location}. Свободно мест: ${trip.spotsFree} из ${trip.spotsTotal}.`;
+        document.getElementById("post-caption").value = `${trip.title} (${trip.category || "Поход"})\nДата: ${dateLabel}, старт в ${trip.time}\nСбор: ${trip.location}\nСложность: ${trip.difficulty} • Взнос: ${trip.price}\n\nЗапись в WhatsApp: +7 705 412 7588`;
         renderCanvas();
-        showToast("Данные маршрута подставлены");
+        showToast("Текст маршрута подставлен в макет");
       };
 
       window.clearOverlayText = function () {
@@ -3048,11 +3451,127 @@
         renderCanvas();
       };
 
+      function setPhotoStatus(msg, isError) {
+        const el = document.getElementById("photo-upload-status");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "mt-2 text-[11px] leading-snug break-words " + (isError ? "text-rose-300 font-medium" : "text-brand-earth");
+      }
+
+      window.preparePhotoPicker = function (acceptAttr) {
+        const input = document.getElementById("photo-upload");
+        if (!input) return;
+        // Нативный <label for="photo-upload"> сам безопасно открывает галерею без input.click() и без сброса value до выбора
+        if (acceptAttr) {
+          input.setAttribute("accept", acceptAttr);
+        }
+        setPhotoStatus("Открытие медиатеки / файлов...");
+      };
+
+      window.resetUploadedPhoto = function () {
+        if (state.uploadedObjectUrl) {
+          try {
+            URL.revokeObjectURL(state.uploadedObjectUrl);
+          } catch (e) {}
+          state.uploadedObjectUrl = "";
+        }
+        state.uploadedImage = null;
+        const input = document.getElementById("photo-upload");
+        if (input) input.value = "";
+        document.getElementById("reset-photo-btn")?.classList.add("hidden");
+        setPhotoStatus("Фото сброшено. Используется фон Brandbook 2026.");
+        renderCanvas();
+      };
+
+      function applyDecodedImageToCanvas(img, fileName, objectUrlToKeep) {
+        if (state.uploadedObjectUrl && state.uploadedObjectUrl !== objectUrlToKeep) {
+          try {
+            URL.revokeObjectURL(state.uploadedObjectUrl);
+          } catch (e) {}
+        }
+        state.uploadedObjectUrl = objectUrlToKeep || "";
+        state.uploadedImage = img;
+        document.getElementById("reset-photo-btn")?.classList.remove("hidden");
+        setPhotoStatus(`Загружено: ${fileName || "изображение"} (${img.width}×${img.height})`);
+        renderCanvas();
+        showToast("Фото загружено в макет");
+      }
+
+      function readImageViaFileReader(file, inputEl) {
+        const reader = new FileReader();
+        reader.onerror = function () {
+          if (inputEl) inputEl.value = "";
+          setPhotoStatus("Не удалось прочитать файл (возможно, фото только в iCloud).", true);
+        };
+        reader.onload = function (evt) {
+          const resultUrl = evt.target && evt.target.result ? evt.target.result : "";
+          if (!resultUrl) {
+            if (inputEl) inputEl.value = "";
+            return;
+          }
+          const img = new Image();
+          img.onerror = function () {
+            if (inputEl) inputEl.value = "";
+            setPhotoStatus("Формат фото не поддерживается WebView. Выберите JPG или PNG.", true);
+          };
+          img.onload = function () {
+            applyDecodedImageToCanvas(img, file.name, "");
+            if (inputEl) inputEl.value = "";
+          };
+          img.src = resultUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function bindPhotoFileInput() {
+        const input = document.getElementById("photo-upload");
+        if (!input) return;
+
+        input.addEventListener("change", function (e) {
+          const files = e.target && e.target.files ? e.target.files : null;
+          if (!files || files.length === 0) {
+            setPhotoStatus("Файл не выбран. Нажмите «ЗАГРУЗИТЬ ФОТО» или «Выбрать файл».");
+            return;
+          }
+
+          const file = files[0];
+          setPhotoStatus(`Обработка "${file.name || "фото"}"...`);
+
+          if (typeof URL !== "undefined" && URL.createObjectURL) {
+            let objUrl = "";
+            try {
+              objUrl = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = function () {
+                applyDecodedImageToCanvas(img, file.name, objUrl);
+                input.value = "";
+              };
+              img.onerror = function () {
+                try {
+                  URL.revokeObjectURL(objUrl);
+                } catch (err) {}
+                readImageViaFileReader(file, input);
+              };
+              img.src = objUrl;
+              return;
+            } catch (err) {
+              if (objUrl) {
+                try {
+                  URL.revokeObjectURL(objUrl);
+                } catch (e2) {}
+              }
+            }
+          }
+
+          readImageViaFileReader(file, input);
+        });
+      }
+
       window.setCanvasFormat = function (fmt) {
         state.canvasFormat = fmt;
         document.getElementById("canvas-size-badge").textContent = FORMATS[fmt].label;
         document.querySelectorAll(".fmt-btn").forEach((btn) => {
-          const active = btn.dataset.fmt === fmt;
+          const active = btn.getAttribute("data-fmt") === fmt;
           btn.className = active
             ? "fmt-btn py-2 px-1 rounded-xl bg-brand-sand text-brand-dark text-center border border-brand-sand"
             : "fmt-btn py-2 px-1 rounded-xl bg-brand-input text-brand-sand text-center border border-brand-sand/15";
@@ -3063,7 +3582,8 @@
       window.setTextPos = function (pos) {
         state.textPos = pos;
         document.querySelectorAll(".pos-btn").forEach((btn) => {
-          btn.className = btn.dataset.pos === pos
+          const active = btn.getAttribute("data-pos") === pos;
+          btn.className = active
             ? "pos-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark"
             : "pos-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80";
         });
@@ -3073,17 +3593,19 @@
       window.setTextAlign = function (align) {
         state.textAlign = align;
         document.querySelectorAll(".align-btn").forEach((btn) => {
-          btn.className = btn.dataset.align === align
+          const active = btn.getAttribute("data-align") === align;
+          btn.className = active
             ? "align-btn py-1.5 rounded-lg text-[10px] font-medium bg-brand-sand text-brand-dark"
             : "align-btn py-1.5 rounded-lg text-[10px] font-medium text-brand-sand/80";
         });
         renderCanvas();
       };
 
-      window.setTextColor = function (color) {
-        state.textColor = color;
+      window.setTextColor = function (hex) {
+        state.textColor = hex;
         document.querySelectorAll(".tcolor-btn").forEach((btn) => {
-          btn.className = btn.dataset.tcolor === color
+          const active = btn.getAttribute("data-tcolor") === hex;
+          btn.className = active
             ? "tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand text-xs text-brand-sand"
             : "tcolor-btn flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl bg-brand-input border border-brand-sand/15 text-xs text-brand-sand/80";
         });
@@ -3093,7 +3615,8 @@
       window.setLogoMode = function (mode) {
         state.logoMode = mode;
         document.querySelectorAll(".logo-btn").forEach((btn) => {
-          btn.className = btn.dataset.logo === mode
+          const active = btn.getAttribute("data-logo") === mode;
+          btn.className = active
             ? "logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium bg-brand-sand text-brand-dark truncate"
             : "logo-btn py-2 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium text-brand-sand/80 truncate";
         });
@@ -3101,180 +3624,226 @@
         renderCanvas();
       };
 
-      function drawBrandLogoOnCanvas(ctx, x, y, width, color, alpha) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = color;
-        const scale = width / 100;
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-
-        const leftPath = new Path2D("M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z");
-        const rightPath = new Path2D("M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z");
-        ctx.fill(leftPath);
-        ctx.fill(rightPath);
-
-        ctx.textAlign = "center";
-        ctx.font = "800 13px Montserrat, sans-serif";
-        ctx.fillText("ADVENTURE", 50, 105);
-        ctx.font = "600 9.5px Montserrat, sans-serif";
-        ctx.fillText("CLUB KZ", 50, 119);
-        ctx.restore();
-      }
-
-      function wrapCanvasText(ctx, text, maxWidth) {
-        if (!text) return [];
-        const lines = [];
-        for (const p of text.split("\n")) {
-          const words = p.split(" ");
-          let current = "";
-          for (const w of words) {
-            const test = current ? current + " " + w : w;
-            if (ctx.measureText(test).width > maxWidth && current) {
-              lines.push(current);
-              current = w;
-            } else {
-              current = test;
-            }
-          }
-          if (current) lines.push(current);
-        }
-        return lines;
-      }
-
       window.renderCanvas = function () {
         const canvas = document.getElementById("post-canvas");
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
-        const fmt = FORMATS[state.canvasFormat];
-        canvas.width = fmt.w;
-        canvas.height = fmt.h;
+        const { w, h } = FORMATS[state.canvasFormat];
+        canvas.width = w;
+        canvas.height = h;
 
         if (state.uploadedImage) {
           const img = state.uploadedImage;
           const imgRatio = img.width / img.height;
-          const canRatio = fmt.w / fmt.h;
-          let dw, dh, ox, oy;
-          if (imgRatio > canRatio) {
-            dh = fmt.h;
-            dw = img.width * (fmt.h / img.height);
-            ox = (fmt.w - dw) / 2;
-            oy = 0;
+          const canvasRatio = w / h;
+          let drawW, drawH, offsetX, offsetY;
+          if (imgRatio > canvasRatio) {
+            drawH = h;
+            drawW = h * imgRatio;
+            offsetX = (w - drawW) / 2;
+            offsetY = 0;
           } else {
-            dw = fmt.w;
-            dh = img.height * (fmt.w / img.width);
-            ox = 0;
-            oy = (fmt.h - dh) / 2;
+            drawW = w;
+            drawH = w / imgRatio;
+            offsetX = 0;
+            offsetY = (h - drawH) / 2;
           }
-          ctx.drawImage(img, ox, oy, dw, dh);
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
         } else {
           ctx.fillStyle = "#17201D";
-          ctx.fillRect(0, 0, fmt.w, fmt.h);
+          ctx.fillRect(0, 0, w, h);
 
-          ctx.fillStyle = "#242C28";
+          ctx.fillStyle = "#222E29";
           ctx.beginPath();
-          ctx.moveTo(0, fmt.h * 0.62);
-          ctx.lineTo(fmt.w * 0.3, fmt.h * 0.36);
-          ctx.lineTo(fmt.w * 0.6, fmt.h * 0.55);
-          ctx.lineTo(fmt.w * 0.85, fmt.h * 0.32);
-          ctx.lineTo(fmt.w, fmt.h * 0.5);
-          ctx.lineTo(fmt.w, fmt.h);
-          ctx.lineTo(0, fmt.h);
+          ctx.moveTo(0, h * 0.72);
+          ctx.lineTo(w * 0.34, h * 0.38);
+          ctx.lineTo(w * 0.62, h * 0.62);
+          ctx.lineTo(w * 0.86, h * 0.34);
+          ctx.lineTo(w, h * 0.50);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = "#45483A";
+          ctx.globalAlpha = 0.45;
           ctx.beginPath();
-          ctx.moveTo(0, fmt.h * 0.74);
-          ctx.lineTo(fmt.w * 0.45, fmt.h * 0.48);
-          ctx.lineTo(fmt.w * 0.78, fmt.h * 0.68);
-          ctx.lineTo(fmt.w, fmt.h * 0.56);
-          ctx.lineTo(fmt.w, fmt.h);
-          ctx.lineTo(0, fmt.h);
+          ctx.moveTo(0, h * 0.80);
+          ctx.lineTo(w * 0.48, h * 0.52);
+          ctx.lineTo(w, h * 0.78);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
           ctx.closePath();
           ctx.fill();
+          ctx.globalAlpha = 1;
         }
 
-        const scrim = (parseInt(document.getElementById("scrim-opacity")?.value, 10) || 0) / 100;
-        if (scrim > 0) {
-          const grad = ctx.createLinearGradient(0, 0, 0, fmt.h);
-          grad.addColorStop(0, `rgba(23, 32, 29, ${scrim * 0.45})`);
-          grad.addColorStop(0.5, `rgba(23, 32, 29, ${scrim * 0.65})`);
-          grad.addColorStop(1, `rgba(23, 32, 29, ${Math.min(0.95, scrim * 1.25)})`);
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, fmt.w, fmt.h);
-        }
-
-        const margin = Math.round(fmt.w * 0.075);
-
-        if (state.logoMode !== "none") {
-          const logoScale = (parseInt(document.getElementById("logo-scale")?.value, 10) || 100) / 100;
-          const logoW = Math.round(fmt.w * 0.14 * logoScale);
-          const logoH = Math.round(logoW * 1.25);
-          const corner = document.getElementById("logo-corner")?.value || "top-left";
-
-          let lx = margin;
-          let ly = margin;
-          if (corner === "top-right") lx = fmt.w - margin - logoW;
-          else if (corner === "bottom-left") ly = fmt.h - margin - logoH;
-          else if (corner === "bottom-right") {
-            lx = fmt.w - margin - logoW;
-            ly = fmt.h - margin - logoH;
+        const scrimAlpha = (Number(document.getElementById("scrim-opacity").value) || 0) / 100;
+        if (scrimAlpha > 0) {
+          let grad;
+          if (state.textPos === "top") {
+            grad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+            grad.addColorStop(0, `rgba(23, 32, 29, ${scrimAlpha * 0.95})`);
+            grad.addColorStop(1, "rgba(23, 32, 29, 0)");
+          } else if (state.textPos === "center") {
+            grad = ctx.createLinearGradient(0, h * 0.15, 0, h * 0.85);
+            grad.addColorStop(0, "rgba(23, 32, 29, 0)");
+            grad.addColorStop(0.5, `rgba(23, 32, 29, ${scrimAlpha * 0.9})`);
+            grad.addColorStop(1, "rgba(23, 32, 29, 0)");
+          } else {
+            grad = ctx.createLinearGradient(0, h * 0.35, 0, h);
+            grad.addColorStop(0, "rgba(23, 32, 29, 0)");
+            grad.addColorStop(1, `rgba(23, 32, 29, ${scrimAlpha * 0.96})`);
           }
-
-          const alpha =
-            state.logoMode === "watermark"
-              ? (parseInt(document.getElementById("wm-opacity")?.value, 10) || 35) / 100
-              : 0.96;
-          const logoColor = state.logoMode === "watermark" ? "#D8CDBE" : state.textColor;
-          drawBrandLogoOnCanvas(ctx, lx, ly, logoW, logoColor, alpha);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
         }
 
-        const headline = (document.getElementById("canvas-headline")?.value || "").trim().toUpperCase();
-        const subtitle = (document.getElementById("canvas-subtitle")?.value || "").trim();
-        const fontScale = (parseInt(document.getElementById("font-scale")?.value, 10) || 100) / 100;
+        const safePad = Math.round(w * 0.065);
+        const headline = (document.getElementById("canvas-headline").value || "").trim().toUpperCase();
+        const subtitle = (document.getElementById("canvas-subtitle").value || "").trim();
+        const fontScale = (Number(document.getElementById("font-scale").value) || 100) / 100;
 
-        const headSize = Math.round(fmt.w * 0.055 * fontScale);
-        const subSize = Math.round(fmt.w * 0.028 * fontScale);
-        const maxTextW = fmt.w - margin * 2;
+        const headSize = Math.round(w * 0.056 * fontScale);
+        const subSize = Math.round(w * 0.028 * fontScale);
+        const maxTextWidth = w - safePad * 2;
 
         ctx.fillStyle = state.textColor;
         ctx.textAlign = state.textAlign;
-        const textX = state.textAlign === "center" ? fmt.w / 2 : margin;
+        ctx.textBaseline = "top";
+        const anchorX = state.textAlign === "center" ? w / 2 : safePad;
 
         ctx.font = `800 ${headSize}px Montserrat, sans-serif`;
-        const headLines = wrapCanvasText(ctx, headline, maxTextW);
+        const headLines = headline ? wrapTextLines(ctx, headline, maxTextWidth) : [];
+        const headLineHeight = Math.round(headSize * 1.16);
 
         ctx.font = `400 ${subSize}px Inter, sans-serif`;
-        const subLines = wrapCanvasText(ctx, subtitle, maxTextW);
+        const subLines = subtitle ? wrapTextLines(ctx, subtitle, maxTextWidth) : [];
+        const subLineHeight = Math.round(subSize * 1.42);
 
-        const headLH = Math.round(headSize * 1.18);
-        const subLH = Math.round(subSize * 1.4);
-        const gap = headLines.length && subLines.length ? Math.round(subSize * 0.85) : 0;
-        const totalH = headLines.length * headLH + gap + subLines.length * subLH;
+        const gapBetween = headLines.length && subLines.length ? Math.round(subSize * 0.75) : 0;
+        const totalBlockHeight = headLines.length * headLineHeight + gapBetween + subLines.length * subLineHeight;
 
-        let startY;
-        if (state.textPos === "top") startY = margin + Math.round(fmt.h * 0.14) + headSize;
-        else if (state.textPos === "center") startY = (fmt.h - totalH) / 2 + headSize;
-        else startY = fmt.h - margin - totalH + headSize;
-
-        ctx.font = `800 ${headSize}px Montserrat, sans-serif`;
-        headLines.forEach((line, i) => ctx.fillText(line, textX, startY + i * headLH));
-
-        if (subLines.length > 0) {
-          ctx.save();
-          ctx.globalAlpha = 0.92;
-          ctx.font = `400 ${subSize}px Inter, sans-serif`;
-          const subY = startY + headLines.length * headLH + gap;
-          subLines.forEach((line, i) => ctx.fillText(line, textX, subY + i * subLH));
-          ctx.restore();
+        let cursorY;
+        if (state.textPos === "top") {
+          cursorY = safePad * 1.15;
+        } else if (state.textPos === "center") {
+          cursorY = (h - totalBlockHeight) / 2;
+        } else {
+          cursorY = h - safePad * 1.15 - totalBlockHeight;
         }
 
-        try {
-          state.lastPngDataUrl = canvas.toDataURL("image/png");
-        } catch (e) {}
+        ctx.font = `800 ${headSize}px Montserrat, sans-serif`;
+        headLines.forEach((line) => {
+          ctx.fillText(line, anchorX, cursorY);
+          cursorY += headLineHeight;
+        });
+
+        cursorY += gapBetween;
+
+        ctx.font = `400 ${subSize}px Inter, sans-serif`;
+        ctx.globalAlpha = 0.92;
+        subLines.forEach((line) => {
+          ctx.fillText(line, anchorX, cursorY);
+          cursorY += subLineHeight;
+        });
+        ctx.globalAlpha = 1;
+
+        if (state.logoMode !== "none") {
+          const logoScale = (Number(document.getElementById("logo-scale").value) || 100) / 100;
+          const corner = document.getElementById("logo-corner").value;
+          const iconW = Math.round(w * 0.125 * logoScale);
+          const iconH = Math.round(iconW * 0.92);
+          const wordSize = Math.round(iconW * 0.165);
+          const subWordSize = Math.round(iconW * 0.105);
+          const totalLogoW = Math.round(iconW * 1.35);
+          const totalLogoH = iconH + wordSize + subWordSize + Math.round(iconW * 0.14);
+
+          let lx = safePad;
+          let ly = safePad;
+          if (corner === "top-right") {
+            lx = w - safePad - totalLogoW;
+            ly = safePad;
+          } else if (corner === "bottom-left") {
+            lx = safePad;
+            ly = h - safePad - totalLogoH;
+          } else if (corner === "bottom-right") {
+            lx = w - safePad - totalLogoW;
+            ly = h - safePad - totalLogoH;
+          }
+
+          ctx.save();
+          if (state.logoMode === "watermark") {
+            ctx.globalAlpha = (Number(document.getElementById("wm-opacity").value) || 35) / 100;
+          } else {
+            ctx.globalAlpha = 1;
+          }
+
+          const logoFill = state.textColor === "#17201D" ? "#17201D" : "#D8CDBE";
+          ctx.fillStyle = logoFill;
+
+          const iconOffsetX = lx + (totalLogoW - iconW) / 2;
+          ctx.save();
+          ctx.translate(iconOffsetX, ly);
+          ctx.scale(iconW / 100, iconH / 92);
+
+          ctx.beginPath();
+          ctx.moveTo(50, 4);
+          ctx.lineTo(6, 86);
+          ctx.lineTo(27, 86);
+          ctx.lineTo(32, 76);
+          ctx.bezierCurveTo(38, 71, 45, 67, 45, 62);
+          ctx.bezierCurveTo(45, 57, 34, 55, 34, 48);
+          ctx.bezierCurveTo(34, 41, 46, 35, 55, 30);
+          ctx.lineTo(61, 20);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(65, 27);
+          ctx.lineTo(59, 36);
+          ctx.bezierCurveTo(51, 41, 44, 45, 44, 49);
+          ctx.bezierCurveTo(44, 53, 55, 55, 57, 61);
+          ctx.lineTo(71, 86);
+          ctx.lineTo(94, 86);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          const centerLogoX = lx + totalLogoW / 2;
+          ctx.font = `800 ${wordSize}px Montserrat, sans-serif`;
+          ctx.fillText("ADVENTURE", centerLogoX, ly + iconH + Math.round(iconW * 0.06));
+          ctx.font = `600 ${subWordSize}px Montserrat, sans-serif`;
+          ctx.fillText("CLUB KZ", centerLogoX, ly + iconH + wordSize + Math.round(iconW * 0.11));
+          ctx.restore();
+        }
       };
 
+      function wrapTextLines(ctx, text, maxWidth) {
+        const paragraphs = text.split("\n");
+        const lines = [];
+        paragraphs.forEach((para) => {
+          const words = para.split(" ");
+          let current = "";
+          words.forEach((word) => {
+            const test = current ? `${current} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = word;
+            } else {
+              current = test;
+            }
+          });
+          if (current) lines.push(current);
+        });
+        return lines;
+      }
+
+      // =========================================================================
+      // ПРЕДПРОСМОТР И СКАЧИВАНИЕ PNG (БЕЗ REDIRECT В TELEGRAM WEBVIEW НА iOS)
+      // =========================================================================
       window.openPreviewModal = function () {
         renderCanvas();
         const canvas = document.getElementById("post-canvas");
@@ -3291,39 +3860,26 @@
       };
 
       window.handleDownloadPngClick = async function () {
-        renderCanvas();
-        const canvas = document.getElementById("post-canvas");
-        if (!canvas) return;
-        const dataUrl = canvas.toDataURL("image/png");
-        state.lastPngDataUrl = dataUrl;
-
-        // Всегда открываем модальное окно с кнопкой «Закрыть ✕», чтобы iOS WebView не уводил со страницы
-        document.getElementById("modal-png-img").src = dataUrl;
-        document.getElementById("preview-modal").classList.remove("hidden");
-        document.getElementById("preview-modal").classList.add("flex");
-
+        openPreviewModal();
         await triggerPngDownload();
       };
 
       window.triggerPngDownload = async function () {
         const canvas = document.getElementById("post-canvas");
-        if (!canvas) return;
         const filename = `adventure-club-kz-${state.canvasFormat}-${Date.now()}.png`;
 
         try {
           const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
           if (!blob) return;
 
-          if (typeof File !== "undefined" && navigator.share) {
-            const file = new File([blob], filename, { type: "image/png" });
-            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                title: "ADVENTURE CLUB KZ"
-              });
-              showToast("Сохранено через системное меню");
-              return;
-            }
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "ADVENTURE CLUB KZ"
+            });
+            showToast("Сохранено через меню устройства");
+            return;
           }
 
           const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -3347,54 +3903,85 @@
         }
       };
 
-      window.copyPostCaption = function () {
-        const ta = document.getElementById("post-caption");
+      function copyTextSafe(text, toastMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(toastMsg))
+            .catch(() => fallbackCopyText(text, toastMsg));
+        } else {
+          fallbackCopyText(text, toastMsg);
+        }
+      }
+
+      function fallbackCopyText(text, toastMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
         ta.select();
-        ta.setSelectionRange(0, 99999);
-        try {
-          document.execCommand("copy");
-          showToast("Текст скопирован");
-        } catch (e) {}
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(toastMsg);
+      }
+
+      window.copyPostCaption = function () {
+        const text = document.getElementById("post-caption").value;
+        copyTextSafe(text, "Текст поста скопирован");
       };
 
       window.shareToTelegram = function () {
         const text = document.getElementById("post-caption").value;
-        const url = `https://t.me/share/url?url=${encodeURIComponent("https://wa.me/" + WHATSAPP_PHONE)}&text=${encodeURIComponent(text)}`;
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-          window.Telegram.WebApp.openTelegramLink(url);
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me/adventure_club_kz")}&text=${encodeURIComponent(text)}`;
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
+          window.Telegram.WebApp.openTelegramLink(shareUrl);
         } else {
-          window.open(url, "_blank", "noopener,noreferrer");
+          window.open(shareUrl, "_blank");
         }
       };
 
-      function renderAll() {
-        renderPublicTrips();
-        renderProfileView();
-        populateTripGuideSelect();
-        if (state.staffRole) {
-          renderPendingBookings();
-          renderAdminTrips();
-          populatePostTripSelect();
-          if (state.staffRole === "owner") {
-            renderOwnerSecurityBox();
-            renderGuidesList();
-            renderUsersDatabase();
-            renderOwnerDiagnostics();
-            renderAdminLogs();
-          }
-        }
+      // =========================================================================
+      // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+      // =========================================================================
+      function formatDateShort(isoDate) {
+        if (!isoDate) return "";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return isoDate;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const days = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+        const months = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
       }
 
-      window.addEventListener("load", () => {
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        const box = document.getElementById("toast-box");
+        box.textContent = msg;
+        toast.classList.remove("opacity-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add("opacity-0");
+        }, 2500);
+      }
+
+      // Запуск приложения
+      window.addEventListener("DOMContentLoaded", () => {
+        initBrandbookSplashGestures();
         bindPhotoFileInput();
-        applyTranslations();
-        const d = document.getElementById("trip-date");
-        if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
-        initDataLayer();
+        setLanguage(state.lang);
+        initDataLayer(false);
+        renderCanvas();
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(() => renderCanvas());
-        } else {
-          renderCanvas();
         }
       });
     })();
