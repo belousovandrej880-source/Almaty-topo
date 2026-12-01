@@ -253,11 +253,11 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Переключатель языка RU / EN / KK -->
+        <!-- Переключатель языка RU / EN / ҚАЗ -->
         <div id="lang-switcher" class="flex items-center bg-brand-card border border-brand-sand/15 rounded-full p-0.5 shrink-0" role="group" aria-label="Language">
           <button type="button" data-lang="ru" onclick="setLanguage('ru')" class="lang-btn px-2 py-0.5 rounded-full font-display font-bold text-[10px] tracking-[0.04em] bg-brand-sand text-brand-dark transition">RU</button>
           <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn px-2 py-0.5 rounded-full font-display font-bold text-[10px] tracking-[0.04em] text-brand-sand/80 transition">EN</button>
-          <button type="button" data-lang="kk" onclick="setLanguage('kk')" class="lang-btn px-2 py-0.5 rounded-full font-display font-bold text-[10px] tracking-[0.04em] text-brand-sand/80 transition">KK</button>
+          <button type="button" data-lang="kk" onclick="setLanguage('kk')" class="lang-btn px-2 py-0.5 rounded-full font-display font-bold text-[10px] tracking-[0.04em] text-brand-sand/80 transition">ҚАЗ</button>
         </div>
 
         <button
@@ -3980,69 +3980,69 @@
         const subY = startY + headLines.length * headLH + gap;
         subLines.forEach((line, i) => ctx.fillText(line, textX, subY + i * subLH));
         ctx.restore();
-      }
-
-      try {
-        state.lastPngDataUrl = canvas.toDataURL("image/png");
-      } catch (e) {}
-    };
-
-    window.openPreviewModal = function() {
+    window.handleDownloadPngClick = async function() {
       renderCanvas();
       const canvas = document.getElementById("post-canvas");
-      const dataUrl = canvas.toDataURL("image/png");
-      state.lastPngDataUrl = dataUrl;
-      document.getElementById("modal-png-img").src = dataUrl;
-      document.getElementById("preview-modal").classList.remove("hidden");
-      document.getElementById("preview-modal").classList.add("flex");
-    };
+      if (!canvas) return;
 
-    window.closePreviewModal = function() {
-      document.getElementById("preview-modal").classList.add("hidden");
-      document.getElementById("preview-modal").classList.remove("flex");
-    };
-
-    window.handleDownloadPngClick = function() {
-      renderCanvas();
-      const canvas = document.getElementById("post-canvas");
       const dataUrl = canvas.toDataURL("image/png");
       state.lastPngDataUrl = dataUrl;
 
-      triggerPngDownload();
+      // 1. Всегда показываем модальное окно с картинкой и кнопкой «Закрыть ✕»,
+      // чтобы WebView Telegram на iOS никогда не перекрывался голой ссылкой data:/blob:
       document.getElementById("modal-png-img").src = dataUrl;
       document.getElementById("preview-modal").classList.remove("hidden");
       document.getElementById("preview-modal").classList.add("flex");
+
+      // 2. Запускаем нативное меню сохранения iOS/Android или десктопную загрузку
+      await triggerPngDownload();
     };
 
-    window.triggerPngDownload = function() {
+    window.triggerPngDownload = async function() {
       const canvas = document.getElementById("post-canvas");
       if (!canvas) return;
       const filename = `adventure-club-kz-${state.canvasFormat}-${Date.now()}.png`;
 
       try {
-        if (canvas.toBlob) {
-          canvas.toBlob((blob) => {
-            if (!blob) return;
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-          }, "image/png");
-        } else {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) {
+          showToast(t("toastHoldToSave"));
+          return;
+        }
+
+        const file = new File([blob], filename, { type: "image/png" });
+
+        // Нативный Share Sheet iOS / Android (кнопка «Сохранить изображение» в Фото)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "ADVENTURE CLUB KZ"
+          });
+          showToast(t("toastPngReady"));
+          return;
+        }
+
+        // Обычное скачивание <a download> используем только вне iOS WebView
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+        if (!isIOS) {
+          const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = canvas.toDataURL("image/png");
+          a.href = url;
           a.download = filename;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(t("toastPngReady"));
+        } else {
+          showToast(t("toastHoldToSave"));
         }
-        showToast(t("toastPngReady"));
       } catch (e) {
-        showToast(t("toastHoldToSave"));
+        if (e && e.name !== "AbortError") {
+          showToast(t("toastHoldToSave"));
+        }
       }
     };
 
