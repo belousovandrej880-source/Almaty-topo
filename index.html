@@ -40,6 +40,7 @@
   </script>
 
   <style>
+    /* Базовые правила сброса и цветовой схемы Brandbook 2026 */
     *, *::before, *::after {
       box-sizing: border-box;
       min-width: 0;
@@ -59,10 +60,189 @@
       color-scheme: dark;
     }
 
+    /* Резервные утилиты стиля (работают даже если внешний Tailwind CDN недоступен) */
+    .bg-brand-dark { background-color: #17201D; }
+    .bg-brand-card { background-color: #1F2925; }
+    .bg-brand-input { background-color: #121916; }
+    .bg-brand-olive { background-color: #45483A; }
+    .bg-brand-sand { background-color: #D8CDBE; }
+    .text-brand-dark { color: #17201D; }
+    .text-brand-sand { color: #D8CDBE; }
+    .text-brand-earth { color: #77736D; }
+    .border-brand-sand { border-color: #D8CDBE; }
+    .font-display { font-family: 'Montserrat', sans-serif; }
+    .font-sans { font-family: 'Inter', sans-serif; }
+
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .top-4 { top: 1rem; }
+    .z-10 { z-index: 10; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+
+    .w-full { width: 100%; }
+    .max-w-full { max-width: 100%; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-lg { max-width: 32rem; }
+    .min-h-screen { min-height: 100vh; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .ml-auto { margin-left: auto; }
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-hidden { overflow-x: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .break-words { overflow-wrap: break-word; word-break: break-word; }
+    .text-center { text-align: center; }
+    .uppercase { text-transform: uppercase; }
+    .underline { text-decoration: underline; }
+    .underline-offset-4 { text-underline-offset: 4px; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; line-height: 1.4; }
+    .text-sm { font-size: 14px; line-height: 1.45; }
+    .text-base { font-size: 16px; line-height: 1.4; }
+    .text-xl { font-size: 20px; line-height: 1.3; }
+    .text-2xl { font-size: 24px; line-height: 1.25; }
+    .text-4xl { font-size: 36px; line-height: 1.05; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pt-6 { padding-top: 1.5rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pb-10 { padding-bottom: 2.5rem; }
+    .pb-12 { padding-bottom: 3rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-5 { margin-bottom: 1.25rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-7 { margin-bottom: 1.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-2\.5 { margin-top: 0.625rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-8 { margin-top: 2rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; border-color: rgba(216, 205, 190, 0.16); }
+    .border-t { border-top-width: 1px; border-top-style: solid; border-color: rgba(216, 205, 190, 0.14); }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; border-color: rgba(216, 205, 190, 0.14); }
+    .opacity-0 { opacity: 0; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition: all 0.18s ease; }
+
     input, select, textarea, button {
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      background-color: #121916;
+      color: #D8CDBE;
+      border: 1px solid rgba(216, 205, 190, 0.18);
+      border-radius: 12px;
+    }
+
+    input:disabled,
+    select:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    button {
+      cursor: pointer;
     }
 
     select {
@@ -168,13 +348,13 @@
     aria-label="ADVENTURE CLUB KZ Cover"
     class="fixed inset-0 z-50 bg-brand-dark text-brand-sand flex flex-col justify-between px-6 pt-10 pb-10 overflow-hidden"
   >
-    <!-- Панорама заснеженных гор Алматы на закате (из прикреплённого фото) -->
+    <!-- Панорама заснеженных гор Алматы на закате -->
     <div
       id="splash-photo-layer"
       class="absolute inset-0 bg-cover bg-[68%_center] sm:bg-center pointer-events-none scale-[1.03] transition-transform duration-1000"
     ></div>
 
-    <!-- Резервный векторный горный силуэт (отображается только если фото не загрузилось) -->
+    <!-- Резервный векторный горный силуэт -->
     <svg
       id="splash-mountain-art"
       class="hidden absolute inset-0 w-full h-full pointer-events-none"
@@ -206,7 +386,6 @@
       style="background: linear-gradient(180deg, rgba(23,32,29,0.72) 0%, rgba(23,32,29,0.34) 36%, rgba(23,32,29,0.74) 68%, rgba(23,32,29,0.95) 100%);"
     ></div>
 
-    <!-- Верхний балансировочный отступ (без верхних надписей и линий) -->
     <div class="relative z-10 h-2 shrink-0"></div>
 
     <!-- Центральная композиция 1-й страницы Брендбука -->
@@ -237,7 +416,7 @@
       </p>
     </div>
 
-    <!-- Нижний интерактивный блок: подсказка свайпа вверх + шкала загрузки строго под текстом -->
+    <!-- Нижний интерактивный блок: подсказка свайпа вверх + шкала загрузки -->
     <div class="relative z-10 w-full max-w-lg mx-auto pt-3">
       <button
         id="splash-ready-box"
@@ -270,7 +449,7 @@
     </div>
   </div>
 
-  <!-- Offscreen файловый инпут для выбора фото из медиатеки/файлов в iOS и Android WebView -->
+  <!-- Offscreen файловый инпут для выбора фото из медиатеки/файлов -->
   <input
     id="photo-upload"
     type="file"
@@ -278,7 +457,7 @@
     class="offscreen-file-input"
   />
 
-  <!-- Тост-уведомления (без alert/confirm) -->
+  <!-- Тост-уведомления -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 w-[92%] max-w-md">
     <div id="toast-box" class="bg-brand-olive text-brand-sand border border-brand-sand/30 px-4 py-3 rounded-xl shadow-xl text-xs font-medium text-center">
       Уведомление
@@ -304,7 +483,7 @@
       </div>
 
       <p data-i18n="pin_modal_hint" class="text-xs text-brand-earth leading-relaxed mb-4">
-        Введите PIN владельца (по умолчанию 2026) или личный PIN гида.
+        Введите PIN владельца или личный PIN гида.
       </p>
 
       <input
@@ -450,7 +629,6 @@
 
       <!-- 1. РАСПИСАНИЕ ВЫЕЗДОВ -->
       <div id="pub-tab-schedule" class="tab-panel active">
-        <!-- Плашка возврата в активный кабинет (видна только когда гид/владелец в режиме расписания) -->
         <div id="public-active-cabinet-bar" class="hidden items-center justify-between gap-2 bg-brand-olive/40 border border-brand-sand/20 rounded-xl px-3.5 py-2.5 mb-4">
           <span id="public-active-cabinet-label" class="font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-sand truncate">
             АКТИВНЫЙ КАБИНЕТ
@@ -522,6 +700,19 @@
           </div>
 
           <form onsubmit="saveUserProfileExtras(event)" class="space-y-3 pt-3 border-t border-brand-sand/10">
+            <div class="flex items-center justify-between gap-2">
+              <span id="profile-saved-status" data-i18n="prof_saved_badge" class="text-[11px] font-medium text-emerald-300 hidden">Профиль сохранён</span>
+              <button
+                id="profile-edit-btn"
+                type="button"
+                data-i18n="prof_edit_btn"
+                onclick="unlockUserProfileEditing()"
+                class="hidden ml-auto px-3 py-1.5 rounded-lg bg-brand-olive/70 border border-brand-sand/20 font-display font-bold text-[10px] tracking-[0.08em] uppercase text-brand-sand"
+              >
+                Изменить
+              </button>
+            </div>
+
             <div>
               <label data-i18n="prof_phone_lbl" class="block text-xs text-brand-sand/80 mb-1">Телефон для WhatsApp</label>
               <input
@@ -544,7 +735,7 @@
               </select>
             </div>
 
-            <button type="submit" data-i18n="prof_save_btn" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+            <button id="profile-save-btn" type="submit" data-i18n="prof_save_btn" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
               СОХРАНИТЬ ПРОФИЛЬ
             </button>
           </form>
@@ -830,7 +1021,6 @@
 
       <!-- ПОДВКЛАДКА 2: ПОСТ IG / TG -->
       <div id="admin-tab-post" class="tab-panel space-y-4">
-
         <div class="bg-brand-card border border-brand-sand/15 rounded-2xl p-4 overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <span data-i18n="post_format_lbl" class="font-display font-bold text-[10px] tracking-[0.14em] uppercase text-brand-earth truncate">
@@ -861,7 +1051,6 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- Нативный label напрямую открывает галерею без программного .click() -->
             <label
               id="upload-photo-btn"
               for="photo-upload"
@@ -1360,18 +1549,49 @@
 
   </div>
 
-  <!-- Основной синхронный скрипт: прямой REST API к Firebase Realtime Database (без gstatic.com) -->
+  <!-- Основной скрипт: прямой REST API к Firebase Realtime Database + safeStorage + AbortController -->
   <script>
     (function () {
       "use strict";
 
       // =========================================================================
-      // КОНФИГУРАЦИЯ REALTIME DATABASE (ПРЯМОЙ REST API БЕЗ GSTATIC.COM)
+      // БЕЗОПАСНОЕ ХРАНИЛИЩЕ С РЕЗЕРВНЫМ ХРАНЕНИЕМ В ПАМЯТИ
+      // =========================================================================
+      const memoryStorage = {};
+      const safeStorage = {
+        getItem(key) {
+          try {
+            if (typeof localStorage !== "undefined") {
+              return localStorage.getItem(key);
+            }
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        },
+        setItem(key, value) {
+          const str = String(value);
+          memoryStorage[key] = str;
+          try {
+            if (typeof localStorage !== "undefined") {
+              localStorage.setItem(key, str);
+            }
+          } catch (e) {}
+        },
+        removeItem(key) {
+          delete memoryStorage[key];
+          try {
+            if (typeof localStorage !== "undefined") {
+              localStorage.removeItem(key);
+            }
+          } catch (e) {}
+        }
+      };
+
+      // =========================================================================
+      // КОНФИГУРАЦИЯ REALTIME DATABASE (ПРЯМОЙ REST API)
       // =========================================================================
       const RTDB_BASE_URL = "https://adventure-club-kz-56596-default-rtdb.firebaseio.com";
       const RTDB_ROOT = "adventure-club-kz";
       const WHATSAPP_PHONE = "77054127588";
-      // Фотография заснеженного горного хребта на закате (Almaty / Тянь-Шань) для стартовой обложки
       const SPLASH_BG_PHOTO = "https://images.unsplash.com/photo-1544198365-f5d60b6d8190?auto=format&fit=crop&w=1600&q=85";
 
       const DEFAULT_GUIDES = [
@@ -1453,6 +1673,8 @@
           prof_phone_lbl: "Телефон для WhatsApp",
           prof_level_lbl: "Уровень подготовки",
           prof_save_btn: "СОХРАНИТЬ ПРОФИЛЬ",
+          prof_saved_badge: "Профиль сохранён",
+          prof_edit_btn: "Изменить",
           my_bookings_title: "МОИ ЗАЯВКИ",
           footer_tagline: "Больше, чем путешествия. Казахстан.",
           back_to_schedule: "В расписание",
@@ -1486,7 +1708,7 @@
           fullscreen_btn: "На весь экран",
           preview_btn: "ПРЕДПРОСМОТР",
           pin_modal_title: "ВХОД В КАБИНЕТ",
-          pin_modal_hint: "Введите PIN владельца (по умолчанию 2026) или личный PIN гида.",
+          pin_modal_hint: "Введите PIN владельца или личный PIN гида.",
           pin_modal_submit: "ВОЙТИ",
           preview_modal_title: "ПРЕДПРОСМОТР И СОХРАНЕНИЕ (PNG)",
           close_btn: "Закрыть ✕",
@@ -1519,6 +1741,8 @@
           prof_phone_lbl: "WhatsApp Phone",
           prof_level_lbl: "Experience Level",
           prof_save_btn: "SAVE PROFILE",
+          prof_saved_badge: "Profile saved",
+          prof_edit_btn: "Edit",
           my_bookings_title: "MY BOOKINGS",
           footer_tagline: "More than travel. Kazakhstan.",
           back_to_schedule: "To Schedule",
@@ -1552,7 +1776,7 @@
           fullscreen_btn: "Fullscreen",
           preview_btn: "PREVIEW",
           pin_modal_title: "CABINET LOGIN",
-          pin_modal_hint: "Enter Owner PIN (default 2026) or personal Guide PIN.",
+          pin_modal_hint: "Enter Owner PIN or personal Guide PIN.",
           pin_modal_submit: "SIGN IN",
           preview_modal_title: "PREVIEW & SAVE (PNG)",
           close_btn: "Close ✕",
@@ -1585,6 +1809,8 @@
           prof_phone_lbl: "WhatsApp телефоны",
           prof_level_lbl: "Дайындық деңгейі",
           prof_save_btn: "ПРОФИЛЬДІ САҚТАУ",
+          prof_saved_badge: "Профиль сақталды",
+          prof_edit_btn: "Өзгерту",
           my_bookings_title: "МЕНІҢ ӨТІНІМДЕРІМ",
           footer_tagline: "Саяхаттан да артық. Қазақстан.",
           back_to_schedule: "Кестеге оралу",
@@ -1618,7 +1844,7 @@
           fullscreen_btn: "Толық экран",
           preview_btn: "АЛДЫН АЛА ҚАРАУ",
           pin_modal_title: "КАБИНЕТКЕ КІРУ",
-          pin_modal_hint: "Иесінің PIN-кодын (әдепкі 2026) немесе гидтің жеке PIN-кодын енгізіңіз.",
+          pin_modal_hint: "Иесінің PIN-кодын немесе гидтің жеке PIN-кодын енгізіңіз.",
           pin_modal_submit: "КІРУ",
           preview_modal_title: "АЛДЫН АЛА ҚАРАУ ЖӘНЕ САҚТАУ (PNG)",
           close_btn: "Жабу ✕",
@@ -1640,7 +1866,7 @@
       };
 
       const state = {
-        lang: localStorage.getItem("ackz_lang") || "ru",
+        lang: safeStorage.getItem("ackz_lang") || "ru",
         trips: [],
         bookings: [],
         guides: [],
@@ -1652,6 +1878,7 @@
         ownerPin: "2026",
         ownerTgId: "",
         currentUser: null,
+        profileLocked: false,
         staffRole: null,
         currentGuide: null,
         filter: "all",
@@ -1758,7 +1985,6 @@
           }
         }, 240);
 
-        // Гарантированный переход в режим готовности даже при очень медленной сети
         setTimeout(() => {
           markSplashReady();
         }, 2800);
@@ -1813,9 +2039,7 @@
         if (state.logs.length > 60) {
           state.logs = state.logs.slice(0, 60);
         }
-        try {
-          localStorage.setItem("ackz_admin_logs_2026", JSON.stringify(state.logs));
-        } catch (e) {}
+        safeStorage.setItem("ackz_admin_logs_2026", JSON.stringify(state.logs));
         if (state.staffRole === "owner") {
           renderAdminLogs();
         }
@@ -1823,9 +2047,7 @@
 
       window.clearAdminLogs = function () {
         state.logs = [];
-        try {
-          localStorage.removeItem("ackz_admin_logs_2026");
-        } catch (e) {}
+        safeStorage.removeItem("ackz_admin_logs_2026");
         renderAdminLogs();
         showToast("Журнал логов очищен");
       };
@@ -1879,7 +2101,7 @@
             </div>
             <div class="flex justify-between gap-2">
               <span class="text-emerald-300">✓ RTDB REST Engine</span>
-              <span class="text-brand-sand">Direct JSON (без gstatic)</span>
+              <span class="text-brand-sand">Direct JSON (с таймаутом)</span>
             </div>
             <div class="flex justify-between gap-2">
               <span class="${diagState.readOk ? "text-emerald-300" : "text-amber-300"}">${diagState.readOk ? "✓" : "•"} RTDB Read</span>
@@ -1954,19 +2176,33 @@
       };
 
       // =========================================================================
-      // ПРЯМЫЕ REST-ЗАПРОСЫ К FIREBASE REALTIME DATABASE
+      // ПРЯМЫЕ REST-ЗАПРОСЫ К FIREBASE REALTIME DATABASE С ТАЙМАУТОМ
       // =========================================================================
       function rtdbUrl(subPath) {
         const clean = subPath ? "/" + subPath.replace(/^\/+/, "") : "";
         return `${RTDB_BASE_URL}/${RTDB_ROOT}${clean}.json`;
       }
 
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const ms = typeof timeoutMs === "number" ? timeoutMs : 7000;
+        if (typeof AbortController === "undefined") {
+          return await fetch(url, options);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          return await fetch(url, { ...(options || {}), signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       async function rtdbGet(subPath) {
-        const res = await fetch(rtdbUrl(subPath), {
+        const res = await fetchWithTimeout(rtdbUrl(subPath), {
           method: "GET",
           cache: "no-store",
           headers: { Accept: "application/json" }
-        });
+        }, 7000);
         if (!res.ok) throw new Error(`HTTP ${res.status} GET ${subPath || "/"}`);
         return await res.json();
       }
@@ -1979,11 +2215,11 @@
         if (state.lastEtag) {
           headers["If-None-Match"] = state.lastEtag;
         }
-        const res = await fetch(rtdbUrl(subPath), {
+        const res = await fetchWithTimeout(rtdbUrl(subPath), {
           method: "GET",
           cache: "no-store",
           headers
-        });
+        }, 6500);
         if (res.status === 304) {
           return { notModified: true, data: null };
         }
@@ -1995,29 +2231,29 @@
       }
 
       async function rtdbPut(subPath, data) {
-        const res = await fetch(rtdbUrl(subPath), {
+        const res = await fetchWithTimeout(rtdbUrl(subPath), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
-        });
+        }, 7000);
         if (!res.ok) throw new Error(`HTTP ${res.status} PUT ${subPath}`);
         return await res.json();
       }
 
       async function rtdbPatch(subPath, data) {
-        const res = await fetch(rtdbUrl(subPath), {
+        const res = await fetchWithTimeout(rtdbUrl(subPath), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
-        });
+        }, 7000);
         if (!res.ok) throw new Error(`HTTP ${res.status} PATCH ${subPath}`);
         return await res.json();
       }
 
       async function rtdbDelete(subPath) {
-        const res = await fetch(rtdbUrl(subPath), {
+        const res = await fetchWithTimeout(rtdbUrl(subPath), {
           method: "DELETE"
-        });
+        }, 7000);
         if (!res.ok) throw new Error(`HTTP ${res.status} DELETE ${subPath}`);
         return true;
       }
@@ -2027,6 +2263,76 @@
         return Object.keys(obj)
           .filter((key) => obj[key] && typeof obj[key] === "object")
           .map((key) => ({ id: key, ...obj[key] }));
+      }
+
+      function normalizeUsernameKey(username) {
+        return String(username || "").trim().replace(/^@+/, "").toLowerCase();
+      }
+
+      function mergeUserRecords(baseUser, incomingUser) {
+        const a = baseUser || {};
+        const b = incomingUser || {};
+        const normA = normalizeUsernameKey(a.username);
+        const normB = normalizeUsernameKey(b.username);
+        const chosenUsername = b.username ? b.username : (a.username || "");
+        const canonicalId = a.tgId
+          ? `tg_${String(a.tgId)}`
+          : (b.tgId ? `tg_${String(b.tgId)}` : (a.id || b.id || `usr_${normB || normA || Date.now()}`));
+
+        return {
+          ...a,
+          ...b,
+          id: canonicalId,
+          tgId: String(a.tgId || b.tgId || ""),
+          username: chosenUsername ? (chosenUsername.startsWith("@") ? chosenUsername : `@${chosenUsername}`) : "",
+          phone: b.phone !== undefined && b.phone !== "" ? b.phone : (a.phone || ""),
+          level: b.level || a.level || "Новичок",
+          firstSeen: Math.min(Number(a.firstSeen) || Date.now(), Number(b.firstSeen) || Date.now()),
+          lastSeen: Math.max(Number(a.lastSeen) || 0, Number(b.lastSeen) || 0)
+        };
+      }
+
+      function deduplicateUsersList(list) {
+        const arr = Array.isArray(list) ? list : [];
+        const byTgId = new Map();
+        const byUsername = new Map();
+        const ordered = [];
+
+        arr.forEach((raw) => {
+          if (!raw || typeof raw !== "object") return;
+          const tgKey = String(raw.tgId || "").trim();
+          const uKey = normalizeUsernameKey(raw.username);
+
+          let existing = null;
+          if (tgKey && byTgId.has(tgKey)) {
+            existing = byTgId.get(tgKey);
+          } else if (uKey && byUsername.has(uKey)) {
+            existing = byUsername.get(uKey);
+          }
+
+          if (existing) {
+            const merged = mergeUserRecords(existing, raw);
+            const idx = ordered.indexOf(existing);
+            if (idx >= 0) ordered[idx] = merged;
+            if (merged.tgId) byTgId.set(String(merged.tgId), merged);
+            const mergedUKey = normalizeUsernameKey(merged.username);
+            if (mergedUKey) byUsername.set(mergedUKey, merged);
+          } else {
+            const normalized = {
+              ...raw,
+              tgId: tgKey,
+              username: raw.username
+                ? (String(raw.username).trim().startsWith("@") ? String(raw.username).trim() : `@${String(raw.username).trim()}`)
+                : ""
+            };
+            ordered.push(normalized);
+            if (tgKey) byTgId.set(tgKey, normalized);
+            if (uKey) byUsername.set(uKey, normalized);
+          }
+        });
+
+        ordered.sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
+        return ordered;
       }
 
       async function initDataLayer(isRecheck) {
@@ -2095,8 +2401,7 @@
 
           if (remote && remote.users) {
             const uList = mapToArray(remote.users);
-            uList.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-            state.users = uList;
+            state.users = deduplicateUsersList(uList);
           }
 
           if (!state.seeded) {
@@ -2114,7 +2419,7 @@
           diagState.errorCode = "";
           diagState.errorMessage = "";
           diagState.stage = "Шаг 2/2: REST синхронизация активна (автообновление 4с)";
-          diagState.hint = "Прямой обмен с Realtime Database работает без внешних CDN-скриптов.";
+          diagState.hint = "Прямой обмен с Realtime Database работает с таймаутом и безопасным хранилищем.";
           updateSyncBadge("cloud", t("sync_cloud"));
           persistLocalFallback();
           addAdminLog("OK", `REST RTDB синхронизирован (выездов: ${state.trips.length}, заявок: ${state.bookings.length})`);
@@ -2122,8 +2427,12 @@
           state.cloudEnabled = false;
           diagState.readOk = false;
           diagState.writeOk = false;
-          diagState.errorCode = err && err.message && err.message.includes("401") ? "permission-denied" : "rest-fetch-failed";
-          diagState.errorMessage = err && err.message ? err.message : "Ошибка соединения с Realtime Database";
+          diagState.errorCode = err && err.name === "AbortError"
+            ? "request-timeout"
+            : (err && err.message && err.message.includes("401") ? "permission-denied" : "rest-fetch-failed");
+          diagState.errorMessage = err && err.name === "AbortError"
+            ? "Превышено время ожидания ответа от Realtime Database"
+            : (err && err.message ? err.message : "Ошибка соединения с Realtime Database");
           diagState.stage = "Ошибка запроса к Realtime Database";
           diagState.hint = "Проверьте Rules (Publish) в Firebase Realtime Database или мобильный интернет.";
           updateSyncBadge("local", t("sync_local"));
@@ -2217,8 +2526,7 @@
           state.bookings = bookingsArr;
 
           const usersArr = mapToArray(remote.users);
-          usersArr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-          state.users = usersArr;
+          state.users = deduplicateUsersList(usersArr);
 
           if (remote.settings && remote.settings.security) {
             if (remote.settings.security.ownerPin) state.ownerPin = String(remote.settings.security.ownerPin);
@@ -2273,13 +2581,18 @@
 
       function loadFromLocalFallback() {
         try {
-          const sTrips = localStorage.getItem("ackz_trips_2026");
-          const sBookings = localStorage.getItem("ackz_bookings_2026");
-          const sGuides = localStorage.getItem("ackz_guides_2026");
-          const sUsers = localStorage.getItem("ackz_users_2026");
-          const sSec = localStorage.getItem("ackz_security_2026");
-          const sMeta = localStorage.getItem("ackz_meta_2026");
-          const sLogs = localStorage.getItem("ackz_admin_logs_2026");
+          const sTrips = safeStorage.getItem("ackz_trips_2026");
+          const sBookings = safeStorage.getItem("ackz_bookings_2026");
+          const sGuides = safeStorage.getItem("ackz_guides_2026");
+          const sUsers = safeStorage.getItem("ackz_users_2026");
+          const sSec = safeStorage.getItem("ackz_security_2026");
+          const sMeta = safeStorage.getItem("ackz_meta_2026");
+          const sLogs = safeStorage.getItem("ackz_admin_logs_2026");
+          const sLocked = safeStorage.getItem("ackz_profile_locked_2026");
+
+          if (sLocked === "1") {
+            state.profileLocked = true;
+          }
 
           if (sLogs) {
             state.logs = JSON.parse(sLogs);
@@ -2311,7 +2624,7 @@
             state.guides = [];
           }
 
-          if (sUsers) state.users = JSON.parse(sUsers);
+          if (sUsers) state.users = deduplicateUsersList(JSON.parse(sUsers));
 
           if (sSec) {
             const sec = JSON.parse(sSec);
@@ -2323,15 +2636,15 @@
 
       function persistLocalFallback() {
         try {
-          localStorage.setItem("ackz_trips_2026", JSON.stringify(state.trips));
-          localStorage.setItem("ackz_bookings_2026", JSON.stringify(state.bookings));
-          localStorage.setItem("ackz_guides_2026", JSON.stringify(state.guides));
-          localStorage.setItem("ackz_users_2026", JSON.stringify(state.users));
-          localStorage.setItem("ackz_security_2026", JSON.stringify({
+          safeStorage.setItem("ackz_trips_2026", JSON.stringify(state.trips));
+          safeStorage.setItem("ackz_bookings_2026", JSON.stringify(state.bookings));
+          safeStorage.setItem("ackz_guides_2026", JSON.stringify(state.guides));
+          safeStorage.setItem("ackz_users_2026", JSON.stringify(deduplicateUsersList(state.users)));
+          safeStorage.setItem("ackz_security_2026", JSON.stringify({
             ownerPin: state.ownerPin,
             ownerTgId: state.ownerTgId
           }));
-          localStorage.setItem("ackz_meta_2026", JSON.stringify({
+          safeStorage.setItem("ackz_meta_2026", JSON.stringify({
             seeded: state.seeded,
             deletedTripIds: state.deletedTripIds,
             deletedGuideIds: state.deletedGuideIds
@@ -2401,7 +2714,10 @@
 
         if (tgRawUser && tgRawUser.id) {
           const tgIdStr = String(tgRawUser.id);
-          const existing = state.users.find((u) => String(u.tgId) === tgIdStr);
+          const normTgUsername = normalizeUsernameKey(tgRawUser.username);
+          const existing = state.users.find((u) =>
+            String(u.tgId) === tgIdStr || (normTgUsername && normalizeUsernameKey(u.username) === normTgUsername)
+          );
           const fullName = [tgRawUser.first_name, tgRawUser.last_name].filter(Boolean).join(" ").trim() || "Участник Telegram";
 
           userObj = {
@@ -2410,7 +2726,7 @@
             firstName: tgRawUser.first_name || "",
             lastName: tgRawUser.last_name || "",
             fullName: fullName,
-            username: tgRawUser.username ? `@${tgRawUser.username.replace(/^@/, "")}` : "",
+            username: tgRawUser.username ? `@${tgRawUser.username.replace(/^@/, "")}` : (existing ? (existing.username || "") : ""),
             languageCode: tgRawUser.language_code || "ru",
             photoUrl: tgRawUser.photo_url || "",
             phone: existing ? (existing.phone || "") : "",
@@ -2419,14 +2735,18 @@
             lastSeen: Date.now()
           };
         } else {
-          const savedDemo = localStorage.getItem("ackz_demo_user_2026");
+          const savedDemo = safeStorage.getItem("ackz_demo_user_2026");
           if (savedDemo) {
             try {
               userObj = JSON.parse(savedDemo);
-              const existing = state.users.find((u) => String(u.tgId) === String(userObj.tgId));
+              const normDemoU = normalizeUsernameKey(userObj.username);
+              const existing = state.users.find((u) =>
+                String(u.tgId) === String(userObj.tgId) || (normDemoU && normalizeUsernameKey(u.username) === normDemoU)
+              );
               if (existing) {
                 userObj.phone = existing.phone || userObj.phone || "";
                 userObj.level = existing.level || userObj.level || "Новичок";
+                userObj.username = existing.username || userObj.username || "";
               }
             } catch (e) {}
           }
@@ -2434,6 +2754,9 @@
 
         if (userObj) {
           state.currentUser = userObj;
+          if (!state.profileLocked && (userObj.phone || safeStorage.getItem("ackz_profile_saved_2026") === "1")) {
+            state.profileLocked = true;
+          }
           await upsertUserRecord(userObj);
         } else {
           document.getElementById("browser-demo-login-box").classList.remove("hidden");
@@ -2455,7 +2778,7 @@
           firstSeen: Date.now(),
           lastSeen: Date.now()
         };
-        localStorage.setItem("ackz_demo_user_2026", JSON.stringify(demoUser));
+        safeStorage.setItem("ackz_demo_user_2026", JSON.stringify(demoUser));
         state.currentUser = demoUser;
         document.getElementById("browser-demo-login-box").classList.add("hidden");
         await upsertUserRecord(demoUser);
@@ -2464,21 +2787,58 @@
       };
 
       async function upsertUserRecord(userObj) {
-        const idx = state.users.findIndex((u) => String(u.tgId) === String(userObj.tgId));
-        if (idx >= 0) {
-          state.users[idx] = { ...state.users[idx], ...userObj };
-        } else {
-          state.users.unshift(userObj);
-        }
+        if (!userObj) return;
+        const tgKey = String(userObj.tgId || "").trim();
+        const uKey = normalizeUsernameKey(userObj.username);
+
+        const matches = state.users.filter((u) =>
+          (tgKey && String(u.tgId) === tgKey) || (uKey && normalizeUsernameKey(u.username) === uKey)
+        );
+
+        let merged = { ...userObj };
+        matches.forEach((m) => {
+          merged = mergeUserRecords(m, merged);
+        });
+
+        state.users = deduplicateUsersList([
+          merged,
+          ...state.users.filter((u) => !matches.includes(u))
+        ]);
+        state.currentUser = merged;
         persistLocalFallback();
 
-        if (state.cloudEnabled) {
+        if (state.cloudEnabled && merged.id) {
           try {
-            const { id, ...payload } = userObj;
-            await rtdbPut(`users/${userObj.id}`, payload);
+            const { id, ...payload } = merged;
+            await rtdbPut(`users/${merged.id}`, payload);
           } catch (e) {}
         }
       }
+
+      function applyProfileLockState() {
+        const phoneInput = document.getElementById("profile-phone-input");
+        const levelSelect = document.getElementById("profile-level-select");
+        const saveBtn = document.getElementById("profile-save-btn");
+        const editBtn = document.getElementById("profile-edit-btn");
+        const savedBadge = document.getElementById("profile-saved-status");
+
+        const locked = Boolean(state.profileLocked);
+        if (phoneInput) phoneInput.disabled = locked;
+        if (levelSelect) levelSelect.disabled = locked;
+        if (saveBtn) saveBtn.classList.toggle("hidden", locked);
+        if (editBtn) editBtn.classList.toggle("hidden", !locked);
+        if (savedBadge) savedBadge.classList.toggle("hidden", !locked);
+      }
+
+      window.unlockUserProfileEditing = function () {
+        state.profileLocked = false;
+        safeStorage.setItem("ackz_profile_locked_2026", "0");
+        applyProfileLockState();
+        const phoneInput = document.getElementById("profile-phone-input");
+        if (phoneInput) {
+          setTimeout(() => phoneInput.focus(), 40);
+        }
+      };
 
       window.saveUserProfileExtras = async function (e) {
         e.preventDefault();
@@ -2491,8 +2851,12 @@
         state.currentUser.phone = phone;
         state.currentUser.level = level;
         state.currentUser.lastSeen = Date.now();
-        localStorage.setItem("ackz_demo_user_2026", JSON.stringify(state.currentUser));
+        safeStorage.setItem("ackz_demo_user_2026", JSON.stringify(state.currentUser));
+        safeStorage.setItem("ackz_profile_saved_2026", "1");
+        state.profileLocked = true;
+        safeStorage.setItem("ackz_profile_locked_2026", "1");
         await upsertUserRecord(state.currentUser);
+        applyProfileLockState();
         renderUsersDatabase();
         showToast("Профиль сохранён");
       };
@@ -2522,7 +2886,7 @@
       window.setLanguage = function (lang) {
         if (!I18N[lang]) return;
         state.lang = lang;
-        localStorage.setItem("ackz_lang", lang);
+        safeStorage.setItem("ackz_lang", lang);
 
         document.querySelectorAll(".lang-switch-btn").forEach((btn) => {
           const active = btn.getAttribute("data-lang") === lang;
@@ -2580,8 +2944,8 @@
         state.staffRole = null;
         state.currentGuide = null;
 
+        safeStorage.removeItem("ackz_staff_session_2026");
         try {
-          localStorage.removeItem("ackz_staff_session_2026");
           sessionStorage.removeItem("ackz_staff_session_2026");
         } catch (e) {}
 
@@ -2649,7 +3013,7 @@
           closed.classList.add("hidden");
           open.classList.remove("hidden");
           btn.classList.add("border-emerald-400/50");
-          btn.title = "Выйти из кабинета / сменить PIN";
+          btn.title = "Выйти из кабинета / войти под другим PIN";
           if (pubCabBar) {
             pubCabBar.classList.remove("hidden");
             pubCabBar.classList.add("flex");
@@ -3281,6 +3645,8 @@
           }
         }
 
+        applyProfileLockState();
+
         const listEl = document.getElementById("user-bookings-list");
         const myBookings = u
           ? state.bookings.filter((b) => String(b.userTgId) === String(u.tgId))
@@ -3496,9 +3862,10 @@
         const totalBadge = document.getElementById("users-total-badge");
         const query = (document.getElementById("users-search-input").value || "").trim().toLowerCase();
 
-        totalBadge.textContent = `${state.users.length} чел.`;
+        const dedupedUsers = deduplicateUsersList(state.users);
+        totalBadge.textContent = `${dedupedUsers.length} чел.`;
 
-        const filtered = state.users.filter((u) => {
+        const filtered = dedupedUsers.filter((u) => {
           if (!query) return true;
           const hay = `${u.fullName || ""} ${u.username || ""} ${u.tgId || ""} ${u.phone || ""}`.toLowerCase();
           return hay.includes(query);
@@ -3620,7 +3987,6 @@
       window.preparePhotoPicker = function (acceptAttr) {
         const input = document.getElementById("photo-upload");
         if (!input) return;
-        // Нативный <label for="photo-upload"> сам безопасно открывает галерею без input.click() и без сброса value до выбора
         if (acceptAttr) {
           input.setAttribute("accept", acceptAttr);
         }
@@ -4001,7 +4367,7 @@
       }
 
       // =========================================================================
-      // ПРЕДПРОСМОТР И СКАЧИВАНИЕ PNG (БЕЗ REDIRECT В TELEGRAM WEBVIEW НА iOS)
+      // ПРЕДПРОСМОТР И СКАЧИВАНИЕ PNG
       // =========================================================================
       window.openPreviewModal = function () {
         renderCanvas();
