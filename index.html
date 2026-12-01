@@ -434,6 +434,16 @@
 
       <!-- 1. РАСПИСАНИЕ ВЫЕЗДОВ -->
       <div id="pub-tab-schedule" class="tab-panel active">
+        <!-- Плашка возврата в активный кабинет (видна только когда гид/владелец в режиме расписания) -->
+        <div id="public-active-cabinet-bar" class="hidden items-center justify-between gap-2 bg-brand-olive/40 border border-brand-sand/20 rounded-xl px-3.5 py-2.5 mb-4">
+          <span id="public-active-cabinet-label" class="font-display font-bold text-[10px] tracking-[0.1em] uppercase text-brand-sand truncate">
+            АКТИВНЫЙ КАБИНЕТ
+          </span>
+          <button type="button" onclick="enterAdminMode()" class="shrink-0 text-xs font-semibold text-brand-sand underline underline-offset-4">
+            В кабинет →
+          </button>
+        </div>
+
         <div class="mb-4">
           <p data-i18n="hero_kicker" class="font-display font-semibold text-[10px] tracking-[0.2em] uppercase text-brand-earth mb-1">
             ПРИРОДА • ЛЮДИ • МАРШРУТЫ
@@ -555,9 +565,14 @@
             КАБИНЕТ ВЛАДЕЛЬЦА
           </span>
         </div>
-        <button type="button" data-i18n="back_to_schedule" onclick="exitAdminMode()" class="shrink-0 text-xs font-medium text-brand-sand underline underline-offset-4">
-          В расписание
-        </button>
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" data-i18n="back_to_schedule" onclick="exitAdminMode()" class="text-xs font-medium text-brand-sand underline underline-offset-4">
+            В расписание
+          </button>
+          <button type="button" onclick="logoutCabinetSession(false)" class="px-2 py-1 rounded-lg bg-brand-input/80 border border-brand-sand/20 text-[11px] font-medium text-rose-300 hover:text-rose-200 transition">
+            Выйти
+          </button>
+        </div>
       </div>
 
       <!-- Навигация кабинета -->
@@ -2506,19 +2521,48 @@
 
       window.handleAdminToggle = function () {
         if (state.staffRole) {
-          const adminView = document.getElementById("admin-view");
-          if (adminView.classList.contains("hidden")) {
-            enterAdminMode();
-          } else {
-            exitAdminMode();
-          }
+          logoutCabinetSession(true);
           return;
         }
+        openPinModal();
+      };
+
+      window.openPinModal = function () {
         document.getElementById("pin-modal").classList.remove("hidden");
         document.getElementById("pin-modal").classList.add("flex");
         const input = document.getElementById("pin-input");
         input.value = "";
         setTimeout(() => input.focus(), 60);
+      };
+
+      window.logoutCabinetSession = function (reopenPinModal) {
+        const prevRole = state.staffRole === "owner"
+          ? "Владелец"
+          : (state.currentGuide ? state.currentGuide.name : "Гид");
+
+        state.staffRole = null;
+        state.currentGuide = null;
+
+        try {
+          localStorage.removeItem("ackz_staff_session_2026");
+          sessionStorage.removeItem("ackz_staff_session_2026");
+        } catch (e) {}
+
+        updateLockHeaderUI();
+
+        const adminView = document.getElementById("admin-view");
+        const publicView = document.getElementById("public-view");
+        if (adminView) adminView.classList.add("hidden");
+        if (publicView) publicView.classList.remove("hidden");
+
+        renderPublicTrips();
+        renderUserProfile();
+        addAdminLog("INFO", `Выход из кабинета (${prevRole})`);
+        showToast("Вышли из кабинета");
+
+        if (reopenPinModal) {
+          openPinModal();
+        }
       };
 
       window.closePinModal = function () {
@@ -2561,18 +2605,36 @@
         const closed = document.getElementById("lock-icon-closed");
         const open = document.getElementById("lock-icon-open");
         const btn = document.getElementById("admin-lock-btn");
+        const pubCabBar = document.getElementById("public-active-cabinet-bar");
+        const pubCabLabel = document.getElementById("public-active-cabinet-label");
+
         if (state.staffRole) {
           closed.classList.add("hidden");
           open.classList.remove("hidden");
           btn.classList.add("border-emerald-400/50");
+          btn.title = "Выйти из кабинета / сменить PIN";
+          if (pubCabBar) {
+            pubCabBar.classList.remove("hidden");
+            pubCabBar.classList.add("flex");
+          }
+          if (pubCabLabel) {
+            pubCabLabel.textContent = state.staffRole === "owner"
+              ? "КАБИНЕТ ВЛАДЕЛЬЦА АКТИВЕН"
+              : `КАБИНЕТ ГИДА: ${(state.currentGuide ? state.currentGuide.name : "ГИД").toUpperCase()}`;
+          }
         } else {
           closed.classList.remove("hidden");
           open.classList.add("hidden");
           btn.classList.remove("border-emerald-400/50");
+          btn.title = "Войти в кабинет";
+          if (pubCabBar) {
+            pubCabBar.classList.add("hidden");
+            pubCabBar.classList.remove("flex");
+          }
         }
       }
 
-      function enterAdminMode() {
+      window.enterAdminMode = function () {
         document.getElementById("public-view").classList.add("hidden");
         document.getElementById("admin-view").classList.remove("hidden");
 
@@ -2598,7 +2660,7 @@
 
         switchAdminTab("schedule");
         renderAll();
-      }
+      };
 
       window.exitAdminMode = function () {
         document.getElementById("admin-view").classList.add("hidden");
