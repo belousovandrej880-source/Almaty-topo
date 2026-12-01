@@ -203,7 +203,7 @@
     <!-- Фирменная виньетка #17201D для контрастности светлого текста #D8CDBE поверх снежных вершин -->
     <div
       class="absolute inset-0 pointer-events-none"
-      style="background: linear-gradient(180deg, rgba(23,32,29,0.45) 0%, rgba(23,32,29,0.68) 55%, rgba(23,32,29,0.92) 100%);"
+      style="background: linear-gradient(180deg, rgba(23,32,29,0.72) 0%, rgba(23,32,29,0.34) 36%, rgba(23,32,29,0.74) 68%, rgba(23,32,29,0.95) 100%);"
     ></div>
 
     <!-- Верхний балансировочный отступ (без верхних надписей и линий) -->
@@ -528,7 +528,7 @@
                 id="profile-phone-input"
                 type="tel"
                 placeholder="+7 700 000 0000"
-                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand disabled:opacity-65 disabled:cursor-not-allowed"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand placeholder-brand-earth/60 focus:outline-none focus:border-brand-sand"
               />
             </div>
 
@@ -536,7 +536,7 @@
               <label data-i18n="prof_level_lbl" class="block text-xs text-brand-sand/80 mb-1">Уровень подготовки</label>
               <select
                 id="profile-level-select"
-                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand disabled:opacity-65 disabled:cursor-not-allowed"
+                class="w-full bg-brand-input border border-brand-sand/15 rounded-xl px-3.5 py-2.5 text-sm text-brand-sand focus:outline-none focus:border-brand-sand"
               >
                 <option value="Новичок">Новичок</option>
                 <option value="Средний">Средний</option>
@@ -544,23 +544,9 @@
               </select>
             </div>
 
-            <button id="profile-save-btn" type="submit" data-i18n="prof_save_btn" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
+            <button type="submit" data-i18n="prof_save_btn" class="w-full py-3 rounded-xl bg-brand-sand text-brand-dark font-display font-bold text-xs tracking-[0.14em] uppercase active:scale-[0.99] transition">
               СОХРАНИТЬ ПРОФИЛЬ
             </button>
-
-            <div id="profile-saved-bar" class="hidden items-center justify-between gap-2 pt-1">
-              <span data-i18n="prof_saved_badge" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
-                Профиль сохранён ✓
-              </span>
-              <button
-                type="button"
-                data-i18n="prof_edit_btn"
-                onclick="enableProfileEditMode()"
-                class="px-3.5 py-1.5 rounded-lg bg-brand-input border border-brand-sand/25 text-xs font-medium text-brand-sand hover:border-brand-sand/50 active:scale-[0.98] transition"
-              >
-                Изменить
-              </button>
-            </div>
           </form>
         </div>
 
@@ -1385,168 +1371,19 @@
       const RTDB_BASE_URL = "https://adventure-club-kz-56596-default-rtdb.firebaseio.com";
       const RTDB_ROOT = "adventure-club-kz";
       const WHATSAPP_PHONE = "77054127588";
-      let SPLASH_BG_PHOTO = "";
-      let defaultMountainBackdropImg = null;
-      let defaultMountainBackdropDataUrl = "";
+      // Фотография заснеженного горного хребта на закате (Almaty / Тянь-Шань) для стартовой обложки
+      const SPLASH_BG_PHOTO = "https://images.unsplash.com/photo-1544198365-f5d60b6d8190?auto=format&fit=crop&w=1600&q=85";
 
-      function generateSunsetMountainPanoramaDataUrl() {
-        try {
-          const w = 1440;
-          const h = 960;
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          const ctx = c.getContext("2d");
-          if (!ctx) return "";
-
-          // Вечернее альпийское небо на закате
-          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
-          sky.addColorStop(0, "#1E2B37");
-          sky.addColorStop(0.32, "#35495C");
-          sky.addColorStop(0.62, "#6E6566");
-          sky.addColorStop(0.86, "#C58D6E");
-          sky.addColorStop(1, "#E7B48E");
-          ctx.fillStyle = sky;
-          ctx.fillRect(0, 0, w, h);
-
-          // Тёплое закатное свечение справа над пиками
-          const sunGlow = ctx.createRadialGradient(w * 0.82, h * 0.34, 20, w * 0.82, h * 0.34, w * 0.55);
-          sunGlow.addColorStop(0, "rgba(255, 214, 170, 0.55)");
-          sunGlow.addColorStop(0.45, "rgba(226, 152, 112, 0.25)");
-          sunGlow.addColorStop(1, "rgba(23, 32, 29, 0)");
-          ctx.fillStyle = sunGlow;
-          ctx.fillRect(0, 0, w, h * 0.75);
-
-          // Облака с тёплой золотисто-персиковой подсветкой снизу и глубокими тенями
-          const clouds = [
-            { x: w * 0.14, y: h * 0.25, rx: 190, ry: 52 },
-            { x: w * 0.30, y: h * 0.21, rx: 220, ry: 64 },
-            { x: w * 0.48, y: h * 0.24, rx: 250, ry: 72 },
-            { x: w * 0.64, y: h * 0.27, rx: 210, ry: 56 },
-            { x: w * 0.78, y: h * 0.22, rx: 230, ry: 62 },
-            { x: w * 0.93, y: h * 0.28, rx: 195, ry: 50 }
-          ];
-          clouds.forEach((cl) => {
-            const cg = ctx.createLinearGradient(cl.x, cl.y - cl.ry, cl.x, cl.y + cl.ry);
-            cg.addColorStop(0, "rgba(44, 52, 64, 0.65)");
-            cg.addColorStop(0.55, "rgba(186, 156, 146, 0.78)");
-            cg.addColorStop(1, "rgba(246, 202, 168, 0.92)");
-            ctx.fillStyle = cg;
-            ctx.beginPath();
-            ctx.ellipse(cl.x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2);
-            ctx.ellipse(cl.x - cl.rx * 0.45, cl.y + 10, cl.rx * 0.62, cl.ry * 0.74, 0, 0, Math.PI * 2);
-            ctx.ellipse(cl.x + cl.rx * 0.48, cl.y + 8, cl.rx * 0.65, cl.ry * 0.76, 0, 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          // Дальний снежный хребет Тянь-Шаня
-          const farRidge = [
-            [0, 0.56], [0.08, 0.47], [0.16, 0.50], [0.24, 0.44], [0.33, 0.49],
-            [0.42, 0.42], [0.51, 0.46], [0.60, 0.39], [0.69, 0.43], [0.78, 0.35],
-            [0.87, 0.24], [0.94, 0.36], [1.0, 0.33]
-          ];
-          const farGrad = ctx.createLinearGradient(0, h * 0.24, 0, h * 0.68);
-          farGrad.addColorStop(0, "#F3CBB0");
-          farGrad.addColorStop(0.5, "#B68E7E");
-          farGrad.addColorStop(1, "#3A4246");
-          ctx.fillStyle = farGrad;
-          ctx.beginPath();
-          ctx.moveTo(0, h);
-          farRidge.forEach(([px, py]) => ctx.lineTo(w * px, h * py));
-          ctx.lineTo(w, h);
-          ctx.closePath();
-          ctx.fill();
-
-          // Главный зубчатый заснеженный хребет (Заилийский Алатау)
-          const mainPeaks = [
-            { x: 0.00, y: 0.55 },
-            { x: 0.11, y: 0.45 },
-            { x: 0.21, y: 0.51 },
-            { x: 0.31, y: 0.46 },
-            { x: 0.40, y: 0.49 },
-            { x: 0.52, y: 0.38 },
-            { x: 0.61, y: 0.42 },
-            { x: 0.68, y: 0.36 },
-            { x: 0.76, y: 0.41 },
-            { x: 0.87, y: 0.22 }, // Главная вершина справа
-            { x: 0.95, y: 0.35 },
-            { x: 1.00, y: 0.33 }
-          ];
-
-          // Теневая (левая) сторона каждого гребня
-          for (let i = 0; i < mainPeaks.length - 1; i++) {
-            const p1 = mainPeaks[i];
-            const p2 = mainPeaks[i + 1];
-            const midX = (p1.x + p2.x) * 0.5 + (p2.y < p1.y ? -0.015 : 0.015);
-            const midY = Math.max(p1.y, p2.y) + 0.18;
-
-            // Освещённый закатом снежный склон
-            const sunSlope = ctx.createLinearGradient(w * p1.x, h * Math.min(p1.y, p2.y), w * p2.x, h * 0.88);
-            sunSlope.addColorStop(0, "#FCE0C6");
-            sunSlope.addColorStop(0.38, "#E3B294");
-            sunSlope.addColorStop(0.75, "#7A5B56");
-            sunSlope.addColorStop(1, "#1D2623");
-            ctx.fillStyle = sunSlope;
-            ctx.beginPath();
-            ctx.moveTo(w * p1.x, h * p1.y);
-            ctx.lineTo(w * p2.x, h * p2.y);
-            ctx.lineTo(w * (p2.x + 0.04), h);
-            ctx.lineTo(w * (p1.x - 0.04), h);
-            ctx.closePath();
-            ctx.fill();
-
-            // Глубокая альпийская тень и скальные выступы на теневом склоне
-            const shadowSlope = ctx.createLinearGradient(w * p1.x, h * p1.y, w * midX, h * 0.92);
-            shadowSlope.addColorStop(0, "rgba(38, 46, 54, 0.86)");
-            shadowSlope.addColorStop(0.55, "rgba(28, 36, 38, 0.92)");
-            shadowSlope.addColorStop(1, "rgba(23, 32, 29, 0.98)");
-            ctx.fillStyle = shadowSlope;
-            ctx.beginPath();
-            ctx.moveTo(w * p1.x, h * p1.y);
-            ctx.lineTo(w * midX, h * midY);
-            ctx.lineTo(w * (p1.x + 0.03), h);
-            ctx.lineTo(w * (p1.x - 0.05), h);
-            ctx.closePath();
-            ctx.fill();
-          }
-
-          // Детализация скальных рёбер и хвойного леса у подножия
-          ctx.fillStyle = "rgba(23, 32, 29, 0.72)";
-          for (let rx = 0.04; rx < 0.98; rx += 0.065) {
-            const topY = 0.56 + Math.sin(rx * 19) * 0.07;
-            ctx.beginPath();
-            ctx.moveTo(w * rx, h * topY);
-            ctx.lineTo(w * (rx + 0.022), h * (topY + 0.14));
-            ctx.lineTo(w * (rx + 0.055), h);
-            ctx.lineTo(w * (rx - 0.035), h);
-            ctx.closePath();
-            ctx.fill();
-          }
-
-          // Мягкая дымка в ущельях снизу
-          const valleyMist = ctx.createLinearGradient(0, h * 0.68, 0, h);
-          valleyMist.addColorStop(0, "rgba(23, 32, 29, 0)");
-          valleyMist.addColorStop(1, "rgba(23, 32, 29, 0.92)");
-          ctx.fillStyle = valleyMist;
-          ctx.fillRect(0, h * 0.68, w, h * 0.32);
-
-          return c.toDataURL("image/jpeg", 0.88);
-        } catch (e) {
-          return "";
+      const DEFAULT_GUIDES = [
+        {
+          id: "guide-ilya",
+          name: "Илья Жечев",
+          specialty: "Горный гид, треккинг и скальные занятия",
+          pin: "1111",
+          tgId: "",
+          username: "@adventure_club_kz",
+          active: true
         }
-      }
-
-      // Генерируем панораму сразу при загрузке скрипта
-      defaultMountainBackdropDataUrl = generateSunsetMountainPanoramaDataUrl();
-      SPLASH_BG_PHOTO = defaultMountainBackdropDataUrl;
-      if (defaultMountainBackdropDataUrl) {
-        const bgProbe = new Image();
-        bgProbe.onload = function () {
-          defaultMountainBackdropImg = bgProbe;
-          if (!state.uploadedImage) renderCanvas();
-        };
-        bgProbe.src = defaultMountainBackdropDataUrl;
-      }
       ];
 
       const DEFAULT_TRIPS = [
@@ -1616,8 +1453,6 @@
           prof_phone_lbl: "Телефон для WhatsApp",
           prof_level_lbl: "Уровень подготовки",
           prof_save_btn: "СОХРАНИТЬ ПРОФИЛЬ",
-          prof_saved_badge: "Профиль сохранён ✓",
-          prof_edit_btn: "Изменить",
           my_bookings_title: "МОИ ЗАЯВКИ",
           footer_tagline: "Больше, чем путешествия. Казахстан.",
           back_to_schedule: "В расписание",
@@ -1684,8 +1519,6 @@
           prof_phone_lbl: "WhatsApp Phone",
           prof_level_lbl: "Experience Level",
           prof_save_btn: "SAVE PROFILE",
-          prof_saved_badge: "Profile saved ✓",
-          prof_edit_btn: "Edit",
           my_bookings_title: "MY BOOKINGS",
           footer_tagline: "More than travel. Kazakhstan.",
           back_to_schedule: "To Schedule",
@@ -1752,8 +1585,6 @@
           prof_phone_lbl: "WhatsApp телефоны",
           prof_level_lbl: "Дайындық деңгейі",
           prof_save_btn: "ПРОФИЛЬДІ САҚТАУ",
-          prof_saved_badge: "Профиль сақталды ✓",
-          prof_edit_btn: "Өзгерту",
           my_bookings_title: "МЕНІҢ ӨТІНІМДЕРІМ",
           footer_tagline: "Саяхаттан да артық. Қазақстан.",
           back_to_schedule: "Кестеге оралу",
@@ -1821,8 +1652,6 @@
         ownerPin: "2026",
         ownerTgId: "",
         currentUser: null,
-        profileSaved: false,
-        profileEditing: true,
         staffRole: null,
         currentGuide: null,
         filter: "all",
@@ -1862,7 +1691,7 @@
       // =========================================================================
       let splashDismissed = false;
       let splashReady = false;
-      let splashProgress = 12;
+      let splashProgress = 35;
       let splashProgressTimer = null;
 
       function updateSplashProgress(val) {
@@ -1876,10 +1705,7 @@
       function markSplashReady() {
         if (splashReady) return;
         splashReady = true;
-        if (splashProgressTimer) {
-          clearInterval(splashProgressTimer);
-          splashProgressTimer = null;
-        }
+        if (splashProgressTimer) clearInterval(splashProgressTimer);
         updateSplashProgress(100);
 
         setTimeout(() => {
@@ -1887,7 +1713,7 @@
           const readyBox = document.getElementById("splash-ready-box");
           if (loadBox) loadBox.classList.add("hidden");
           if (readyBox) readyBox.classList.remove("hidden");
-        }, 180);
+        }, 220);
       }
 
       window.dismissBrandbookSplash = function () {
@@ -1911,28 +1737,31 @@
         const fallbackArt = document.getElementById("splash-mountain-art");
 
         if (SPLASH_BG_PHOTO && photoLayer) {
-          photoLayer.style.backgroundImage = `url("${SPLASH_BG_PHOTO}")`;
-          photoLayer.classList.remove("hidden");
-          if (fallbackArt) fallbackArt.classList.add("hidden");
+          const probe = new Image();
+          probe.onload = function () {
+            photoLayer.style.backgroundImage = `url("${SPLASH_BG_PHOTO}")`;
+            photoLayer.classList.remove("hidden");
+            if (fallbackArt) fallbackArt.classList.add("hidden");
+          };
+          probe.onerror = function () {
+            photoLayer.classList.add("hidden");
+            if (fallbackArt) fallbackArt.classList.remove("hidden");
+          };
+          probe.src = SPLASH_BG_PHOTO;
         } else if (fallbackArt) {
           fallbackArt.classList.remove("hidden");
         }
 
-        // Плавный прогресс от 12% до 100% за ~1.1 секунды без зависаний
-        updateSplashProgress(18);
         splashProgressTimer = setInterval(() => {
-          if (splashReady) return;
-          if (splashProgress < 96) {
-            updateSplashProgress(splashProgress + 16);
-          } else {
-            markSplashReady();
+          if (!splashReady && splashProgress < 88) {
+            updateSplashProgress(splashProgress + 7);
           }
-        }, 180);
+        }, 240);
 
-        // Жёсткий страховочный таймер на 1.3 секунды
+        // Гарантированный переход в режим готовности даже при очень медленной сети
         setTimeout(() => {
           markSplashReady();
-        }, 1300);
+        }, 2800);
 
         let startY = 0;
         let currentDeltaY = 0;
@@ -2132,23 +1961,12 @@
         return `${RTDB_BASE_URL}/${RTDB_ROOT}${clean}.json`;
       }
 
-      async function fetchWithTimeout(url, options, timeoutMs) {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 3500) : null;
-        try {
-          const opts = controller ? { ...options, signal: controller.signal } : options;
-          return await fetch(url, opts);
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
-      }
-
       async function rtdbGet(subPath) {
-        const res = await fetchWithTimeout(rtdbUrl(subPath), {
+        const res = await fetch(rtdbUrl(subPath), {
           method: "GET",
           cache: "no-store",
           headers: { Accept: "application/json" }
-        }, 3500);
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} GET ${subPath || "/"}`);
         return await res.json();
       }
@@ -2161,11 +1979,11 @@
         if (state.lastEtag) {
           headers["If-None-Match"] = state.lastEtag;
         }
-        const res = await fetchWithTimeout(rtdbUrl(subPath), {
+        const res = await fetch(rtdbUrl(subPath), {
           method: "GET",
           cache: "no-store",
           headers
-        }, 3500);
+        });
         if (res.status === 304) {
           return { notModified: true, data: null };
         }
@@ -2177,29 +1995,29 @@
       }
 
       async function rtdbPut(subPath, data) {
-        const res = await fetchWithTimeout(rtdbUrl(subPath), {
+        const res = await fetch(rtdbUrl(subPath), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
-        }, 4000);
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} PUT ${subPath}`);
         return await res.json();
       }
 
       async function rtdbPatch(subPath, data) {
-        const res = await fetchWithTimeout(rtdbUrl(subPath), {
+        const res = await fetch(rtdbUrl(subPath), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
-        }, 4000);
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} PATCH ${subPath}`);
         return await res.json();
       }
 
       async function rtdbDelete(subPath) {
-        const res = await fetchWithTimeout(rtdbUrl(subPath), {
+        const res = await fetch(rtdbUrl(subPath), {
           method: "DELETE"
-        }, 4000);
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status} DELETE ${subPath}`);
         return true;
       }
@@ -2276,7 +2094,7 @@
           }
 
           if (remote && remote.users) {
-            const uList = deduplicateUsers(mapToArray(remote.users));
+            const uList = mapToArray(remote.users);
             uList.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
             state.users = uList;
           }
@@ -2398,7 +2216,7 @@
           bookingsArr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.bookings = bookingsArr;
 
-          const usersArr = deduplicateUsers(mapToArray(remote.users));
+          const usersArr = mapToArray(remote.users);
           usersArr.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
           state.users = usersArr;
 
@@ -2493,7 +2311,7 @@
             state.guides = [];
           }
 
-          if (sUsers) state.users = deduplicateUsers(JSON.parse(sUsers));
+          if (sUsers) state.users = JSON.parse(sUsers);
 
           if (sSec) {
             const sec = JSON.parse(sSec);
@@ -2562,90 +2380,6 @@
       // =========================================================================
       // ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP И РЕГИСТРАЦИЯ ПОЛЬЗОВАТЕЛЯ
       // =========================================================================
-      function normalizeUsername(raw) {
-        const clean = String(raw || "").trim().replace(/^@+/, "").toLowerCase();
-        return clean ? `@${clean}` : "";
-      }
-
-      function getCanonicalUserKey(tgId, username) {
-        const cleanId = String(tgId || "").trim();
-        if (cleanId) return `user_${cleanId}`;
-        const cleanUser = normalizeUsername(username).replace(/^@/, "");
-        if (cleanUser) return `user_un_${cleanUser}`;
-        return `user_guest_${Date.now()}`;
-      }
-
-      function deduplicateUsers(list) {
-        if (!Array.isArray(list)) return [];
-        const byIdentity = new Map();
-
-        list.forEach((raw) => {
-          if (!raw || typeof raw !== "object") return;
-          const cleanId = String(raw.tgId || "").trim();
-          const cleanUser = normalizeUsername(raw.username);
-          const identity = cleanId ? `id:${cleanId}` : (cleanUser ? `un:${cleanUser}` : `key:${raw.id || Math.random()}`);
-          const canonicalId = getCanonicalUserKey(cleanId, cleanUser);
-
-          const prev = byIdentity.get(identity);
-          if (!prev) {
-            byIdentity.set(identity, {
-              ...raw,
-              id: canonicalId,
-              tgId: cleanId || raw.tgId || "",
-              username: cleanUser || raw.username || ""
-            });
-            return;
-          }
-
-          const prevScore = (prev.phone ? 4 : 0) + (prev.fullName && prev.fullName !== "Без имени" ? 2 : 0) + (prev.id === canonicalId ? 1 : 0);
-          const nextScore = (raw.phone ? 4 : 0) + (raw.fullName && raw.fullName !== "Без имени" ? 2 : 0) + (raw.id === canonicalId ? 1 : 0);
-          const pickNext = nextScore > prevScore || (nextScore === prevScore && (raw.lastSeen || 0) >= (prev.lastSeen || 0));
-
-          const primary = pickNext ? raw : prev;
-          const secondary = pickNext ? prev : raw;
-
-          byIdentity.set(identity, {
-            ...secondary,
-            ...primary,
-            id: canonicalId,
-            tgId: cleanId || primary.tgId || secondary.tgId || "",
-            fullName: (primary.fullName && primary.fullName !== "Без имени") ? primary.fullName : (secondary.fullName || primary.fullName || ""),
-            username: cleanUser || primary.username || secondary.username || "",
-            phone: primary.phone || secondary.phone || "",
-            level: primary.level || secondary.level || "Новичок",
-            photoUrl: primary.photoUrl || secondary.photoUrl || "",
-            firstSeen: Math.min(prev.firstSeen || Date.now(), raw.firstSeen || Date.now()),
-            lastSeen: Math.max(prev.lastSeen || 0, raw.lastSeen || 0)
-          });
-        });
-
-        return Array.from(byIdentity.values());
-      }
-
-      async function cleanupLegacyDuplicateUserKeys(userObj) {
-        if (!state.cloudEnabled || !userObj) return;
-        const canonicalId = getCanonicalUserKey(userObj.tgId, userObj.username);
-        const cleanId = String(userObj.tgId || "").trim();
-        const cleanUser = normalizeUsername(userObj.username);
-
-        try {
-          const remoteUsers = await rtdbGet("users");
-          if (!remoteUsers || typeof remoteUsers !== "object") return;
-          const keys = Object.keys(remoteUsers);
-          for (let i = 0; i < keys.length; i++) {
-            const k = keys[i];
-            if (k === canonicalId) continue;
-            const rec = remoteUsers[k];
-            if (!rec || typeof rec !== "object") continue;
-            const recId = String(rec.tgId || "").trim();
-            const recUser = normalizeUsername(rec.username);
-            if ((cleanId && recId === cleanId) || (cleanUser && recUser === cleanUser)) {
-              await rtdbDelete(`users/${k}`);
-            }
-          }
-        } catch (e) {}
-      }
-
       function initTelegramWebApp() {
         try {
           if (window.Telegram && window.Telegram.WebApp) {
@@ -2667,23 +2401,20 @@
 
         if (tgRawUser && tgRawUser.id) {
           const tgIdStr = String(tgRawUser.id);
-          const normUser = tgRawUser.username ? normalizeUsername(tgRawUser.username) : "";
-          const canonicalId = getCanonicalUserKey(tgIdStr, normUser);
-          const existing = state.users.find((u) => String(u.tgId) === tgIdStr || (normUser && normalizeUsername(u.username) === normUser));
-          const fullName = [tgRawUser.first_name, tgRawUser.last_name].filter(Boolean).join(" ").trim() || (existing && existing.fullName) || "Участник Telegram";
+          const existing = state.users.find((u) => String(u.tgId) === tgIdStr);
+          const fullName = [tgRawUser.first_name, tgRawUser.last_name].filter(Boolean).join(" ").trim() || "Участник Telegram";
 
           userObj = {
-            id: canonicalId,
+            id: `tg_${tgIdStr}`,
             tgId: tgIdStr,
             firstName: tgRawUser.first_name || "",
             lastName: tgRawUser.last_name || "",
             fullName: fullName,
-            username: normUser || (existing ? existing.username : ""),
+            username: tgRawUser.username ? `@${tgRawUser.username.replace(/^@/, "")}` : "",
             languageCode: tgRawUser.language_code || "ru",
-            photoUrl: tgRawUser.photo_url || (existing ? existing.photoUrl : ""),
+            photoUrl: tgRawUser.photo_url || "",
             phone: existing ? (existing.phone || "") : "",
             level: existing ? (existing.level || "Новичок") : "Новичок",
-            profileSaved: Boolean(existing && (existing.profileSaved || existing.phone)),
             firstSeen: existing ? (existing.firstSeen || Date.now()) : Date.now(),
             lastSeen: Date.now()
           };
@@ -2696,28 +2427,22 @@
               if (existing) {
                 userObj.phone = existing.phone || userObj.phone || "";
                 userObj.level = existing.level || userObj.level || "Новичок";
-                userObj.profileSaved = Boolean(existing.profileSaved || userObj.profileSaved || userObj.phone);
               }
-              userObj.id = getCanonicalUserKey(userObj.tgId, userObj.username);
             } catch (e) {}
           }
         }
 
         if (userObj) {
           state.currentUser = userObj;
-          const localSavedFlag = localStorage.getItem(`ackz_profile_saved_${userObj.tgId}`) === "1";
-          state.profileSaved = Boolean(userObj.profileSaved || userObj.phone || localSavedFlag);
-          state.profileEditing = !state.profileSaved;
-          await upsertUserRecord(userObj, true);
+          await upsertUserRecord(userObj);
         } else {
           document.getElementById("browser-demo-login-box").classList.remove("hidden");
         }
       }
 
       window.simulateTelegramUser = async function () {
-        const canonicalId = getCanonicalUserKey("7701992026", "@almas_kz");
         const demoUser = {
-          id: canonicalId,
+          id: "tg_7701992026",
           tgId: "7701992026",
           firstName: "Алмас",
           lastName: "Касымов",
@@ -2727,71 +2452,31 @@
           photoUrl: "",
           phone: "+7 701 555 2026",
           level: "Средний",
-          profileSaved: true,
           firstSeen: Date.now(),
           lastSeen: Date.now()
         };
         localStorage.setItem("ackz_demo_user_2026", JSON.stringify(demoUser));
-        localStorage.setItem("ackz_profile_saved_7701992026", "1");
         state.currentUser = demoUser;
-        state.profileSaved = true;
-        state.profileEditing = false;
         document.getElementById("browser-demo-login-box").classList.add("hidden");
-        await upsertUserRecord(demoUser, true);
+        await upsertUserRecord(demoUser);
         renderAll();
         showToast("Вы вошли в тестовый профиль ТГ");
       };
 
-      async function upsertUserRecord(userObj, cleanDuplicates) {
-        const canonicalId = getCanonicalUserKey(userObj.tgId, userObj.username);
-        const normalizedRecord = {
-          ...userObj,
-          id: canonicalId,
-          username: normalizeUsername(userObj.username)
-        };
-
-        state.users = deduplicateUsers([normalizedRecord, ...state.users]);
+      async function upsertUserRecord(userObj) {
+        const idx = state.users.findIndex((u) => String(u.tgId) === String(userObj.tgId));
+        if (idx >= 0) {
+          state.users[idx] = { ...state.users[idx], ...userObj };
+        } else {
+          state.users.unshift(userObj);
+        }
         persistLocalFallback();
 
         if (state.cloudEnabled) {
           try {
-            const { id, ...payload } = normalizedRecord;
-            await rtdbPut(`users/${canonicalId}`, payload);
-            if (cleanDuplicates) {
-              await cleanupLegacyDuplicateUserKeys(normalizedRecord);
-            }
+            const { id, ...payload } = userObj;
+            await rtdbPut(`users/${userObj.id}`, payload);
           } catch (e) {}
-        }
-      }
-
-      window.enableProfileEditMode = function () {
-        state.profileEditing = true;
-        syncProfileFormLockUI();
-        const phoneInput = document.getElementById("profile-phone-input");
-        if (phoneInput) {
-          phoneInput.focus();
-        }
-      };
-
-      function syncProfileFormLockUI() {
-        const phoneInput = document.getElementById("profile-phone-input");
-        const levelSelect = document.getElementById("profile-level-select");
-        const saveBtn = document.getElementById("profile-save-btn");
-        const savedBar = document.getElementById("profile-saved-bar");
-        if (!phoneInput || !levelSelect || !saveBtn || !savedBar) return;
-
-        const isLocked = state.profileSaved && !state.profileEditing;
-        phoneInput.disabled = isLocked;
-        levelSelect.disabled = isLocked;
-
-        if (isLocked) {
-          saveBtn.classList.add("hidden");
-          savedBar.classList.remove("hidden");
-          savedBar.classList.add("flex");
-        } else {
-          saveBtn.classList.remove("hidden");
-          savedBar.classList.add("hidden");
-          savedBar.classList.remove("flex");
         }
       }
 
@@ -2803,19 +2488,11 @@
         }
         const phone = document.getElementById("profile-phone-input").value.trim();
         const level = document.getElementById("profile-level-select").value;
-        state.currentUser.id = getCanonicalUserKey(state.currentUser.tgId, state.currentUser.username);
         state.currentUser.phone = phone;
         state.currentUser.level = level;
-        state.currentUser.profileSaved = true;
         state.currentUser.lastSeen = Date.now();
-
-        state.profileSaved = true;
-        state.profileEditing = false;
-        localStorage.setItem(`ackz_profile_saved_${state.currentUser.tgId}`, "1");
         localStorage.setItem("ackz_demo_user_2026", JSON.stringify(state.currentUser));
-
-        await upsertUserRecord(state.currentUser, true);
-        syncProfileFormLockUI();
+        await upsertUserRecord(state.currentUser);
         renderUsersDatabase();
         showToast("Профиль сохранён");
       };
@@ -3585,14 +3262,11 @@
         if (u) {
           nameEl.textContent = u.fullName || "Участник Telegram";
           metaEl.textContent = `${u.username ? u.username + " • " : ""}ID: ${u.tgId}`;
-          if (!state.profileEditing || !document.getElementById("profile-phone-input").value) {
-            document.getElementById("profile-phone-input").value = u.phone || "";
-            document.getElementById("profile-level-select").value = u.level || "Новичок";
-          }
-          syncProfileFormLockUI();
+          document.getElementById("profile-phone-input").value = u.phone || "";
+          document.getElementById("profile-level-select").value = u.level || "Новичок";
 
           if (u.photoUrl) {
-            avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AC'" />`;
+            avatarBox.innerHTML = `<img src="${escapeHtml(u.photoUrl)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
           } else {
             const initials = (u.fullName || "AC").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
             avatarBox.textContent = initials || "AC";
@@ -3824,7 +3498,7 @@
 
         totalBadge.textContent = `${state.users.length} чел.`;
 
-        const filtered = deduplicateUsers(state.users).filter((u) => {
+        const filtered = state.users.filter((u) => {
           if (!query) return true;
           const hay = `${u.fullName || ""} ${u.username || ""} ${u.tgId || ""} ${u.phone || ""}`.toLowerCase();
           return hay.includes(query);
@@ -4116,9 +3790,9 @@
         const { w, h } = FORMATS[state.canvasFormat];
         canvas.width = w;
         canvas.height = h;
-        const activePhoto = state.uploadedImage || defaultMountainBackdropImg;
-        if (activePhoto) {
-          const img = activePhoto;
+
+        if (state.uploadedImage) {
+          const img = state.uploadedImage;
           const imgRatio = img.width / img.height;
           const canvasRatio = w / h;
           let drawW, drawH, offsetX, offsetY;
