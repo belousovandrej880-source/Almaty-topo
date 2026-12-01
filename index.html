@@ -134,137 +134,9 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
-    /* Стартовый экран-обложка по первой странице Брендбука 2026 */
-    #brandbook-splash {
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      will-change: transform, opacity;
-    }
-
-    #brandbook-splash.splash-transition {
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-    }
-
-    @keyframes swipeChevronFloat {
-      0%, 100% { transform: translateY(0); opacity: 0.65; }
-      50% { transform: translateY(-7px); opacity: 1; }
-    }
-
-    .swipe-chevron-anim {
-      animation: swipeChevronFloat 1.7s ease-in-out infinite;
-    }
-
-    @keyframes splashPulseLine {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(220%); }
-    }
-
-    .splash-loading-bar {
-      animation: splashPulseLine 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
   </style>
 </head>
 <body class="min-h-screen w-full max-w-full overflow-x-hidden bg-brand-dark text-brand-sand selection:bg-brand-olive selection:text-brand-sand">
-
-  <!-- Стартовый экран-обложка по 1-й странице Брендбука 2026 (уходит свайпом вверх после загрузки) -->
-  <div
-    id="brandbook-splash"
-    aria-label="ADVENTURE CLUB KZ Brandbook Cover"
-    class="fixed inset-0 z-50 bg-brand-dark text-brand-sand flex flex-col justify-between px-6 pt-7 pb-9 overflow-hidden"
-  >
-    <!-- Фоновая векторная геометрия горных хребтов (без теней и обводок согласно Брендбуку) -->
-    <svg
-      class="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 430 932"
-      preserveAspectRatio="xMidYMid slice"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path d="M-40 650L115 470L245 595L365 430L490 580V940H-40V650Z" fill="#1C2622" />
-      <path d="M-30 740L155 565L295 695L460 545V940H-30V740Z" fill="#45483A" fill-opacity="0.22" />
-      <line x1="24" y1="118" x2="406" y2="118" stroke="#D8CDBE" stroke-opacity="0.12" stroke-width="1" />
-      <line x1="24" y1="812" x2="406" y2="812" stroke="#D8CDBE" stroke-opacity="0.12" stroke-width="1" />
-    </svg>
-
-    <!-- Верхняя строка метаданных Брендбука 2026 -->
-    <div class="relative z-10 w-full max-w-lg mx-auto flex items-center justify-between gap-3 pt-1">
-      <span data-i18n="splash_meta_left" class="font-display font-semibold text-[10px] tracking-[0.26em] uppercase text-brand-earth">
-        БРЕНДБУК 2026
-      </span>
-      <span class="font-display font-semibold text-[10px] tracking-[0.22em] uppercase text-brand-earth/80">
-        IDENTITY GUIDELINES
-      </span>
-    </div>
-
-    <!-- Центральная композиция 1-й страницы Брендбука: знак «А» + ADVENTURE CLUB KZ + манифест -->
-    <div class="relative z-10 w-full max-w-lg mx-auto my-auto py-6 flex flex-col items-start">
-      <!-- Фирменный знак (строго по сетке Брендбука: без теней, градиентов и обводок) -->
-      <div class="mb-7">
-        <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ADVENTURE CLUB KZ Logo">
-          <path d="M50 4L6 86H27L32 76C38 71 45 67 45 62C45 57 34 55 34 48C34 41 46 35 55 30L61 20L50 4Z" fill="#D8CDBE"/>
-          <path d="M65 27L59 36C51 41 44 45 44 49C44 53 55 55 57 61L71 86H94L65 27Z" fill="#D8CDBE"/>
-        </svg>
-      </div>
-
-      <!-- Крупная типографика названия -->
-      <div class="mb-6">
-        <div class="font-display font-extrabold text-4xl sm:text-5xl tracking-[0.16em] uppercase text-brand-sand leading-[1.02]">
-          ADVENTURE
-        </div>
-        <div class="font-display font-bold text-sm sm:text-base tracking-[0.42em] uppercase text-brand-earth mt-2.5">
-          CLUB KZ
-        </div>
-      </div>
-
-      <!-- Тонкий разделитель палитры «Природа» -->
-      <div class="w-14 h-[2px] bg-brand-olive mb-6"></div>
-
-      <!-- Слоган и 4 опоры бренда с 1-й страницы -->
-      <h2 data-i18n="splash_headline" class="font-display font-extrabold text-xl sm:text-2xl tracking-[0.06em] uppercase text-brand-sand leading-snug mb-3">
-        БОЛЬШЕ, ЧЕМ ПУТЕШЕСТВИЯ.
-      </h2>
-      <p data-i18n="splash_pillars" class="font-sans text-xs sm:text-sm tracking-[0.08em] text-brand-sand/80 leading-relaxed">
-        Природа. Люди. Маршруты. Сообщество.
-      </p>
-    </div>
-
-    <!-- Нижний интерактивный блок: индикатор загрузки → приглашение к свайпу вверх -->
-    <div class="relative z-10 w-full max-w-lg mx-auto">
-      <!-- Состояние 1: загрузка маршрутов из базы -->
-      <div id="splash-loading-box" class="space-y-2.5">
-        <div class="flex items-center justify-between text-[10px] font-display font-semibold tracking-[0.2em] uppercase text-brand-earth">
-          <span id="splash-loading-label" data-i18n="splash_loading">ЗАГРУЗКА МАРШРУТОВ...</span>
-          <span id="splash-loading-pct" class="text-brand-sand">45%</span>
-        </div>
-        <div class="w-full h-[3px] bg-brand-card rounded-full overflow-hidden">
-          <div id="splash-progress-fill" class="h-full w-2/5 bg-brand-sand rounded-full transition-all duration-300"></div>
-        </div>
-      </div>
-
-      <!-- Состояние 2: загрузка завершена — свайп вверх для входа -->
-      <button
-        id="splash-ready-box"
-        type="button"
-        onclick="dismissBrandbookSplash()"
-        class="hidden w-full flex flex-col items-center justify-center pt-1 pb-1 text-center focus:outline-none group"
-      >
-        <div class="swipe-chevron-anim w-9 h-9 rounded-full border border-brand-sand/25 bg-brand-card/70 flex items-center justify-center text-brand-sand mb-2.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <polyline points="18 15 12 9 6 15"></polyline>
-          </svg>
-        </div>
-        <span data-i18n="splash_swipe_hint" class="font-display font-bold text-[11px] tracking-[0.2em] uppercase text-brand-sand">
-          СВАЙПНИТЕ ВВЕРХ, ЧТОБЫ ОТКРЫТЬ
-        </span>
-        <span data-i18n="splash_tap_sub" class="text-[10px] text-brand-earth mt-1">
-          или нажмите для перехода к расписанию
-        </span>
-      </button>
-    </div>
-  </div>
 
   <!-- Offscreen файловый инпут для выбора фото из галереи/файлов в iOS и Android WebView -->
   <input
@@ -1481,13 +1353,7 @@
           spots_none: "Мест нет",
           spots_of: "из",
           sync_cloud: "Облако",
-          sync_local: "Локально",
-          splash_meta_left: "БРЕНДБУК 2026",
-          splash_headline: "БОЛЬШЕ, ЧЕМ ПУТЕШЕСТВИЯ.",
-          splash_pillars: "Природа. Люди. Маршруты. Сообщество.",
-          splash_loading: "ЗАГРУЗКА МАРШРУТОВ...",
-          splash_swipe_hint: "СВАЙПНИТЕ ВВЕРХ, ЧТОБЫ ОТКРЫТЬ",
-          splash_tap_sub: "или нажмите для перехода к расписанию"
+          sync_local: "Локально"
         },
         en: {
           pub_tab_schedule: "SCHEDULE",
@@ -1547,13 +1413,7 @@
           spots_none: "Sold out",
           spots_of: "of",
           sync_cloud: "Cloud",
-          sync_local: "Local",
-          splash_meta_left: "BRANDBOOK 2026",
-          splash_headline: "MORE THAN TRAVEL.",
-          splash_pillars: "Nature. People. Routes. Community.",
-          splash_loading: "LOADING ROUTES...",
-          splash_swipe_hint: "SWIPE UP TO ENTER",
-          splash_tap_sub: "or tap to open schedule"
+          sync_local: "Local"
         },
         kk: {
           pub_tab_schedule: "КЕСТЕ",
@@ -1613,13 +1473,7 @@
           spots_none: "Орын жоқ",
           spots_of: "ішінен",
           sync_cloud: "Бұлт",
-          sync_local: "Жергілікті",
-          splash_meta_left: "БРЕНДБУК 2026",
-          splash_headline: "САЯХАТТАН ДА АРТЫҚ.",
-          splash_pillars: "Табиғат. Адамдар. Бағыттар. Қауымдастық.",
-          splash_loading: "БАҒЫТТАР ЖҮКТЕЛУДЕ...",
-          splash_swipe_hint: "АШУ ҮШІН ЖОҒАРЫ СЫРҒЫТЫҢЫЗ",
-          splash_tap_sub: "немесе кестеге өту үшін басыңыз"
+          sync_local: "Жергілікті"
         }
       };
 
@@ -1972,11 +1826,33 @@
         checkAutoRoleLogin();
         renderAll();
         renderOwnerDiagnostics();
-        markSplashReady();
 
         if (isRecheck) {
           showToast(state.cloudEnabled ? "База Realtime Database подключена" : "Нет связи с базой — см. логи");
         }
+      }
+
+      window.recheckCloudSync = function () {
+        initDataLayer(true);
+      };
+
+      function loadFromLocalFallback() {
+        try {
+          const sTrips = localStorage.getItem("ackz_trips_2026");
+          const sBookings = localStorage.getItem("ackz_bookings_2026");
+          const sGuides = localStorage.getItem("ackz_guides_2026");
+          const sUsers = localStorage.getItem("ackz_users_2026");
+          const sSec = localStorage.getItem("ackz_security_2026");
+          const sMeta = localStorage.getItem("ackz_meta_2026");
+          const sLogs = localStorage.getItem("ackz_admin_logs_2026");
+
+          if (sLogs) state.logs = JSON.parse(sLogs);
+          if (sMeta) {
+            const meta = JSON.parse(sMeta);
+            state.seeded = Boolean(meta.seeded);
+            state.deletedTripIds = Array.isArray(meta.deletedTripIds) ? meta.deletedTripIds : [];
+            state.deletedGuideIds = Array.isArray(meta.deletedGuideIds) ? meta.deletedGuideIds : [];
+          }
 
           if (sTrips) {
             state.trips = JSON.parse(sTrips).filter((item) => !state.deletedTripIds.includes(item.id));
@@ -3510,120 +3386,6 @@
       }
 
       window.addEventListener("load", () => {
-        bindPhotoFileInput();
-        applyTranslations();
-        const d = document.getElementById("trip-date");
-        if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
-        initDataLayer();
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(() => renderCanvas());
-        } else {
-          renderCanvas();
-        }
-      }
-
-      // =========================================================================
-      // СТАРТОВЫЙ ЭКРАН-ОБЛОЖКА (BRANDBOOK 2026 PAGE 1) + СВАЙП ВВЕРХ
-      // =========================================================================
-      let splashReady = false;
-      let splashDismissed = false;
-      const splashStartTime = Date.now();
-
-      function initSplashGestures() {
-        const splash = document.getElementById("brandbook-splash");
-        if (!splash) return;
-
-        document.body.style.overflow = "hidden";
-
-        let startY = 0;
-        let currentDeltaY = 0;
-        let isDragging = false;
-
-        const onStart = (clientY) => {
-          if (splashDismissed || !splashReady) return;
-          isDragging = true;
-          startY = clientY;
-          currentDeltaY = 0;
-          splash.classList.remove("splash-transition");
-        };
-
-        const onMove = (clientY) => {
-          if (!isDragging || splashDismissed || !splashReady) return;
-          const dy = clientY - startY;
-          currentDeltaY = dy;
-          if (dy < 0) {
-            const progress = Math.min(1, Math.abs(dy) / (window.innerHeight * 0.55));
-            splash.style.transform = `translate3d(0, ${dy}px, 0)`;
-            splash.style.opacity = String(Math.max(0.35, 1 - progress * 0.55));
-          } else {
-            // Лёгкое сопротивление при попытке потянуть вниз
-            splash.style.transform = `translate3d(0, ${Math.min(28, dy * 0.2)}px, 0)`;
-          }
-        };
-
-        const onEnd = () => {
-          if (!isDragging || splashDismissed) return;
-          isDragging = false;
-          splash.classList.add("splash-transition");
-          if (currentDeltaY < -65) {
-            window.dismissBrandbookSplash();
-          } else {
-            splash.style.transform = "translate3d(0, 0, 0)";
-            splash.style.opacity = "1";
-          }
-        };
-
-        splash.addEventListener("touchstart", (e) => {
-          if (e.touches && e.touches.length > 0) onStart(e.touches[0].clientY);
-        }, { passive: true });
-
-        splash.addEventListener("touchmove", (e) => {
-          if (e.touches && e.touches.length > 0) onMove(e.touches[0].clientY);
-        }, { passive: true });
-
-        splash.addEventListener("touchend", onEnd, { passive: true });
-
-        splash.addEventListener("mousedown", (e) => onStart(e.clientY));
-        window.addEventListener("mousemove", (e) => onMove(e.clientY));
-        window.addEventListener("mouseup", onEnd);
-      }
-
-      function markSplashReady() {
-        const fill = document.getElementById("splash-progress-fill");
-        const pct = document.getElementById("splash-loading-pct");
-        if (fill) fill.style.width = "100%";
-        if (pct) pct.textContent = "100%";
-
-        const elapsed = Date.now() - splashStartTime;
-        const minHold = Math.max(0, 950 - elapsed);
-
-        setTimeout(() => {
-          splashReady = true;
-          const loadBox = document.getElementById("splash-loading-box");
-          const readyBox = document.getElementById("splash-ready-box");
-          if (loadBox) loadBox.classList.add("hidden");
-          if (readyBox) readyBox.classList.remove("hidden");
-        }, minHold);
-      }
-
-      window.dismissBrandbookSplash = function () {
-        if (splashDismissed) return;
-        splashDismissed = true;
-        const splash = document.getElementById("brandbook-splash");
-        document.body.style.overflow = "";
-        if (!splash) return;
-
-        splash.classList.add("splash-transition");
-        splash.style.transform = "translate3d(0, -105%, 0)";
-        splash.style.opacity = "0";
-
-        setTimeout(() => {
-          splash.style.display = "none";
-        }, 540);
-      };
-
-      window.addEventListener("load", () => {
-        initSplashGestures();
         bindPhotoFileInput();
         applyTranslations();
         const d = document.getElementById("trip-date");
